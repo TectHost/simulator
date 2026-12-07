@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Source of assets/preview.png (the link-preview image). Render at 1200x630:
+     chrome --headless=new --force-prefers-reduced-motion --window-size=1200,630 --screenshot=assets/preview.png tools/og-image.html -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../css/base.css">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { position: relative; background: var(--bg);
+    background-image: linear-gradient(var(--line) 2px, transparent 2px), linear-gradient(90deg, var(--line) 2px, transparent 2px);
+    background-size: 32px 32px; font-family: 'JetBrains Mono', monospace; color: var(--text); }
+  .shot { position: absolute; left: 610px; top: 96px; width: 556px; height: 404px; border: 4px solid var(--edge);
+    box-shadow: 12px 12px 0 var(--edge); background: url(../assets/screenshot.png) -405px -232px / 1560px auto; }
+  .shot::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px var(--grass-d); }
+  .left { position: absolute; left: 64px; top: 70px; width: 500px; }
+  .brand { display: flex; align-items: center; gap: 24px; }
+  .brand img { width: 96px; height: 96px; image-rendering: pixelated; filter: drop-shadow(6px 6px 0 var(--edge)); }
+  h1 { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: 54px; line-height: 1; margin: 0;
+    color: var(--grass); text-shadow: 5px 5px 0 var(--edge); }
+  .sub { font-family: 'Silkscreen', monospace; color: var(--gold); font-size: 22px; margin-top: 10px; text-shadow: 3px 3px 0 var(--edge); }
+  p { font-size: 26px; line-height: 1.35; margin: 34px 0 26px; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 21px; }
+  li::before { content: '+ '; color: var(--grass); font-weight: 700; }
+  .play { position: absolute; left: 64px; bottom: 74px; font-family: 'Silkscreen', monospace; font-size: 24px;
+    background: var(--grass-d); color: #fff; padding: 14px 22px; border: 3px solid var(--edge);
+    box-shadow: inset 3px 3px 0 #6fcf4f, inset -3px -3px 0 #24501a, 6px 6px 0 var(--edge); }
+  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: var(--dirt);
+    border-top: 12px solid var(--grass); box-shadow: 0 -4px 0 var(--edge); }
+  .ground::after { content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 40px, #00000033 40px 56px, transparent 56px 88px, #ffffff14 88px 100px); }
+</style></head>
+<body>
+  <div class="shot"></div>
+  <div class="left">
+    <div class="brand"><img src="../assets/icon.svg" alt=""><div><h1>BlockHost</h1><div class="sub">Hosting tycoon</div></div></div>
+    <p>Run a Minecraft hosting company on a world map.</p>
+    <ul><li>Rent servers, then build your own</li><li>Open datacenters worldwide</li><li>Lay cables, beat outages</li></ul>
+  </div>
+  <div class="play">Play free in your browser</div>
+  <div class="ground"></div>
+</body></html>
