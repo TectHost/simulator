@@ -130,3 +130,6 @@ td.spec { font-size: 12px; }
 .foldh small { font: 12px 'JetBrains Mono', monospace; color: var(--mute); letter-spacing: 0; }
 button.flhead { width: calc(100% + 24px); }
 .stock td + td, .stock th + th { text-align: right; }
+/* first-visit tutorial box, bottom-left above the map */
+#tut .tut { position: fixed; left: 18px; bottom: 18px; z-index: 15; width: min(360px, calc(100vw - 36px)); border-color: var(--gold); }
+#tut .tut p { margin: 6px 0 0; font-size: 13px; }

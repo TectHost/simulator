@@ -2,6 +2,7 @@
 // enter=true replays the card entrance animation (tab switches, not the daily refresh)
 function render(enter) {
   renderStats();
+  renderTut();
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   document.body.classList.toggle('maptab', tab === 'map');
   const v = $('#view'), scroll = $('.drawer')?.scrollTop;
@@ -75,7 +76,7 @@ if (!S) {
   else {
     speed = 0;
     modal({ title: 'Name your hosting company', ok: 'Found company', cancel: null, fields: [{ name: 'name', label: 'Company name', value: suggestName() }],
-      onOk({ name }) { if (!name) return 'Enter a name.'; found(name); speed = 1; } });
+      onOk({ name }) { if (!name) return 'Enter a name.'; found(name); speed = 1; tut = '0'; } }); // first visit: start the tutorial
   }
 }
 S.cables ??= []; // saves from before cables
