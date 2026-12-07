@@ -39,7 +39,7 @@ addLang('es', 'Español', {
     'Statement for month {}: {}': 'Extracto del mes {0}: {1}', 'Revenue: {}': 'Ingresos: {0}', 'Costs: {}': 'Costes: {0}', 'Profit: {}': 'Beneficio: {0}', 'New balance: {}': 'Saldo nuevo: {0}',
     'Your account is overdrawn. Below {} we will close it.': 'Tu cuenta está en descubierto. Por debajo de {0} la cerraremos.',
     // customers and sales
-    'New {}:': 'Nuevo {0}:', 'New {} customer': 'Nuevo cliente {0}', '{} from {} ({} GB in {})': '{0} desde {1} ({2} GB en {3})', '· {} GB · {}': '· {0} GB · {1}',
+    'New {}:': 'Nuevo {0}:', '{} from {} ({} GB in {})': '{0} desde {1} ({2} GB en {3})', '· {} GB · {}': '· {0} GB · {1}',
     'no hardware for {} ({})': 'no hay hardware para {0} ({1})',  ', no hardware for {} ({})': ', no hay hardware para {0} ({1})', '{} wanted {} GB {}: {}.': '{0} quería {1} GB {2}: {3}.',
     '{} cancelled over the rise': '{0} se dieron de baja por la subida', 'Repriced {} customers to your current plan prices': '{0} clientes pasados a tus precios actuales',
     'Reputation -{}.': 'Reputación -{0}.', 'Reputation {}': 'Reputación {0}', '{} Rep -{}': '{0} Rep -{1}', '{} Rep {}': '{0} Rep {1}',

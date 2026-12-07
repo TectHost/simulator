@@ -41,7 +41,6 @@ function newCustomer() {
     netAlert(l);
     S.customers.push({ id: S.nid++, name, cat, ram, reg, price: S.plans[cat].price, sid: srv.id, loc: l.id, since: day() });
     log(`<span class="good">New ${CATS[cat].name}:</span> ${name} from ${REGIONS[reg][0]} (${ram} GB in ${city(l.city).name})`);
-    toast(`New ${CATS[cat].name} customer <b>${name}</b> · ${ram} GB · ${city(l.city).name}`);
     return;
   }
   S.lost++;
