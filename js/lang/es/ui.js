@@ -94,7 +94,7 @@ addLang('es', 'Español', {
     '{} price {}': 'Precio {0} {1}', '{} demand {}': 'Demanda {0} {1}', 'Hardware prices {}': 'Precios del hardware {0}', 'Transit prices {}': 'Precios del tránsito {0}',
     '{} power {}': 'Electricidad {0} {1}', 'Power {}': 'Electricidad {0}',
     // inbox
-    'All ({})': 'Todo ({0})', 'Reply needed ({})': 'Respuesta pendiente ({0})', 'Clear read ({})': 'Borrar leídos ({0})', '{#}d left': 'quedan {0}d',
+    'All ({})': 'Todo ({0})', 'Reply needed ({})': 'Respuesta pendiente ({0})', 'Clear read ({})': 'Borrar leídos ({0})', 'Clear unread ({})': 'Borrar no leídos ({0})', '{#}d left': 'quedan {0}d',
     'Best match: {}': 'Mejor opción: {0}', 'Expires day {}.': 'Caduca el día {0}.', 'Offer: {}/mo for {} months': 'Oferta: {0}/mes durante {1} meses',
     'From {} · day {}': 'De {0} · día {1}', '{} · day {}': '{0} · día {1}', 'Continue {}': 'Continuar con {0}',
     // tutorial

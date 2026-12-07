@@ -147,7 +147,7 @@ const VIEWS = {
       <b>${m.subject}</b><small>${m.from} · day ${m.day}</small>${m.deal ? dealChip(m.deal) : ''}</button>`).join('');
     const filter = `<div class="mailfilter">${btn('mailFilter', 'all', `All (${S.mail.length})`, true, mailFilter === 'all' ? 'on' : '')}
       ${btn('mailFilter', 'todo', `Reply needed (${todo})`, true, mailFilter === 'todo' ? 'on' : '')}
-      ${btn('clearMail', '', `Clear read (${S.mail.filter(canClear).length})`, S.mail.some(canClear))}</div>`;
+      ${['read', 'unread'].map(k => { const n = S.mail.filter(m => canClear(m, k === 'unread')).length; return btn('clearMail', k, `Clear ${k} (${n})`, n > 0); }).join('')}</div>`;
     return `<div class="inbox"><div class="maillist">${filter}${list || `<p class="muted">${mailFilter === 'todo' ? 'Nothing waits for a reply.' : 'No mail yet.'}</p>`}</div>
       <div class="mailview card">${open ? `<h3>${open.subject}</h3><p class="muted">From ${open.from} · day ${open.day} ${btn('delMail', open.id, 'Delete', open.deal?.status !== 'open')}</p>
         <div class="mailbody">${open.body}</div>${open.deal ? dealBox(open) : ''}` : ''}</div></div>`;

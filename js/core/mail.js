@@ -5,7 +5,8 @@ function mail(from, subject, body, deal) {
   toast(`New email: <b>${subject}</b>`, 'mail');
   return S.mail[0];
 }
-const canClear = m => m.read && m.deal?.status !== 'open';
+// mail the Clear buttons may delete: read (or unread) mail, never an offer still waiting for a reply
+const canClear = (m, unread = false) => m.read !== unread && m.deal?.status !== 'open';
 const findMail = id => S.mail.find(m => m.id === +id);
 const roundTo = (x, n) => Math.max(n, Math.round(x / n) * n);
 

@@ -99,6 +99,15 @@ test('inbox: delete one email or clear all read ones; open offers are kept', () 
   g(`A.delMail(${id('done offer')})`);
   assert.equal(g('S.mail.length'), 3);
   assert.match(g('VIEWS.inbox()'), /Clear read \(1\)/);
-  g('A.clearMail(); dlg.onOk({})');
+  g("A.clearMail('read'); dlg.onOk({})");
   assert.equal(g("S.mail.map(m => m.subject).sort().join()"), 'offer,unread note');
+});
+
+test('inbox: clear all unread mail; read mail and open offers are kept', () => {
+  const { g } = setup('dal');
+  g(`S.mail = []; mail('A', 'read note', ''); mail('B', 'unread note', ''); mail('C', 'unread offer', '', ${deal()}); mail('D', 'unread done offer', '', ${deal(", status: 'declined'")})`);
+  g("S.mail.forEach(m => m.read = m.subject === 'read note')");
+  assert.equal(g('S.mail.filter(m => canClear(m, true)).length'), 2, 'the open offer is not counted');
+  g("A.clearMail('unread'); dlg.onOk({})");
+  assert.equal(g("S.mail.map(m => m.subject).sort().join()"), 'read note,unread offer');
 });

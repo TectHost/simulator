@@ -12,6 +12,7 @@ addLang('es', 'Español', {
     'You left the upstream marketplace: register a domain and build a website in': 'Has dejado el marketplace del proveedor: registra un dominio y crea una web en',
     'Clear inbox?': '¿Vaciar el correo?', 'Clear': 'Vaciar',
     'Deletes every read email. Unread mail and offers still waiting for a reply are kept.': 'Borra todos los correos leídos. Se conservan los no leídos y las ofertas pendientes de respuesta.',
+    'Deletes every unread email. Read mail and offers still waiting for a reply are kept.': 'Borra todos los correos no leídos. Se conservan los leídos y las ofertas pendientes de respuesta.',
     'Register a domain': 'Registrar un dominio', 'Register': 'Registrar', 'Name (letters, numbers, dashes)': 'Nombre (letras, números, guiones)', 'Ending': 'Terminación',
     'Use 2-30 letters, numbers or dashes.': 'Usa de 2 a 30 letras, números o guiones.', 'Pick an ending from the list.': 'Elige una terminación de la lista.',
     'Start over?': '¿Empezar de nuevo?', 'This deletes the save of': 'Esto borra la partida de', '. Other profiles are kept.': '. Los demás perfiles se conservan.',
