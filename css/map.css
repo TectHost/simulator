@@ -41,3 +41,7 @@ body.maptab main { flex: 1; min-height: 0; max-width: none; padding: 0; position
 .map .cable { fill: none; stroke: var(--grass); stroke-width: 3; opacity: .9; vector-effect: non-scaling-stroke; }
 .map .draft { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
 .map .pin.tap .dot { fill: var(--grass); }
+/* owned location whose network is over NET_WARN (net1) or full (net2): needs more IP transit */
+.map .pin.net1 .dot, .map .pin.net2 .dot { fill: var(--red); }
+.map .pin.net1 .ring, .map .pin.net2 .ring { stroke: var(--red); }
+.map .pin.net2 .dot { animation: blink .8s steps(2) infinite; }

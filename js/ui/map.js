@@ -109,8 +109,9 @@ Object.assign(A, {
 function mapView() {
   const pins = CITIES.map(c => {
     const [x, y] = proj(c.lon, c.lat), mine = locIn(c.id);
+    const f = mine ? bwUsed(mine) / (bwCap(mine) + cableSpare(mine)) : 0, net = f >= 1 ? 'net2' : f >= NET_WARN ? 'net1' : ''; // live, not l.netWarn (daily)
     const [tx, ty, ta] = { up: [0, -10, 'middle'], down: [0, 18, 'middle'], left: [-10, 4, 'end'] }[c.lbl] ?? [10, 4, 'start'];
-    return `<g class="pin ${mine ? 'own' : ''} ${laying !== null && mine ? 'tap' : ''} ${S.sel === c.id ? 'sel' : ''}" data-act="pin" data-arg="${c.id}" data-x="${x}" data-y="${y}">
+    return `<g class="pin ${mine ? 'own' : ''} ${laying !== null && mine ? 'tap' : ''} ${S.sel === c.id ? 'sel' : ''} ${net}" data-act="pin" data-arg="${c.id}" data-x="${x}" data-y="${y}">
       ${mine ? '<rect class="ring" x="-6" y="-6" width="12" height="12"/>' : ''}
       <rect class="hit" x="-12" y="-12" width="24" height="24"/><rect class="dot" x="-5" y="-5" width="10" height="10"/>
       <text x="${tx}" y="${ty}" text-anchor="${ta}">${c.name} <tspan class="t${costTier(c).length}">${costTier(c)}</tspan></text></g>`;
@@ -118,7 +119,7 @@ function mapView() {
   const regions = Object.entries(REGIONS).map(([r, [n]]) => `<div class="reg"><span>${n}</span>${bar(bestChance(r), false)}</div>`).join('');
   return `<div class="mapwrap">
     <svg class="map" preserveAspectRatio="xMidYMid meet">${land()}${cableLayer()}${pins}</svg>
-    <div class="hud card"><h3>Network</h3><small class="muted">Cost level: <span class="t1">$ cheap</span> · <span class="t2">$$</span> · <span class="t3">$$$ pricey</span></small><br>${S.locs.length} location(s) · coverage ${pct(coverage())}${regions}
+    <div class="hud card"><h3>Network</h3><small class="muted">Cost level: <span class="t1">$ cheap</span> · <span class="t2">$$</span> · <span class="t3">$$$ pricey</span><br>Red pin: network over ${NET_WARN * 100}%, add IP transit</small><br>${S.locs.length} location(s) · coverage ${pct(coverage())}${regions}
       <div class="mapctl">${btn('zoom', 1.4, '+')}${btn('zoom', .7, '-')}${btn('zoom', 0, 'Reset')}</div>
       <small class="muted">Drag or WASD to move · wheel to zoom</small>${cableHud()}</div>
     <aside class="drawer">${cityPanel()}</aside></div>`;
