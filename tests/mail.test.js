@@ -88,3 +88,17 @@ test('on a tie the deal shows the location with the most free RAM of that grade'
   assert.equal(g('city(dealCheck(d).loc.city).name'), 'Amsterdam');
   assert.match(g('dealCheck(d).rows[1][0]'), /you have 128 GB/);
 });
+
+test('inbox: delete one email or clear all read ones; open offers are kept', () => {
+  const { g } = setup('dal');
+  g(`S.mail = []; mail('A', 'read note', ''); mail('B', 'unread note', ''); mail('C', 'offer', '', ${deal()}); mail('D', 'done offer', '', ${deal(", status: 'declined'")})`);
+  g("S.mail.forEach(m => m.read = m.subject !== 'unread note')");
+  const id = s => g(`S.mail.find(m => m.subject === '${s}').id`);
+  g(`A.delMail(${id('offer')})`);
+  assert.equal(g('S.mail.length'), 4, 'an offer waiting for a reply cannot be deleted');
+  g(`A.delMail(${id('done offer')})`);
+  assert.equal(g('S.mail.length'), 3);
+  assert.match(g('VIEWS.inbox()'), /Clear read \(1\)/);
+  g('A.clearMail(); dlg.onOk({})');
+  assert.equal(g("S.mail.map(m => m.subject).sort().join()"), 'offer,unread note');
+});

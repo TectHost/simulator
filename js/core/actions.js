@@ -132,6 +132,9 @@ const A = {
   // ---- inbox & news ----
   mailFilter(f) { mailFilter = f; },
   read(id) { const m = findMail(id); if (m) { m.read = true; S.openMail = m.id; } },
+  // offers still waiting for a reply can't be deleted: decline them first
+  delMail(id) { const m = findMail(id); if (m && m.deal?.status !== 'open') S.mail = S.mail.filter(x => x !== m); },
+  clearMail() { ask('Clear inbox?', 'Deletes every read email. Unread mail and offers still waiting for a reply are kept.', 'Clear', () => { S.mail = S.mail.filter(m => !canClear(m)); }); },
   accept(id) { const d = findMail(id)?.deal; if (d?.status === 'open' && dealCheck(d).ok) signContract(d); },
   decline(id) { const d = findMail(id)?.deal; if (d?.status === 'open') d.status = 'declined'; },
   haggle(id) {
