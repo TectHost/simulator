@@ -30,6 +30,8 @@ addLang('es', 'Español', {
       'El precio es por GB al mes. Los precios de mercado cambian con las noticias. Por debajo del mercado consigues más altas y menos bajas; por encima, al revés. Los cambios de precio llegan a los clientes actuales en la siguiente factura mensual: una subida hace que algunos se vayan, más si acabas por encima del mercado. Los clientes antiguos son más fieles. Los contratos mantienen su precio.',
     'Category': 'Categoría', 'Needs': 'Requisitos', 'Market': 'Mercado', 'Your price': 'Tu precio', 'Market share': 'Cuota de mercado',
     'Free space': 'Espacio libre', 'Revenue/mo': 'Ingresos/mes', 'No customers yet.': 'Aún no hay clientes.', 'By region': 'Por región', 'By plan': 'Por plan',
+    'Kick': 'Expulsar', 'No customers here.': 'Aquí no hay clientes.',
+    "Kicking frees the customer's RAM at once and they stop paying. Contract clients stay until their contract ends.": 'Expulsar libera al momento la RAM del cliente y deja de pagar. Los clientes con contrato se quedan hasta que termina.',
     'Server name': 'Servidor', 'From': 'De', 'Hosted in': 'Alojado en', 'Since': 'Desde', 'RAM': 'RAM',
     // staff and business
     'Team': 'Equipo', 'Domain': 'Dominio', 'Upstream marketplace': 'Marketplace del proveedor', 'registered': 'registrado', 'Register domain': 'Registrar dominio',

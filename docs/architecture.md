@@ -23,6 +23,7 @@ js/ui/cables.js         laying private cables on the map, drawer cable list
 js/ui/relocate.js       moving a location to another datacenter in the same city (with or without downtime)
 js/ui/tutorial.js       first-visit tutorial box (skippable), progress in localStorage "mchost-tut"
 js/ui/servers.js        Servers tab (offers left, fleet panel right) and the server builder
+js/ui/customers.js      Customers tab: filter by location (custLoc), kick a walk-in customer (A.kick, contract clients excluded)
 js/ui/fx.js             renderStats (date, unread badges), balance tween, pop, toast(html, kind)
 js/ui/map.js            map raster, view/zoom/pan/keys, A.zoom/A.fly, mapView, cityPanel
 js/ui/views.js          VIEWS (one per tab), builder()

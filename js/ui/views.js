@@ -57,23 +57,6 @@ const VIEWS = {
       <table><tr><th></th><th>Category</th><th>Needs</th><th>Market</th><th>Your price</th><th>Market share</th><th>Customers</th><th>Free space</th><th>Revenue/mo</th></tr>${rows}</table>`;
   },
 
-  customers() {
-    if (!S.customers.length) return '<p class="muted">No customers yet.</p>';
-    const by = (key, names) => Object.entries(names).map(([k, n]) => {
-      const c = S.customers.filter(x => x[key] === k).length;
-      return c ? `<div class="reg"><span>${n} (${c})</span>${bar(c / S.customers.length, false)}</div>` : '';
-    }).join('');
-    const list = S.customers.slice(-150).reverse();
-    return `<div class="grid"><div class="card"><h3>By region</h3>${by('reg', Object.fromEntries(Object.entries(REGIONS).map(([k, v]) => [k, v[0]])))}</div>
-      <div class="card"><h3>By plan</h3>${by('cat', Object.fromEntries(Object.entries(CATS).map(([k, v]) => [k, v.name])))}</div></div>
-      ${S.contracts.length ? `<h2>Contracts</h2><table><tr><th>Client</th><th>Plan</th><th>RAM</th><th>Bandwidth</th><th>Location</th><th>Pays</th><th>Until</th></tr>${S.contracts.map(k =>
-        `<tr><td>${k.client}</td><td>${CATS[k.cat].name}</td><td>${k.ram} GB</td><td>${k.gbps} Gbps</td><td>${city(loc(k.loc).city).name}</td><td>${money(k.ram * k.price)}/mo</td><td>Day ${k.until}</td></tr>`).join('')}</table>` : ''}
-      <h2>Latest ${list.length} of ${S.customers.length}</h2>
-      <table><tr><th>Server name</th><th>Plan</th><th>From</th><th>Hosted in</th><th>RAM</th><th>Pays</th><th>Since</th></tr>${list.map(c =>
-        `<tr><td>${c.name}${c.contract ? ' ' + tag('contract', 'ok') : ''}</td><td>${CATS[c.cat].name}</td><td>${REGIONS[c.reg][0]}</td><td>${city(loc(c.loc).city).name}</td><td>${c.ram} GB</td>
-         <td>${money(c.ram * c.price)}/mo</td><td>Day ${c.since}</td></tr>`).join('')}</table>`;
-  },
-
   staff() {
     return `<h2>Team</h2><div class="grid">${cheapest(Object.entries(STAFF), ([, s]) => s.mo).map(([k, s]) => `<div class="card"><h3>${s.name}</h3>
       <span class="big">${S.staff[k]}</span> / ${s.max} · ${money(s.mo)}/mo each<br><span class="muted">${s.desc}</span><br><br>
