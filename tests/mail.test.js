@@ -1,0 +1,65 @@
+// Client deals, contracts and their requirements.
+const test = require('node:test'), assert = require('node:assert/strict');
+const { setup } = require('./load');
+
+const deal = (extra = '') => `({ client: 'Test Network', cat: 'std', reg: 'NA', city: null, ram: 100, gbps: .1, ddos: 0,
+  price: 3, months: 3, status: 'open', haggled: false, deadline: 99 ${extra} })`;
+
+test('a deal is only acceptable when every requirement is met', () => {
+  const { g } = setup('dal');
+  g(`var d = ${deal()}`);
+  assert.equal(g('dealCheck(d).ok'), false, 'no servers yet');
+  g("A.rent('r9')"); // 128 GB NVMe
+  assert.equal(g('dealCheck(d).ok'), true);
+  g(`d = ${deal(", city: 'chi'")}`);
+  assert.equal(g('dealCheck(d).ok'), false, 'wrong city');
+  g(`d = ${deal(', ddos: 1')}`);
+  assert.equal(g('dealCheck(d).ok'), false, 'needs DDoS protection');
+  g('S.ddos = 1');
+  assert.equal(g('dealCheck(d).ok'), true);
+  g(`d = ${deal(', gbps: 5')}`);
+  assert.equal(g('dealCheck(d).ok'), false, 'not enough bandwidth');
+});
+
+test('signing splits RAM over servers and reserves bandwidth; ending frees it', () => {
+  const { g } = setup('dal');
+  g("A.rent('r7'); A.rent('r7')"); // 2 x 64 GB
+  const bw = g('bwUsed(S.locs[0])');
+  g(`var d = ${deal()}; signContract(d)`);
+  assert.equal(g('d.status'), 'won');
+  assert.equal(g('S.contracts.length'), 1);
+  assert.equal(g('S.customers.filter(c => c.contract).reduce((a, c) => a + c.ram, 0)'), 100);
+  assert.equal(g('S.servers.reduce((a, s) => a + s.used, 0)'), 100);
+  assert.ok(Math.abs(g('bwUsed(S.locs[0])') - (bw + .1 + 100 * g('GBPS_PER_GB'))) < 1e-9);
+  g('endContract(S.contracts[0])');
+  assert.equal(g('S.customers.length'), 0);
+  assert.equal(g('S.servers.reduce((a, s) => a + s.used, 0)'), 0);
+});
+
+test('accept from the inbox works and contract clients never churn', () => {
+  const { g } = setup('dal');
+  g(`A.rent('r9'); var m = mail('Test', 'Hosting request', 'body', ${deal()}); A.accept(m.id)`);
+  assert.equal(g('m.deal.status'), 'won');
+  g('Math.random = () => 0; S.rep = 0; S.hour = 24; daily()'); // worst case churn roll
+  assert.ok(g('S.customers.some(c => c.contract)'));
+});
+
+test('haggling works once', () => {
+  const { g } = setup('dal');
+  g(`var m = mail('Sam · Test', 'Hosting request', 'body', ${deal()}); Math.random = () => 0; A.haggle(m.id)`);
+  assert.equal(g('m.deal.price'), 3.36);
+  g('A.haggle(m.id)');
+  assert.equal(g('m.deal.price'), 3.36);
+});
+
+test('offers expire after their deadline', () => {
+  const { g } = setup('dal');
+  g(`var m = mail('Test', 'Hosting request', 'body', ${deal(', deadline: 1')}); S.hour = 48; dailyMail()`);
+  assert.equal(g('m.deal.status'), 'expired');
+});
+
+test('an incident at a contract location credits the client', () => {
+  const { g } = setup('dal');
+  g(`A.rent('r9'); signContract(${deal()}); slaBreach(S.locs[0])`);
+  assert.ok(Math.abs(g('S.ledger.cost') - 100 * 3 * .1) < 1e-9);
+});

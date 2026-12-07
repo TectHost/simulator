@@ -1,0 +1,29 @@
+@keyframes blink { 50% { opacity: .55; } }
+@keyframes glow { 50% { background: var(--grass); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(3); opacity: 0; } }
+@keyframes flow { to { stroke-dashoffset: -10; } }
+@keyframes float { to { transform: translateY(-26px); opacity: 0; } }
+@keyframes slide { from { transform: translateX(120%); } }
+@keyframes out { to { transform: translateX(120%); opacity: 0; } }
+@keyframes drawer { from { transform: translateX(40px); opacity: 0; } }
+
+button.primary:not(:disabled) { animation: glow 1.6s ease-in-out infinite; }
+
+/* staggered entrance on tab switch */
+.enter .card, .enter > table, .enter .browser, .enter h2 { animation: rise .35s cubic-bezier(.2,.9,.3,1.3) backwards; }
+.enter .card:nth-child(2) { animation-delay: .04s; } .enter .card:nth-child(3) { animation-delay: .08s; }
+.enter .card:nth-child(4) { animation-delay: .12s; } .enter .card:nth-child(5) { animation-delay: .16s; }
+.enter .card:nth-child(6) { animation-delay: .2s; }  .enter .card:nth-child(n+7) { animation-delay: .24s; }
+.enter .drawer { animation: drawer .3s cubic-bezier(.2,.9,.3,1.2); }
+.enter .mapwrap .card, .enter .mapwrap h2 { animation: none; }
+
+/* floating cash popups & toasts */
+.pop { position: absolute; left: 0; top: -4px; font-weight: 700; pointer-events: none; animation: float 1.4s ease-out forwards; }
+#toasts { position: fixed; left: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 9; pointer-events: none; }
+.toast { background: var(--panel); border: 2px solid var(--edge); border-left: 6px solid var(--grass); padding: 8px 14px; box-shadow: 4px 4px 0 var(--edge);
+  max-width: 340px; font-size: 13px; animation: slide .3s cubic-bezier(.2,.9,.3,1.3), out .3s 3.2s forwards; }
+.toast.bad { border-left-color: var(--red); }
+.toast.mail, .toast.news { border-left-color: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

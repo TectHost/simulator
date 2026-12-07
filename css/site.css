@@ -1,0 +1,10 @@
+/* the player's own company website preview */
+.browser { border: 2px solid var(--edge); box-shadow: 4px 4px 0 var(--edge); background: #fff; color: #222; font-family: system-ui, sans-serif; }
+.browser .url { background: #e5e7eb; padding: 6px 10px; font: 12px monospace; color: #444; }
+.site1 { padding: 30px; font-family: 'Times New Roman', serif; }
+.site2 .hero, .site3 .hero { padding: 40px 30px; color: #fff; background: #2e7d32; }
+.site3 .hero { background: linear-gradient(135deg, #1b5e20, #0d47a1); }
+.site2 .plans, .site3 .plans { display: flex; gap: 12px; padding: 20px 30px; flex-wrap: wrap; }
+.plan { flex: 1; min-width: 120px; border: 1px solid #ddd; border-radius: 6px; padding: 12px; text-align: center; transition: transform .2s; }
+.plan:hover { transform: translateY(-4px); }
+.site3 .status { padding: 0 30px 20px; }

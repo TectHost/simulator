@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen&family=JetBrains+Mono:wght@400;700&display=swap');
+:root {
+  --bg: #121411; --panel: #1c1f1a; --panel2: #23271f; --edge: #0a0b09; --line: #2d3229;
+  --grass: #5dbb3f; --grass-d: #3b7d27; --dirt: #79553a; --text: #e4e8df; --mute: #8b9384;
+  --red: #e0533d; --gold: #f2c744; --ocean: #12263a; --ocean-l: #183049;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font: 14px/1.5 'JetBrains Mono', monospace; color: var(--text); background: var(--bg);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px; background-position: -1px -1px; }
+h2, h3, .brand b, nav button, th { font-family: 'Silkscreen', monospace; font-weight: 400; letter-spacing: .5px; }
+h2 { margin: 28px 0 12px; font-size: 18px; }
+h3 { margin: 0 0 8px; font-size: 14px; color: var(--grass); }
+
+button { font: inherit; background: #3a3f36; color: var(--text); border: 2px solid var(--edge); padding: 5px 12px; cursor: pointer;
+  box-shadow: inset -2px -3px 0 rgba(0,0,0,.35), inset 2px 2px 0 rgba(255,255,255,.12); transition: transform .06s, filter .15s; }
+button:hover:not(:disabled) { filter: brightness(1.2); }
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 2px 3px 0 rgba(0,0,0,.35); }
+button:disabled { opacity: .35; cursor: not-allowed; }
+button.on, button.primary { background: var(--grass-d); }
+button small { display: block; font-size: 11px; color: #c9d1c0; }
+
+.muted { color: var(--mute); }
+.good { color: var(--grass); } .bad { color: var(--red); }
+.nowrap { white-space: nowrap; }
+.big { font-size: 26px; font-family: 'Silkscreen', monospace; color: var(--gold); }
+.tag { display: inline-block; font-size: 11px; padding: 1px 6px; margin: 2px 4px 2px 0; background: var(--edge); border: 1px solid var(--line); color: var(--grass); }
+.tag.ok { color: var(--gold); }
+.tags { margin: 6px 0 10px; }

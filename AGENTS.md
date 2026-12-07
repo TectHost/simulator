@@ -1,0 +1,61 @@
+# AGENTS.md
+
+Instructions for coding agents working on **MC Host Tycoon**, a browser game where you run a Minecraft hosting company on a world map.
+It is a static site served by GitHub Pages: HTML, CSS and plain JavaScript, with no build step and no dependencies.
+
+## Commands
+| What | Command |
+|---|---|
+| Play locally | open `index.html` in a browser (works from `file://`) |
+| Balance check + smoke test | `node tools/simulate.js [days] [startCity]`, e.g. `node tools/simulate.js 730 dal` |
+| Unit tests | `node --test tests/*.test.js` |
+| Syntax check one file | `node --check js/core/sim.js` |
+
+`tools/simulate.js` loads every script listed in `index.html` with DOM stubs, runs a simple bot, renders every tab once and
+prints a summary with the cost breakdown. It exits 1 if a self-check in `js/main.js` fails or server usage drifts from the customer list.
+Run it after any change to `js/`.
+
+## Layout
+```
+index.html          page shell, tab nav, script order
+css/                base, layout, map, effects, site  (see DESIGN.md)
+js/data/            pure data tables: world, facilities, hardware, business, market (events), clients (deal templates)
+js/core/            util, state (save + money math), market (events, drift), sim (tick/daily/monthEnd), mail (inbox, contracts), actions
+js/ui/              audio (music + sfx), fx (header, counter, toasts), map (pixel map + city drawer), views (one function per tab)
+js/main.js          render(), click wiring, game loop, self-checks, boot
+tools/simulate.js   headless balance run
+tests/              node:test unit tests; tests/load.js loads the real scripts into a VM with a fake DOM
+docs/               player and developer docs
+```
+Details: [docs/architecture.md](docs/architecture.md). Economy formulas: [docs/economy.md](docs/economy.md).
+
+## Hard rules
+- **No modules, no bundler, no npm packages.** Scripts are classic `<script>` tags sharing globals, loaded in the order in `index.html`.
+  ES modules would break `file://` play. A new file must be added to `index.html` in dependency order (data → core → ui → main).
+- **Must keep working on GitHub Pages**: relative paths only, no server code, no absolute `/` URLs.
+- **Every button goes through actions**: markup uses `btn(act, arg, label, enabled, cls)` and `A[act](arg)` does the work.
+  The click handler in `main.js` saves and re-renders after every action. Do not add separate event listeners per button.
+- **Bump `SAVE` in `js/core/state.js`** (`mchost-save-vN`) when you change the shape of `S` or the economy in a way old saves would break.
+- **Escape user text** (`esc()`) before putting it in HTML: company name and domain are user input.
+- **Keep `s.used` in sync**: server RAM usage is a counter. Change it only in `newCustomer`/`removeCustomer` (`sim.js`) and `signContract` (`mail.js`).
+- **Money moves monthly**: `daily()` adds to `S.ledger`; `monthEnd()` moves the ledger into `S.money`. One-time purchases still change `S.money` immediately.
+- **Market-aware prices**: use `marketPrice(cat)` (not `CATS[cat].ref`) for what players expect to pay, and apply `S.market.hw` / `.tr` / `.power` to purchases, transit and power.
+- **Audio**: everything is synthesised in `js/ui/audio.js`; call `sfx(name)` or pass a kind to `toast()`. No audio files.
+- **Cheapest first**: every priced list in the UI goes through `cheapest(list, priceFn)` (see DESIGN.md, Ordering).
+- Money values are **real-world-ish USD per month** unless named `up`, `open` or `cost` (one-time). See docs/economy.md before changing prices.
+
+## Adding content
+- City: add a row to `CITIES`, a `[kwh, rent, tr]` entry to `PRICES` in `js/data/world.js` and a code to `METRO` in `js/data/facilities.js`.
+- Datacenter operator: add to `OPERATORS` in `js/data/facilities.js` with the cities it is in (`where`). Fictional names only.
+- Hardware: add a node to `RESELL_NODES` (with `hub`: how big a market must be to sell it; offers are generated per city), or a row to `RENTED` or `CPUS` in `js/data/hardware.js`. Give real CPU, core, RAM type and disk specs.
+- Market event: add to `EVENTS` in `js/data/market.js` (effects: price, demand, hw, tr, power).
+- Client type: add to `CLIENT_KINDS` in `js/data/clients.js`.
+- Plan category: add to `CATS` in `js/data/business.js` with a `req(server)` rule. `fresh()` picks it up automatically.
+- Staff, marketing, service tiers: add to `STAFF`, `MKT`, `DDOS`, `BACKUPS` or `PANELS`; their effects are read in `sim.js`.
+- New tab: add a `<button data-tab="x">` in `index.html` and a `VIEWS.x()` returning HTML in `js/ui/views.js`.
+
+## Before you finish
+1. `node --test tests/*.test.js` passes and `node tools/simulate.js 730` exits 0, and the economy still makes sense (no runaway profit or guaranteed bankruptcy).
+   Balance target: cheap starts (`dal`) stay profitable and `lon` stays viable. Import-heavy cities (`sao`, `bue`) are meant to be bad first picks; don't rebalance to rescue them.
+2. Open the page and click through the tab you changed. Map changes: try dragging, wheel zoom and WASD.
+3. Follow DESIGN.md for anything visual.

@@ -1,0 +1,41 @@
+/* map tab takes the whole viewport below the nav */
+body.maptab { height: 100vh; overflow: hidden; }
+body.maptab main { flex: 1; min-height: 0; max-width: none; padding: 0; position: relative; }
+.mapwrap { position: absolute; inset: 0; overflow: hidden; background: var(--ocean);
+  background-image: linear-gradient(var(--ocean-l) 1px, transparent 1px), linear-gradient(90deg, var(--ocean-l) 1px, transparent 1px); background-size: 12px 12px; }
+.map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
+.map.dragging { cursor: grabbing; }
+
+.map .pin { cursor: pointer; }
+.map .hit { fill: transparent; }
+.map .dot { fill: var(--text); stroke: var(--edge); stroke-width: 2; transform-box: fill-box; transform-origin: center; transition: transform .15s; }
+.map .pin:hover .dot { transform: scale(1.5); }
+.map .pin.own .dot { fill: var(--gold); }
+.map .pin.sel .dot { fill: var(--grass); transform: scale(1.5); }
+.map .ring { fill: none; stroke: var(--gold); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring 1.8s ease-out infinite; }
+.map text { font: 11px 'Silkscreen', monospace; fill: #e4e8df; paint-order: stroke; stroke: var(--edge); stroke-width: 3px; pointer-events: none;
+  opacity: 0; transition: opacity .2s; }
+/* labels only where they help: hovered, owned, selected, or zoomed in */
+.map .pin:hover text, .map .pin.own text, .map .pin.sel text, .map.zoomed text { opacity: 1; }
+.map .link { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 4 6; opacity: .8; animation: flow .8s linear infinite; vector-effect: non-scaling-stroke; }
+
+.hud { position: absolute; left: 16px; top: 16px; width: 290px; font-size: 12px; background: rgba(28, 31, 26, .92); }
+.hud .reg { grid-template-columns: 110px 1fr; }
+.mapctl { display: flex; gap: 6px; margin: 10px 0 6px; }
+.mapctl button { padding: 2px 10px; }
+
+.drawer { position: absolute; right: 0; top: 0; bottom: 0; width: 440px; max-width: 92vw; overflow-y: auto; padding: 16px;
+  background: var(--bg); border-left: 2px solid var(--edge); box-shadow: -6px 0 0 rgba(0,0,0,.3); }
+/* on wide screens the map stops at the drawer so nothing hides behind it */
+@media (min-width: 1100px) { .map { right: 440px; } }
+.drawer .card { margin-bottom: 12px; }
+.drawer h2 { font-size: 15px; margin: 18px 0 10px; }
+.jump { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.jump button { padding: 2px 8px; font-size: 12px; }
+
+@media (max-width: 800px) { .hud { display: none; } }
+
+/* city cost level: $ cheap, $$ average, $$$ pricey */
+.t1 { color: var(--grass); fill: var(--grass); }
+.t2 { color: var(--gold); fill: var(--gold); }
+.t3 { color: var(--red); fill: var(--red); }
