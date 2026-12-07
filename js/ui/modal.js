@@ -9,7 +9,7 @@ function modal({ title, body = '', fields = [], ok = 'OK', cancel = 'Cancel', on
     ? `<select name="${f.name}">${f.options.map(([v, l]) => `<option value="${esc(v)}" ${v === f.value ? 'selected' : ''}>${l}</option>`).join('')}</select>`
     : `<input name="${f.name}" value="${esc(f.value ?? '')}" maxlength="${f.max ?? 40}" autocomplete="off">`}</label>`;
   const box = $('#modal');
-  box.innerHTML = `<div class="dlg card" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${title}</h3>${body ? `<p>${body}</p>` : ''}
+  box.innerHTML = `<div class="dlg card" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${title}</h3>${body ? `<div class="dlg-body">${body}</div>` : ''}
     ${fields.map(field).join('')}<p class="bad err"></p>
     <div class="dlg-btns">${cancel ? btn('modalClose', '', cancel) : ''}${btn('modalOk', '', ok, true, 'primary')}</div></div>`;
   box.classList.add('on');

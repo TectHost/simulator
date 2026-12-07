@@ -32,11 +32,17 @@ test('profiles keep separate games, old single saves migrate to profile 1', () =
   assert.ok(ctx.reloaded);
   const two = loadGame(store);
   assert.equal(two.g('S.name'), 'Second Co');
+  assert.ok(two.g('!dlg'), 'a brand-new profile skips the picker');
   assert.equal(two.g('profiles().map(p => p.s.name).join()'), 'Old Co,Second Co');
   assert.match(two.g('VIEWS.business()'), /Old Co[\s\S]*Load/);
   two.g("A.profile('1')");
   assert.equal(store['mchost-profile'], '1');
-  assert.equal(loadGame(store).g('S.money'), 4321);
+  const back = loadGame(store);
+  assert.equal(back.g('S.money'), 4321);
+  assert.match(back.g("$('#modal').innerHTML"), /Old Co[\s\S]*Second Co[\s\S]*Load/, 'saved game boots into the profile picker');
+  assert.equal(back.g('speed'), 0, 'paused while picking');
+  back.g('A.modalOk()');
+  assert.equal(back.g('speed'), 1);
 });
 
 test('domain dialog validates inside the modal and charges the TLD', () => {

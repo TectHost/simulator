@@ -2,6 +2,11 @@
 const catTags = s => Object.keys(CATS).filter(k => fits(s, k)).map(k => tag(CATS[k].name)).join('');
 const specLine = s => `${s.cpuName} · ${s.cores}<br>${s.ram} GB ${s.ramType} · ${s.disks}<br><span class="muted">CPU score ${s.st}</span>`;
 const chg = v => `<span class="${v >= 1 ? 'good' : 'bad'}">${v >= 1 ? '+' : ''}${Math.round((v - 1) * 100)}%</span>`;
+// saved games with load/delete buttons: Business tab and the boot picker
+const profileTable = () => `<table class="tight"><tr><th>Company</th><th>Day</th><th>Balance</th><th></th></tr>${profiles().map(({ id, s }) => `<tr><td>${esc(s.name)}</td>
+  <td>${Math.floor(s.hour / 24) + 1}</td><td>${money(s.money)}</td><td>${id === profile ? tag('Playing', 'ok') + ' ' + btn('reset', '', 'Reset')
+  : btn('profile', id, 'Load') + ' ' + btn('delProfile', id, 'Delete')}</td></tr>`).join('')}</table>
+  <p>${btn('newGame', '', 'New game')}</p>`;
 
 const VIEWS = {
   map: mapView,
@@ -97,10 +102,7 @@ const VIEWS = {
         <div class="card"><h3>DDoS protection</h3>Set per datacenter in the <b>Map</b> drawer.<br><br>${S.locs.map(l => `${city(l.city).name}: <b>${DDOS[l.ddos].name}</b>`).join('<br>') || '<span class="muted">No locations yet.</span>'}</div>
         <div class="card"><h3>Backups</h3>${tiers(BACKUPS, 'backups', S.backups, t => `$${t.perGb}/GB/mo · -${pct(t.cut)} incident damage`)}</div></div>
       <h2>Profiles</h2><p class="muted">Every game autosaves daily in this browser as its own profile.</p>
-      <table class="tight"><tr><th>Company</th><th>Day</th><th>Balance</th><th></th></tr>${profiles().map(({ id, s }) => `<tr><td>${esc(s.name)}</td>
-        <td>${Math.floor(s.hour / 24) + 1}</td><td>${money(s.money)}</td><td>${id === profile ? tag('Playing', 'ok') + ' ' + btn('reset', '', 'Reset')
-        : btn('profile', id, 'Load') + ' ' + btn('delProfile', id, 'Delete')}</td></tr>`).join('')}</table>
-      <p>${btn('newGame', '', 'New game')}</p>`;
+      ${profileTable()}`;
   },
 
   finance() {
