@@ -133,3 +133,5 @@ button.flhead { width: calc(100% + 24px); }
 /* first-visit tutorial box, bottom-left above the map */
 #tut .tut { position: fixed; left: 18px; bottom: 18px; z-index: 15; width: min(360px, calc(100vw - 36px)); border-color: var(--gold); }
 #tut .tut p { margin: 6px 0 0; font-size: 13px; }
+.opts button.bought { outline: 2px solid var(--gold); outline-offset: -2px; }
+.tag.bought { color: var(--gold); border-color: var(--gold); font-family: 'Silkscreen', monospace; vertical-align: middle; }

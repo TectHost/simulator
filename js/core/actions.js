@@ -6,7 +6,11 @@ function buildSpec() {
   return { cpu, ram, cost, w: cpu.w + ram * .375 + 40, u: CHASSIS[cpu.ch].u };
 }
 
-function addServer(l, s, up) {
+// key marks the offer as recently bought in the shop (last 8; old saves have no S.bought)
+const wasBought = key => (S.bought ?? []).includes(key);
+const buildKey = ram => `build:${S.build.cpu}/${ram}/${S.build.sto}`;
+function addServer(l, s, up, key) {
+  S.bought = [key, ...(S.bought ?? []).filter(k => k !== key)].slice(0, 8);
   S.money -= up; pop(-up);
   S.servers.push({ id: S.nid, loc: l.id, used: 0, up, ...s, name: `${s.name} #${S.nid++}` });
   sfx('buy');
@@ -73,13 +77,13 @@ const A = {
     const l = loc(S.at), o = resellAt(l).find(x => x.id === id);
     if (!o) return; // offers are local to each building
     const { id: _, city: __, ...r } = o;
-    addServer(l, { ...r, kind: 'resell' }, 0);
+    addServer(l, { ...r, kind: 'resell' }, 0, 'resell:' + id);
   },
   rent(id) {
     const l = loc(S.at), r = rentedAt(l).find(x => x.id === id);
     if (!r || S.stage < 1 || S.money < r.up) return; // only what a provider sells in this building
     const { id: _, up, ...spec } = r;
-    addServer(l, { ...spec, kind: 'rent', name: `${r.cpuName} ${r.ram} GB` }, up);
+    addServer(l, { ...spec, kind: 'rent', name: `${r.cpuName} ${r.ram} GB` }, up, 'rent:' + id);
   },
   bset(arg) {
     const [k, v] = arg.split(':');
@@ -92,7 +96,7 @@ const A = {
     if (S.stage < 2 || S.money < up || u.u + b.u > c.u || u.w + b.w > c.w) return;
     const sto = STORAGE[S.build.sto];
     addServer(l, { kind: 'own', name: `${b.cpu.name} ${b.ram} GB`, cpu: S.build.cpu, ram: b.ram, st: b.cpu.st, sto: S.build.sto,
-      cpuName: b.cpu.name, cores: b.cpu.cores, ramType: b.cpu.ramType, disks: `${DRIVES}x ${sto.name} ${sto.kind}` }, up);
+      cpuName: b.cpu.name, cores: b.cpu.cores, ramType: b.cpu.ramType, disks: `${DRIVES}x ${sto.name} ${sto.kind}` }, up, buildKey(b.ram));
   },
   migrate(id) {
     const s = S.servers.find(x => x.id === +id), plan = s && migrationPlan(s);
