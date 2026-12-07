@@ -47,3 +47,17 @@ test('domain and website unlock at Rented Dedicated; resellers use the upstream 
   assert.equal(g('presence()'), .6, 'without a domain after leaving the marketplace');
   assert.match(g('VIEWS.business()'), /Register domain/);
 });
+
+test('servers tab: sections fold, stock shows free GB per category and flags low ones', () => {
+  const { g, store } = setup('dal');
+  g("S.servers.push({ id: 900, name: 'T', loc: S.locs[0].id, sto: 'sata', st: 80, ram: 64, used: 60, kind: 'rent', cpuName: '', cores: '', ramType: '', disks: '' })");
+  assert.match(g('stockTable()'), /class="t3">4</, 'Standard: 4 GB free < biggest 8 GB plan');
+  assert.match(g('VIEWS.servers()'), /class="srv"/);
+  g(`A.fold('loc' + S.locs[0].id); A.fold('resell')`);
+  const v = g('VIEWS.servers()');
+  assert.doesNotMatch(v, /class="srv"|data-act="resell"/, 'folded sections hide their body');
+  assert.match(v, /Budget 0 GB|Standard 4 GB/, 'folded location still shows its stock');
+  assert.equal(JSON.parse(store['mchost-fold']).resell, true, 'fold state persists in this browser');
+  g("A.fold('resell')");
+  assert.match(g('VIEWS.servers()'), /data-act="resell"/);
+});

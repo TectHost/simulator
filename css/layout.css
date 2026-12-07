@@ -123,3 +123,10 @@ td.spec { font-size: 12px; }
 .srv { border-top: 2px solid var(--line); padding: 8px 0; font-size: 13px; }
 .srvtop { display: flex; gap: 6px; align-items: center; } .srvtop b { flex: 1; font-weight: 400; } .srvtop span:last-child { color: var(--gold); }
 @media (max-width: 1100px) { .srvpage { grid-template-columns: 1fr; } .fleet { position: static; max-height: none; } }
+/* foldable section headers (servers tab) */
+.foldh, button.flhead { box-shadow: none; border: 0; color: inherit; text-align: left; letter-spacing: inherit; }
+.foldh { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; width: 100%; padding: 0; background: none; font-size: inherit; font-family: inherit; }
+.foldh i, .flhead i { font-style: normal; color: var(--mute); margin-right: 8px; }
+.foldh small { font: 12px 'JetBrains Mono', monospace; color: var(--mute); letter-spacing: 0; }
+button.flhead { width: calc(100% + 24px); }
+.stock td + td, .stock th + th { text-align: right; }
