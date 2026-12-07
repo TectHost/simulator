@@ -40,7 +40,7 @@ function dealCheck(d) {
   let best = null;
   for (const l of S.locs) {
     const c = city(l.city), free = sum(srvAt(l).filter(s => fits(s, d.cat)), s => s.ram - s.used);
-    const bw = d.gbps + d.ram * GBPS_PER_GB, spare = bwCap(l) - bwUsed(l);
+    const bw = d.gbps + d.ram * GBPS_PER_GB, spare = bwCap(l) - bwUsed(l) + cableSpare(l); // cables count, as in the network warning
     const rows = [
       [d.city ? `Location: ${city(d.city).name}` : `Location in ${REGIONS[d.reg][0]}`, d.city ? l.city === d.city : c.reg === d.reg],
       // only servers of this exact grade count, so say how much that is
@@ -49,7 +49,8 @@ function dealCheck(d) {
     ];
     if (d.ddos) rows.push([`${DDOS[d.ddos].name} or better`, l.ddos >= d.ddos]);
     const score = rows.filter(r => r[1]).length;
-    if (!best || score > best.score) best = { loc: l, rows, score };
+    // on a tie, show the location with the most free RAM of that grade
+    if (!best || score > best.score || score === best.score && free > best.free) best = { loc: l, rows, score, free };
   }
   if (!best) return { ok: false, rows: [['Open a location first', false]] };
   return { ok: best.score === best.rows.length, loc: best.loc, rows: best.rows };

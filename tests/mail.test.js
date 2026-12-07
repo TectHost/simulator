@@ -77,3 +77,14 @@ test('the inbox marks deals waiting for a reply and can show only those', () => 
   assert.match(todo, /Offer A/);
   assert.doesNotMatch(todo, /Offer B|>Statement</);
 });
+
+test('on a tie the deal shows the location with the most free RAM of that grade', () => {
+  const { g } = setup('hel', { stage: 3, money: 5e6 });
+  g("A.sel('ams'); A.open('ams-own')");
+  // Helsinki: 3 GB Premium free but plenty of transit; Amsterdam: 128 GB free, too little bandwidth. Both fail one check.
+  g(`var [h, a] = S.locs; h.tr = { cheap: 2 }; S.servers.push({ id: 900, loc: h.id, sto: 'nvme', st: 100, ram: 64, used: 61 },
+    { id: 901, loc: a.id, sto: 'nvme', st: 100, ram: 128, used: 0 })`);
+  g(`var d = ${deal(", reg: 'EU', ram: 72, gbps: .5")}`);
+  assert.equal(g('city(dealCheck(d).loc.city).name'), 'Amsterdam');
+  assert.match(g('dealCheck(d).rows[1][0]'), /you have 128 GB/);
+});
