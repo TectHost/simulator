@@ -6,11 +6,12 @@ const REPAIR = 400; // parts + remote hands
 // rented/reseller prices follow local cost of business: 0.6 + 0.4 x city space index
 const localMult = c => .6 + .4 * c.rent;
 
+// enterprise SSDs ~$0.50-0.60/GB after the 2026 NAND shortage (TrendForce: +80% in Q1, +15-20% in Q4)
 const STORAGE = {
-  hdd: { name: 'Seagate Exos 7E10 4TB', kind: 'HDD', tier: 0, cost: 110 },
-  sata: { name: 'Samsung PM893 1.92TB', kind: 'SATA SSD', tier: 1, cost: 190 },
-  nvme: { name: 'Samsung PM9A3 1.92TB', kind: 'NVMe', tier: 2, cost: 280 },
-  gen5: { name: 'Micron 9550 3.84TB', kind: 'Gen5 NVMe', tier: 3, cost: 650 },
+  hdd: { name: 'Seagate Exos 7E10 4TB', kind: 'HDD', tier: 0, cost: 140 },
+  sata: { name: 'Samsung PM893 1.92TB', kind: 'SATA SSD', tier: 1, cost: 800 },
+  nvme: { name: 'Samsung PM9A3 1.92TB', kind: 'NVMe', tier: 2, cost: 1000 },
+  gen5: { name: 'Micron 9550 3.84TB', kind: 'Gen5 NVMe', tier: 3, cost: 2300 },
 };
 // Budget, Standard and Premium are exclusive grades: every server sells to exactly one of them (storage + CPU score).
 // Bedrock, Modded and Networks overlap with them.
@@ -114,8 +115,8 @@ const CPUS = {
 // barebone: chassis + motherboard + PSUs
 const CHASSIS = { '1U': { name: '1U barebone (Supermicro-class)', cost: 900, u: 1 }, '2U': { name: '2U dual-PSU barebone', cost: 3000, u: 2 } };
 const RAM_STEPS = [32, 64, 128, 192, 256, 384, 512, 768, 1024, 1536, 2048, 3072];
-// $ per GB, Dec 2026 DRAM shortage: cheapest DDR5 kits ~$13.5/GB, DDR5 RDIMM ~$1,800 per 64 GB on contract
-const RAM_PRICE = 15, ECC_PRICE = 30;
+// $ per GB, Dec 2026 DRAM shortage: cheapest DDR5 kits ~$13.5/GB; 64 GB DDR5 RDIMM $1,500 on contract, ~$3,000 spot (Sep 2026)
+const RAM_PRICE = 15, ECC_PRICE = 45;
 const DRIVES = 2; // mirrored drives per server
 
 // ---- offers per building ----

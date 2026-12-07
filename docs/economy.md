@@ -83,7 +83,7 @@ A fixed per-city hash adds -10% to +15% so the same operator costs a bit differe
 | Carrier hotel | $3,000 | $400 | $1,500 | 8 | 1.5 | 0.4% | all, +10% sign-ups |
 | Own facility | $400,000 | $4,000 | $0 | 20 | 1.2 | 0.3% | all (stage 3) |
 
-Prices follow TeleGeography Q2 2026: 10 GigE ~$0.07-0.08/Mbps in US/EU hubs; 1G commits cost 3-5x more per Mbps. $/mo is at transit index 1, times the city index.
+Prices follow TeleGeography Q2 2026: 10 GigE ~$0.07-0.08/Mbps in US/EU hubs; 1G commits cost 3-5x more per Mbps. $/mo is at transit index 1, times the city index. City indexes follow the same data: Singapore, Hong Kong and Tokyo ~3x US/EU hubs, Seoul ~10x (regulated peering), Mumbai ~12x.
 
 | Carrier (fictional) | Tier | Gbps/unit | $/mo | Down/day | Quality | Where |
 |---|---|---|---|---|---|---|
@@ -122,7 +122,7 @@ Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).
   A node needs `hub` operators to be sold (e.g. Ryzen 9 5900X 2, 7950X3D 4, Ryzen 9 9950X 7), so Buenos Aires or Auckland sell old/mid hardware and Frankfurt or Ashburn the newest.
   Price per GB = node base ($0.60 Xeon E5 v2 ... $2.00 Ryzen 9 9950X) × shortage mult × localMult × city import duties (`imp`) × a fixed ±12% per city. 64 GB slices only from 2 operators; 8% off from 32 GB.
 - Rented: Xeon E3 32 GB $45 → dual EPYC 512 GB $557 per month (list price + shortage surcharge), plus setup fees.
-- Builder: CPU $250–8,000, barebone 1U $900 / 2U $3,000, RAM $15/GB ($30 ECC RDIMM: the Dec 2026 DRAM shortage), 2 drives ($110–650 each).
+- Builder: CPU $250–8,000, barebone 1U $900 / 2U $3,000, RAM $15/GB ($45 ECC RDIMM: the 2026 DRAM shortage, 64 GB RDIMM $1,500 contract / ~$3,000 spot), 2 drives ($140 HDD, $800 SATA, $1,000 NVMe, $2,300 Gen5: enterprise SSDs ~$0.55/GB after the NAND shortage).
 - Shortage pass-through: rented servers add $0.15/GB/mo (DDR4) or $0.30 (DDR5) to their list price; reseller nodes cost ×1.1 (DDR4) or ×1.2 (DDR5).
 - Selling an owned server returns 40% of its price. "Move clients & cancel" first moves every client to other servers that fit their plan (same location first; contract clients must stay in their location), then cancels or sells it.
 

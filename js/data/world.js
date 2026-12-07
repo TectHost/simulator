@@ -42,12 +42,13 @@ const CITIES = [
 
 // Real-world-ish local costs: [industrial power $/kWh, space cost index, IP transit price index]
 // Cheap hubs: Dallas, Montreal, Helsinki, Buenos Aires, Cairo. Pricey: London, Tokyo, Singapore, Lagos, Sydney.
+// transit index: TeleGeography Q2 2026, US/EU hubs ~$0.08/Mbps; Singapore, Hong Kong, Tokyo ~3x; Seoul ~10x (regulated peering); Mumbai ~12x
 const PRICES = {
   sea: [.06, .9, 1], lax: [.18, 1.3, .9], dal: [.07, .7, .9], chi: [.09, .9, .8], ash: [.09, 1, .7], mtl: [.05, .8, 1], mia: [.11, 1, 1.1], mex: [.12, .7, 2],
   sao: [.14, 1.2, 2.5], scl: [.15, 1, 3], bue: [.08, .6, 3.5],
   lon: [.30, 1.6, .8], ams: [.22, 1.3, .65], fra: [.25, 1.3, .6], par: [.17, 1.2, .9], mad: [.16, 1, 1.2], hel: [.08, .7, 1.2], waw: [.18, .7, 1.1], ist: [.12, .9, 2],
   cai: [.05, .5, 4], los: [.20, 1.2, 6], jnb: [.10, .8, 4],
-  dxb: [.08, 1.2, 3], bom: [.10, .6, 2.5], sin: [.22, 1.8, 1.2], jkt: [.09, .6, 3], hkg: [.16, 1.8, 1.2], sel: [.11, 1.2, 1.8], tyo: [.23, 1.6, 1.3],
+  dxb: [.08, 1.2, 3], bom: [.10, .6, 5], sin: [.22, 1.8, 2.2], jkt: [.09, .6, 3], hkg: [.16, 1.8, 2.2], sel: [.11, 1.2, 6], tyo: [.23, 1.6, 2.4],
   syd: [.20, 1.4, 3], akl: [.14, 1.1, 4],
 };
 for (const c of CITIES) [c.kwh, c.rent, c.tr] = PRICES[c.id];
