@@ -31,3 +31,13 @@ test('moving with no downtime pays one month of both buildings and keeps reputat
   assert.equal(g('S.rep'), 60);
   assert.equal(g('custAt(loc(S.at)).length'), 1);
 });
+
+test('each extra location costs more to open: 2nd ×1.75, 3rd ×2.5; own facilities and moves are exempt', () => {
+  const { g } = setup('dal', { stage: 3, money: 1e7 });
+  const open = (cid, type) => { const f = g(`facOfType('${cid}', '${type}')`); const base = g(`FAC['${f}'].open * city('${cid}').rent`), m = g('S.money');
+    g(`A.sel('${cid}'); A.open('${f}')`); return (m - g('S.money')) / base; };
+  assert.equal(open('ash', 'budget'), 1.75);
+  assert.equal(open('ams', 'budget'), 2.5);
+  assert.equal(open('fra', 'own'), 1);
+  assert.match(g("A.sel('lon'), cityPanel()"), /×4 for location #5/, 'the own facility still counts as a location');
+});

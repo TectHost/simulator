@@ -20,7 +20,7 @@ const A = {
 
   // ---- locations ----
   open(f) {
-    const c = city(S.sel), F = FAC[f], cost = F.open * c.rent;
+    const c = city(S.sel), F = FAC[f], cost = openCost(F, c);
     if (!F || F.city !== c.id || locIn(S.sel) || S.money < cost || (F.stage ?? 0) > S.stage) return;
     S.money -= cost; pop(-cost);
     const l = { id: S.nid++, city: c.id, fac: f, tr: {}, racks: 0, ddos: 0 };

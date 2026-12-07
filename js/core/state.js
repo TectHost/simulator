@@ -49,6 +49,8 @@ const fits = (s, cat) => CATS[cat].req(s);
 // ---- money ----
 const kwhPrice = l => city(l.city).kwh * S.market.power[city(l.city).reg] * FAC[l.fac].pue;
 const rentMult = l => city(l.city).rent;
+const expandMult = F => F.type === 'own' ? 1 : 1 + EXPAND * S.locs.length;
+const openCost = (F, c) => F.open * c.rent * expandMult(F);
 const srvW = s => s.kind === 'own' ? CPUS[s.cpu].w + s.ram * .375 + 40 : 0;
 const srvMo = s => s.kind === 'own' ? srvW(s) / 1000 * 720 * kwhPrice(loc(s.loc)) : s.mo;
 const rackUse = l => srvAt(l).filter(s => s.kind === 'own').reduce((a, s) => ({ u: a.u + CHASSIS[CPUS[s.cpu].ch].u, w: a.w + srvW(s) }), { u: 0, w: 0 });

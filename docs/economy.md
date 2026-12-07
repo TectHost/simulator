@@ -63,7 +63,7 @@ otherwise the location goes down: rep −(6 + min(10, overflow/5)), SLA breach, 
 Each city has `[kwh, rent, tr]`: industrial power $/kWh, space cost index, transit price index.
 | Cost | Formula |
 |---|---|
-| Facility setup | `FAC.open × rent` |
+| Facility setup | `FAC.open × rent × (1 + 0.75 × locations you already have)`; own facilities skip the multiplier (`EXPAND`) |
 | Presence fee / rack rent | `(FAC.fee + racks × FAC.rack) × rent` per month |
 | Owned server power | `(CPU W + 0.375 W/GB × RAM + 40 W) / 1000 × 720 h × kwh × FAC.pue` per month |
 | Rented / reseller server | `base price × (0.6 + 0.4 × rent)`, fixed at purchase |

@@ -22,6 +22,8 @@ const CHURN = { base: .009, elastic: 3, fresh: 1.3, loyal: .7 };
 // a price rise hits existing customers at the next bill; leave chance = rise × 0.8 + share above market × 0.4 (max 90%), × tenure and rep like churn
 // share of a location's (non-contract) customers that cancel: per outage day, and per congested day at 100% overload
 const OUTAGE_LOSS = .1, LAG_LOSS = .03;
+// each location you already have adds 75% to the move-in of the next one (2nd ×1.75, 3rd ×2.5, 4th ×3.25). Own facilities are exempt.
+const EXPAND = .75;
 const NET_WARN = .85; // network alert threshold
 const HIKE = { rise: .8, over: .4, max: .9 };
 
