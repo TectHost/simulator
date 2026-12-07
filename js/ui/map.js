@@ -164,5 +164,5 @@ function cityPanel() {
       return `<div class="tier ${i === l.ddos ? 'cur' : ''}"><b>${t.name}</b> <span class="muted">${money(t.mo)}/mo · absorbs ${t.gbps} Gbps</span><br>
         ${i === l.ddos ? tag('Active', 'ok') : btn('ddos', i, lock ? `Needs ${STAGES[t.stage].name}` : 'Switch', !lock)}</div>`;
     }).join('')}<b>Filtering here: ${ddosCap(l)} Gbps</b> (tier + DDoS-filtered transit).<br><span class="muted">Attacks bigger than this spill into your spare transit; if that is full, ${c.name} goes offline.</span></div>
-    ${cablePanel(l)}`;
+    ${cablePanel(l)}${relocatePanel(l)}`;
 }

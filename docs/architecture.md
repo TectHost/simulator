@@ -18,6 +18,7 @@ js/core/actions.js      A = { action(arg) } for every button, buildSpec()
 js/ui/audio.js          Web Audio music loop + sfx(); audio menu (on/off + volume per channel) saved in localStorage "mchost-audio"
 js/ui/modal.js          shared dialog (modal/notice/ask)
 js/ui/cables.js         laying private cables on the map, drawer cable list
+js/ui/relocate.js       moving a location to another datacenter in the same city (with or without downtime)
 js/ui/servers.js        Servers tab (offers left, fleet panel right) and the server builder
 js/ui/fx.js             renderStats (date, unread badges), balance tween, pop, toast(html, kind)
 js/ui/map.js            map raster, view/zoom/pan/keys, A.zoom/A.fly, mapView, cityPanel
