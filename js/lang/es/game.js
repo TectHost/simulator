@@ -62,7 +62,10 @@ addLang('es', 'Español', {
     '{}, {} GB for {} months.': '{0}, {1} GB durante {2} meses.', '· {}/mo': '· {0}/mes',
     // actions
     'Added {} in {}.': '{0} añadido en {1}.', 'Opened {} in {}.': '{0} abierto en {1}.', 'Closed {}.': '{0} cerrado.', '{}: added {} Gbps of {}.': '{0}: añadidos {1} Gbps de {2}.',
-    'Kicked {} ({} GB in {}).': '{0} expulsado ({1} GB en {2}).',     '{}: rented a rack.': '{0}: rack alquilado.', 'Upgraded to {}!': '¡Has subido a {0}!', '{} · ${}/yr': '{0} · ${1}/año', 'Not enough money: {} costs ${}.': 'No te llega el dinero: {0} cuesta ${1}.',
+    'Kicked {} ({} GB in {}).': '{0} expulsado ({1} GB en {2}).', 'End · {}': 'Rescindir · {0}', 'Ended the contract with {} early: paid {}.': 'Contrato con {0} rescindido antes de tiempo: pagado {1}.',
+    '{} leaves now. You pay {}: half of what is left on the contract ({}/mo until day {}).': '{0} se va ahora. Pagas {1}: la mitad de lo que queda del contrato ({2}/mes hasta el día {3}).',
+    "We received your termination payment of {}. We'll move our servers elsewhere.": 'Hemos recibido vuestro pago por rescisión de {0}. Nos llevamos los servidores a otro sitio.',
+        '{}: rented a rack.': '{0}: rack alquilado.', 'Upgraded to {}!': '¡Has subido a {0}!', '{} · ${}/yr': '{0} · ${1}/año', 'Not enough money: {} costs ${}.': 'No te llega el dinero: {0} cuesta ${1}.',
     'Registered {}.': '{0} registrado.', 'Launched website: {}.': 'Web lanzada: {0}.', 'Hired: {}.': 'Contratado: {0}.', '{} started.': '{0} en marcha.', '{} stopped.': '{0} parado.',
     '{}: DDoS protection set to {}.': '{0}: protección DDoS cambiada a {1}.', 'Switched to {}.': 'Cambiado a {0}.', 'Borrowed {}.': 'Préstamo de {0}.', 'Repaid {}.': 'Devuelto {0}.',
     '(day {}) will be gone for good.': '(día {0}) se perderá para siempre.',

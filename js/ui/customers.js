@@ -11,6 +11,19 @@ Object.assign(A, {
     S.customers = S.customers.filter(x => x !== c);
     log(`Kicked ${c.name} (${c.ram} GB in ${city(loc(c.loc).city).name}).`);
   },
+  // end a contract early: pay the exit fee now, the client's servers are freed
+  endDeal(id) {
+    const k = S.contracts.find(x => x.id === +id);
+    if (!k) return;
+    const fee = exitFee(k);
+    ask('End contract?', `${k.client} leaves now. You pay ${money(fee)}: half of what is left on the contract (${money(k.ram * k.price)}/mo until day ${k.until}).`, 'End contract', () => {
+      if (S.money < fee) return `Not enough money: it costs ${money(fee)}.`;
+      S.money -= fee; pop(-fee);
+      endContract(k);
+      log(`Ended the contract with ${k.client} early: paid ${money(fee)}.`);
+      mail(k.client, 'Contract terminated', `We received your termination payment of ${money(fee)}. We'll move our servers elsewhere.`);
+    });
+  },
 });
 
 VIEWS.customers = function () {
@@ -27,11 +40,12 @@ VIEWS.customers = function () {
   const list = here.slice(-150).reverse();
   return `${pick}<div class="grid"><div class="card"><h3>By region</h3>${by('reg', Object.fromEntries(Object.entries(REGIONS).map(([k, v]) => [k, v[0]])))}</div>
     <div class="card"><h3>By plan</h3>${by('cat', Object.fromEntries(Object.entries(CATS).map(([k, v]) => [k, v.name])))}</div></div>
-    ${deals.length ? `<h2>Contracts</h2><table><tr><th>Client</th><th>Plan</th><th>RAM</th><th>Bandwidth</th><th>Location</th><th>Pays</th><th>Until</th></tr>${deals.map(k =>
-      `<tr><td>${k.client}</td><td>${CATS[k.cat].name}</td><td>${k.ram} GB</td><td>${k.gbps} Gbps</td><td>${city(loc(k.loc).city).name}</td><td>${money(k.ram * k.price)}/mo</td><td>Day ${k.until}</td></tr>`).join('')}</table>` : ''}
+    ${deals.length ? `<h2>Contracts</h2><table><tr><th>Client</th><th>Plan</th><th>RAM</th><th>Bandwidth</th><th>Location</th><th>Pays</th><th>Until</th><th></th></tr>${deals.map(k =>
+      `<tr><td>${k.client}</td><td>${CATS[k.cat].name}</td><td>${k.ram} GB</td><td>${k.gbps} Gbps</td><td>${city(loc(k.loc).city).name}</td><td>${money(k.ram * k.price)}/mo</td><td>Day ${k.until}</td>
+       <td>${btn('endDeal', k.id, `End · ${money(exitFee(k))}`, S.money >= exitFee(k))}</td></tr>`).join('')}</table>` : ''}
     <h2>Latest ${list.length} of ${here.length}</h2>
     ${list.length ? `<table><tr><th>Server name</th><th>Plan</th><th>From</th><th>Hosted in</th><th>RAM</th><th>Pays</th><th>Since</th><th></th></tr>${list.map(c =>
       `<tr><td>${c.name}${c.contract ? ' ' + tag('contract', 'ok') : ''}</td><td>${CATS[c.cat].name}</td><td>${REGIONS[c.reg][0]}</td><td>${city(loc(c.loc).city).name}</td><td>${c.ram} GB</td>
        <td>${money(c.ram * c.price)}/mo</td><td>Day ${c.since}</td><td>${c.contract ? '' : btn('kick', c.id, 'Kick')}</td></tr>`).join('')}</table>` : '<p class="muted">No customers here.</p>'}
-    <p class="muted">Kicking frees the customer's RAM at once and they stop paying. Contract clients stay until their contract ends.</p>`;
+    <p class="muted">Kicking frees the customer's RAM at once and they stop paying. Contract clients stay until their contract ends, unless you end it early and pay half of what is left.</p>`;
 };

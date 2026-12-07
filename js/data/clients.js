@@ -11,3 +11,4 @@ const CLIENT_KINDS = [
 const PEOPLE = ['Alex', 'Sam', 'Jordan', 'Taylor', 'Riley', 'Morgan', 'Casey', 'Jamie', 'Robin', 'Charlie', 'Noa', 'Kai'];
 const DEAL_MONTHS = [3, 6, 12];
 const DEAL_DAYS = 7; // days to answer before the offer expires
+const EXIT_FEE = .5; // ending a contract early costs this share of what is left on it

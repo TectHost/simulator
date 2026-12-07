@@ -74,6 +74,9 @@ function signContract(d) {
   toast(`Contract signed with <b>${d.client}</b> · ${money(d.ram * d.price)}/mo`, 'coin');
 }
 
+// paid once to end a contract early: EXIT_FEE of the months left (whole days count)
+const exitFee = k => Math.max(0, k.until - day()) / 30 * k.ram * k.price * EXIT_FEE;
+
 function endContract(k) {
   for (const c of S.customers.filter(c => c.contract === k.id)) removeCustomer(c);
   S.customers = S.customers.filter(c => c.contract !== k.id);

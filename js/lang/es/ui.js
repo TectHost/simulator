@@ -31,7 +31,8 @@ addLang('es', 'Español', {
     'Category': 'Categoría', 'Needs': 'Requisitos', 'Market': 'Mercado', 'Your price': 'Tu precio', 'Market share': 'Cuota de mercado',
     'Free space': 'Espacio libre', 'Revenue/mo': 'Ingresos/mes', 'No customers yet.': 'Aún no hay clientes.', 'By region': 'Por región', 'By plan': 'Por plan',
     'Kick': 'Expulsar', 'No customers here.': 'Aquí no hay clientes.',
-    "Kicking frees the customer's RAM at once and they stop paying. Contract clients stay until their contract ends.": 'Expulsar libera al momento la RAM del cliente y deja de pagar. Los clientes con contrato se quedan hasta que termina.',
+    "Kicking frees the customer's RAM at once and they stop paying. Contract clients stay until their contract ends, unless you end it early and pay half of what is left.": 'Expulsar libera al momento la RAM del cliente y deja de pagar. Los clientes con contrato se quedan hasta que termina, salvo que lo rescindas antes pagando la mitad de lo que queda.',
+    'End contract?': '¿Rescindir el contrato?', 'End contract': 'Rescindir contrato', 'Contract terminated': 'Contrato rescindido',
     'Server name': 'Servidor', 'From': 'De', 'Hosted in': 'Alojado en', 'Since': 'Desde', 'RAM': 'RAM',
     // staff and business
     'Team': 'Equipo', 'Domain': 'Dominio', 'Upstream marketplace': 'Marketplace del proveedor', 'registered': 'registrado', 'Register domain': 'Registrar dominio',
