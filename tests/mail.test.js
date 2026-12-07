@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { setup } = require('./load');
 
-const deal = (extra = '') => `({ client: 'Test Network', cat: 'std', reg: 'NA', city: null, ram: 100, gbps: .1, ddos: 0,
+const deal = (extra = '') => `({ client: 'Test Network', cat: 'pre', reg: 'NA', city: null, ram: 100, gbps: .1, ddos: 0,
   price: 3, months: 3, status: 'open', haggled: false, deadline: 99 ${extra} })`;
 
 test('a deal is only acceptable when every requirement is met', () => {
@@ -15,7 +15,7 @@ test('a deal is only acceptable when every requirement is met', () => {
   assert.equal(g('dealCheck(d).ok'), false, 'wrong city');
   g(`d = ${deal(', ddos: 1')}`);
   assert.equal(g('dealCheck(d).ok'), false, 'needs DDoS protection');
-  g('S.ddos = 1');
+  g('S.locs.forEach(l => l.ddos = 1)');
   assert.equal(g('dealCheck(d).ok'), true);
   g(`d = ${deal(', gbps: 5')}`);
   assert.equal(g('dealCheck(d).ok'), false, 'not enough bandwidth');
@@ -62,4 +62,18 @@ test('an incident at a contract location credits the client', () => {
   const { g } = setup('dal');
   g(`A.rent('r9'); signContract(${deal()}); slaBreach(S.locs[0])`);
   assert.ok(Math.abs(g('S.ledger.cost') - 100 * 3 * .1) < 1e-9);
+});
+
+test('the inbox marks deals waiting for a reply and can show only those', () => {
+  const { g } = setup('fra');
+  g(`mail('Bank', 'Statement', 'x');
+    var open = mail('A', 'Offer A', 'x', ${deal()}), won = mail('B', 'Offer B', 'x', ${deal()}); won.deal.status = 'won';`);
+  const all = g('VIEWS.inbox()');
+  assert.match(all, /deal-todo[\s\S]*Reply needed · \d+d left/);
+  assert.match(all, /deal-won[\s\S]*Signed/);
+  assert.match(all, /Reply needed \(1\)/);
+  g("A.mailFilter('todo')");
+  const todo = g('VIEWS.inbox()');
+  assert.match(todo, /Offer A/);
+  assert.doesNotMatch(todo, /Offer B|>Statement</);
 });

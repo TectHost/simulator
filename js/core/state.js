@@ -5,19 +5,32 @@ let S, speed = 1, tab = 'map', wiping = false;
 function fresh() {
   return {
     name: 'Unnamed Hosting', money: 1000, debt: 0, hour: 0, rep: 30, stage: 0,
-    domain: null, web: 0, panel: 0, ddos: 0, backups: 0, mkt: {},
+    domain: null, web: 0, panel: 0, backups: 0, mkt: {},
     staff: { support: 0, sysadmin: 0, neteng: 0, sales: 0 },
     plans: Object.fromEntries(Object.entries(CATS).map(([k, c]) => [k, { on: !!c.start, price: c.ref }])),
-    locs: [], servers: [], customers: [], lost: 0, far: 0,
+    locs: [], cables: [], servers: [], customers: [], lost: 0, far: 0,
     sel: 'ash', at: null, build: { cpu: 'r7x', ram: 64, sto: 'nvme' },
     log: [], nid: 1, over: false,
     market: freshMarket(), nextNews: 10, news: [], mail: [], contracts: [], openMail: null,
     ledger: { rev: 0, cost: 0 }, history: [],
   };
 }
-// wiping: a reset is in progress, so nothing may write the old game back before the reload
-const save = () => wiping || localStorage.setItem(SAVE, JSON.stringify(S));
-function load() { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } }
+// ---- profiles: each game saves under SAVE:<id>; PROFILE holds the active id, NAME the last company name used ----
+const PROFILE = 'mchost-profile', NAME = 'mchost-name';
+let profile = localStorage.getItem(PROFILE) || '1';
+const saveKey = id => `${SAVE}:${id}`;
+// wiping: a reset or profile switch is in progress, so nothing may write the old game back before the reload
+const save = () => wiping || localStorage.setItem(saveKey(profile), JSON.stringify(S));
+function load(id = profile) { try { return JSON.parse(localStorage.getItem(saveKey(id))); } catch { return null; } }
+function profiles() {
+  const ids = [profile]; // the live game is listed even before its first save
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(SAVE + ':') && k !== saveKey(profile)) ids.push(k.slice(SAVE.length + 1)); }
+  return ids.map(id => ({ id, s: id === profile ? S : load(id) })).filter(p => p.s).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+}
+// saves from before profiles lived under SAVE itself: they become profile 1
+if (localStorage.getItem(SAVE) && !localStorage.getItem(saveKey('1'))) { localStorage.setItem(saveKey('1'), localStorage.getItem(SAVE)); localStorage.removeItem(SAVE); }
+// default company name, different every time (never the old fixed "BlockHost")
+const suggestName = () => pick(N1.filter(n => n !== 'Block')) + pick(HOST_SUFFIX);
 function log(msg) { S.log.unshift(`[Day ${day()}] ${msg}`); S.log.length = Math.min(S.log.length, 120); }
 
 const day = () => Math.floor(S.hour / 24) + 1;
@@ -46,18 +59,38 @@ const trUnits = l => Object.entries({ house: 1, ...l.tr }).filter(([, n]) => n >
 const bwUsed = l => sum(custAt(l), c => c.ram) * GBPS_PER_GB + sum(S.contracts.filter(k => k.loc === l.id), k => k.gbps);
 const bwCap = (l, down = {}) => sum(trUnits(l), ([k, n]) => down[k] ? 0 : CARRIERS[k].gbps * n);
 const quality = l => sum(trUnits(l), ([k, n]) => CARRIERS[k].q * CARRIERS[k].gbps * n) / bwCap(l);
+// ---- private cables ({ a, b, km }: two location ids) ----
+function kmBetween(p, q) {
+  const r = Math.PI / 180, h = Math.sin((q.lat - p.lat) * r / 2) ** 2 + Math.cos(p.lat * r) * Math.cos(q.lat * r) * Math.sin((q.lon - p.lon) * r / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+const cableKind = k => CABLE[city(loc(k.a).city).reg === city(loc(k.b).city).reg ? 'land' : 'sea'];
+const cableMo = k => cableKind(k).mo * k.km * S.market.tr;
+const cablesAt = l => S.cables.filter(k => k.a === l.id || k.b === l.id);
+const cablePeer = (k, l) => loc(k.a === l.id ? k.b : k.a);
+// bandwidth a location can borrow from the spare transit at the other end of its cables
+const cableSpare = l => sum(cablesAt(l), k => { const p = cablePeer(k, l); return Math.min(CABLE.gbps, Math.max(0, bwCap(p) - bwUsed(p))); });
+function cableQuote(a, b) {
+  const k = { a: a.id, b: b.id, km: Math.round(kmBetween(city(a.city), city(b.city)) * CABLE.route) };
+  const why = S.stage < 3 ? `Needs ${STAGES[3].name}` : a === b ? 'Same location'
+    : FAC[a.fac].type !== 'own' && FAC[b.fac].type !== 'own' ? 'Needs your own facility at one end'
+    : S.cables.some(x => [x.a, x.b].includes(a.id) && [x.a, x.b].includes(b.id)) ? 'Already linked' : '';
+  return { ...k, sea: cableKind(k) === CABLE.sea, up: cableKind(k).up * k.km * S.market.hw, mo: cableMo(k), why };
+}
+
 const monthlyRev = () => sum(S.customers, c => c.ram * c.price);
 
 function costs() {
-  const c = { 'Rented hardware': 0, Power: 0, 'Space & racks': 0, 'IP transit': 0, Staff: 0, Marketing: 0, Services: 0, Interest: S.debt * LOAN_RATE };
+  const c = { 'Rented hardware': 0, Power: 0, 'Space & racks': 0, 'IP transit': 0, Cables: 0, Staff: 0, Marketing: 0, Services: 0, Interest: S.debt * LOAN_RATE };
   for (const s of S.servers) c[s.kind === 'own' ? 'Power' : 'Rented hardware'] += srvMo(s);
   for (const l of S.locs) {
     c['Space & racks'] += (FAC[l.fac].fee + l.racks * FAC[l.fac].rack) * rentMult(l);
     c['IP transit'] += sum(Object.entries(l.tr), ([k, n]) => trMo(l, k) * n);
   }
+  c.Cables = sum(S.cables, cableMo);
   for (const [k, n] of Object.entries(S.staff)) c.Staff += STAFF[k].mo * n;
   c.Marketing = sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].mo);
-  c.Services = DDOS[S.ddos].mo + BACKUPS[S.backups].perGb * usedAll() + PANELS[S.panel].perSrv * S.servers.length;
+  c.Services = sum(S.locs, l => DDOS[l.ddos].mo) + BACKUPS[S.backups].perGb * usedAll() + PANELS[S.panel].perSrv * S.servers.length;
   return c;
 }
 const monthlyCosts = () => sum(Object.values(costs()), x => x);

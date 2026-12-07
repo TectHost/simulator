@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MC Host Tycoon</title>
+<title>BlockHost</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/map.css">
@@ -15,6 +17,7 @@
   <div class="brand"><b id="coName"></b><small id="coDomain"></small></div>
   <div id="stats">
     <div class="stat"><small>Balance</small><b id="money"></b></div>
+    <div class="stat" title="Revenue minus costs so far this month. It is paid into your balance on day 30."><small>Payday</small><b id="pending"></b></div>
     <div class="stat"><small>Date</small><b id="date"></b></div>
     <div class="stat"><small>Reputation</small><b id="rep"></b></div>
     <div class="stat"><small>Customers</small><b id="custs"></b></div>
@@ -22,14 +25,17 @@
     <div class="stat"><small>Stage</small><b id="stage"></b></div>
   </div>
   <div id="speed">
-    <button data-act="speed" data-arg="0">||</button>
-    <button data-act="speed" data-arg="1">1x</button>
-    <button data-act="speed" data-arg="4">4x</button>
-    <button data-act="speed" data-arg="16">16x</button>
+    <button data-act="speed" data-arg="0" title="Pause / resume (Space)">||</button>
+    <button data-act="speed" data-arg="1" title="Normal speed (1)">1x</button>
+    <button data-act="speed" data-arg="4" title="Fast (2)">4x</button>
+    <button data-act="speed" data-arg="16" title="Fastest (3)">16x</button>
   </div>
   <div id="audio">
-    <button data-act="music" title="Music on/off">Music</button>
-    <button data-act="sound" title="Sound effects on/off">Sound</button>
+    <button id="audioBtn" data-act="audioMenu" title="Music and sound volume">Audio</button>
+    <div id="audioMenu" class="card">
+      <div class="vol"><b>Music</b><button data-act="music">On</button><input type="range" min="0" max="100" data-vol="musicVol" aria-label="Music volume"><i data-volv="musicVol"></i></div>
+      <div class="vol"><b>Sound</b><button data-act="sound">On</button><input type="range" min="0" max="100" data-vol="sfxVol" aria-label="Sound effects volume"><i data-volv="sfxVol"></i></div>
+    </div>
   </div>
 </header>
 <nav>
@@ -48,6 +54,7 @@
 </nav>
 <main id="view"></main>
 <div id="toasts"></div>
+<div id="modal"></div>
 
 <script src="js/data/world.js"></script>
 <script src="js/data/facilities.js"></script>
@@ -63,8 +70,11 @@
 <script src="js/core/actions.js"></script>
 <script src="js/ui/audio.js"></script>
 <script src="js/ui/fx.js"></script>
+<script src="js/ui/modal.js"></script>
 <script src="js/ui/map.js"></script>
+<script src="js/ui/cables.js"></script>
 <script src="js/ui/views.js"></script>
+<script src="js/ui/servers.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@ function buildSpec() {
 function addServer(l, s, up) {
   S.money -= up; pop(-up);
   S.servers.push({ id: S.nid, loc: l.id, used: 0, up, ...s, name: `${s.name} #${S.nid++}` });
+  sfx('buy');
   log(`Added ${s.name} in ${city(l.city).name}.`);
 }
 
@@ -22,21 +23,41 @@ const A = {
     const c = city(S.sel), F = FAC[f], cost = F.open * c.rent;
     if (!F || F.city !== c.id || locIn(S.sel) || S.money < cost || (F.stage ?? 0) > S.stage) return;
     S.money -= cost; pop(-cost);
-    const l = { id: S.nid++, city: c.id, fac: f, tr: {}, racks: 0 };
+    const l = { id: S.nid++, city: c.id, fac: f, tr: {}, racks: 0, ddos: 0 };
     S.locs.push(l); S.at = l.id;
     log(`<span class="good">Opened ${F.name} in ${c.name}.</span>`);
-    toast(`Opened <b>${c.name}</b> · ${F.name}`);
+    toast(`Opened <b>${c.name}</b> · ${F.name}`, 'build');
   },
   close() {
     const l = locIn(S.sel);
     if (!l || srvAt(l).length) return;
     S.locs = S.locs.filter(x => x !== l);
+    S.cables = S.cables.filter(k => k.a !== l.id && k.b !== l.id);
     log(`Closed ${city(l.city).name}.`);
   },
   tr(arg) {
     const [k, d] = arg.split(','), l = locIn(S.sel);
+    if (+d > 0 && ((CARRIERS[k].stage ?? 0) > S.stage || !FAC[l.fac].carriers.includes(k))) return;
     l.tr[k] = Math.max(0, (l.tr[k] || 0) + +d);
     if (+d > 0) log(`${city(l.city).name}: added ${CARRIERS[k].gbps} Gbps of ${CARRIERS[k].name}.`);
+  },
+  cable(id) {
+    const a = locIn(S.sel), b = loc(+id);
+    if (!a || !b) return;
+    const q = cableQuote(a, b);
+    if (q.why || S.money < q.up) return;
+    S.money -= q.up; pop(-q.up);
+    S.cables.push({ a: q.a, b: q.b, km: q.km });
+    log(`<span class="good">Lit a private cable</span> ${city(a.city).name} - ${city(b.city).name} (${q.km.toLocaleString()} km).`);
+    toast(`Cable lit: <b>${city(a.city).name} - ${city(b.city).name}</b>`, 'cable');
+  },
+  cutCable(pair) {
+    const [a, b] = pair.split(',').map(Number), k = S.cables.find(x => x.a === a && x.b === b);
+    if (!k) return;
+    ask('Cut this cable?', `${city(loc(a).city).name} - ${city(loc(b).city).name}: the build cost is not refunded.`, 'Cut cable', () => {
+      S.cables = S.cables.filter(x => x !== k);
+      log(`Cut the cable ${city(loc(a).city).name} - ${city(loc(b).city).name}.`);
+    });
   },
   rack(d) {
     const l = loc(S.at);
@@ -49,16 +70,16 @@ const A = {
 
   // ---- hardware ----
   resell(id) {
-    const l = loc(S.at), o = RESELL.find(x => x.id === id);
-    if (!o || o.city !== l.city) return; // offers are local to each city
+    const l = loc(S.at), o = resellAt(l).find(x => x.id === id);
+    if (!o) return; // offers are local to each building
     const { id: _, city: __, ...r } = o;
     addServer(l, { ...r, kind: 'resell' }, 0);
   },
   rent(id) {
-    const r = RENTED.find(x => x.id === id), l = loc(S.at);
-    if (S.stage < 1 || S.money < r.up) return;
+    const l = loc(S.at), r = rentedAt(l).find(x => x.id === id);
+    if (!r || S.stage < 1 || S.money < r.up) return; // only what a provider sells in this building
     const { id: _, up, ...spec } = r;
-    addServer(l, { ...spec, kind: 'rent', name: `${r.cpuName} ${r.ram} GB`, mo: r.mo * localMult(city(l.city)) }, up);
+    addServer(l, { ...spec, kind: 'rent', name: `${r.cpuName} ${r.ram} GB` }, up);
   },
   bset(arg) {
     const [k, v] = arg.split(':');
@@ -73,11 +94,26 @@ const A = {
     addServer(l, { kind: 'own', name: `${b.cpu.name} ${b.ram} GB`, cpu: S.build.cpu, ram: b.ram, st: b.cpu.st, sto: S.build.sto,
       cpuName: b.cpu.name, cores: b.cpu.cores, ramType: b.cpu.ramType, disks: `${DRIVES}x ${sto.name} ${sto.kind}` }, up);
   },
+  migrate(id) {
+    const s = S.servers.find(x => x.id === +id), plan = s && migrationPlan(s);
+    if (!s) return;
+    if (!plan) return notice('No room to move these clients', `The other servers don't have enough free RAM that fits these clients' plans${S.customers.some(c => c.sid === s.id && c.contract) ? ' (contract clients must stay in ' + city(loc(s.loc).city).name + ')' : ''}. Add a server first.`);
+    const to = {};
+    for (const [, x] of plan) to[x.name] = (to[x.name] || 0) + 1;
+    ask(`Move clients off ${s.name}?`, `${plan.length} clients move to ${Object.entries(to).map(([n, k]) => `<b>${n}</b> (${k})`).join(', ')}.
+      Then the server is ${s.kind === 'own' ? `sold for ${money(s.up * .4)}` : 'cancelled'}.`, 'Move and cancel', () => {
+      for (const [c, x] of plan) moveCustomer(c, x);
+      log(`Moved ${plan.length} clients off ${s.name}.`);
+      for (const l of new Set(plan.map(([, x]) => loc(x.loc)))) netAlert(l);
+      A.drop(s.id);
+    });
+  },
   drop(id) {
     const s = S.servers.find(x => x.id === +id);
     if (s.used > 0) return;
     if (s.kind === 'own') S.money += s.up * .4;
     S.servers = S.servers.filter(x => x !== s);
+    sfx('sell');
     log(`Removed ${s.name}.`);
   },
 
@@ -87,12 +123,14 @@ const A = {
     if (!n || S.money < n.cost || S.customers.length < n.req) return;
     S.money -= n.cost; pop(-n.cost); S.stage++;
     log(`<span class="good">Upgraded to ${n.name}!</span>`);
-    toast(`Upgraded to <b>${n.name}</b>`);
+    toast(`Upgraded to <b>${n.name}</b>`, 'stage');
+    if (S.stage === 1 && !S.domain) toast('You left the upstream marketplace: register a domain and build a website in <b>Business</b>', 'bad');
   },
   plan(k) { S.plans[k].on = !S.plans[k].on; },
   match(k) { S.plans[k].price = +marketPrice(k).toFixed(2); },
 
   // ---- inbox & news ----
+  mailFilter(f) { mailFilter = f; },
   read(id) { const m = findMail(id); if (m) { m.read = true; S.openMail = m.id; } },
   accept(id) { const d = findMail(id)?.deal; if (d?.status === 'open' && dealCheck(d).ok) signContract(d); },
   decline(id) { const d = findMail(id)?.deal; if (d?.status === 'open') d.status = 'declined'; },
@@ -117,28 +155,41 @@ ${who}`);
   },
   music() { setAudio('music'); },
   sound() { setAudio('sfx'); },
+  audioMenu() { $('#audioMenu').classList.toggle('on'); },
   price(arg) { const [k, d] = arg.split(','); S.plans[k].price = clamp(+(S.plans[k].price + +d).toFixed(2), .5, 15); },
   domain() {
-    const raw = prompt('Domain name (letters, numbers, dashes), e.g. blockhost:');
-    if (!raw) return;
-    const base = raw.toLowerCase().replace(/\.[a-z]+$/, '');
-    if (!/^[a-z0-9-]{2,30}$/.test(base)) return alert('Invalid domain name.');
-    const tld = prompt(`TLD? ${Object.entries(TLD).map(([t, p]) => `${t} ($${p}/yr)`).join(', ')}`, '.com');
-    if (!(tld in TLD)) return alert('Unknown TLD.');
-    if (S.money < TLD[tld]) return alert('Not enough money.');
-    S.money -= TLD[tld]; S.domain = base + tld;
-    log(`Registered ${S.domain}.`);
+    if (S.stage < 1) return;
+    modal({
+      title: 'Register a domain', ok: 'Register',
+      fields: [{ name: 'name', label: 'Name (letters, numbers, dashes)', value: S.name.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30), max: 30 },
+        { name: 'tld', label: 'Ending', value: '.com', options: cheapest(Object.entries(TLD), ([, p]) => p).map(([t, p]) => [t, `${t} · $${p}/yr`]) }],
+      onOk({ name, tld }) {
+        if (S.domain) return;
+        const base = name.toLowerCase().replace(/\.[a-z]+$/, '');
+        if (!/^[a-z0-9-]{2,30}$/.test(base)) return 'Use 2-30 letters, numbers or dashes.';
+        if (!(tld in TLD)) return 'Pick an ending from the list.';
+        if (S.money < TLD[tld]) return `Not enough money: ${tld} costs $${TLD[tld]}.`;
+        S.money -= TLD[tld]; S.domain = base + tld;
+        log(`Registered ${S.domain}.`);
+      },
+    });
   },
   web() {
     const n = WEB[S.web + 1];
-    if (!n || !S.domain || S.money < n.cost) return;
+    if (!n || S.stage < 1 || !S.domain || S.money < n.cost) return;
     S.money -= n.cost; S.web++;
     log(`Launched website: ${n.name}.`);
   },
   mkt(k) { S.mkt[k] = !S.mkt[k]; log(`${MKT[k].name} ${S.mkt[k] ? 'started' : 'stopped'}.`); },
   hire(k) { if (S.staff[k] < STAFF[k].max) { S.staff[k]++; log(`Hired: ${STAFF[k].name}.`); } },
   fire(k) { if (S.staff[k] > 0) S.staff[k]--; },
-  ddos(i) { if ((DDOS[i].stage ?? 0) <= S.stage) S.ddos = +i; },
+  // DDoS protection is bought per location (the one open in the map drawer)
+  ddos(i) {
+    const l = locIn(S.sel);
+    if (!l || (DDOS[i].stage ?? 0) > S.stage) return;
+    l.ddos = +i;
+    log(`${city(l.city).name}: DDoS protection set to ${DDOS[i].name}.`);
+  },
   backups(i) { S.backups = +i; },
   panel(i) {
     const p = PANELS[i];
@@ -158,6 +209,29 @@ ${who}`);
     S.debt -= n; S.money -= n; pop(-n);
     log(`Repaid ${money(n)}.`);
   },
-  rename() { const n = prompt('Company name:', S.name); if (n) S.name = n.slice(0, 40); },
-  reset() { if (confirm('Start over? Your save will be deleted.')) { wiping = true; localStorage.removeItem(SAVE); location.reload(); } },
+  rename() {
+    modal({ title: 'Rename company', ok: 'Rename', fields: [{ name: 'name', label: 'Company name', value: S.name }],
+      onOk({ name }) { if (!name) return 'Enter a name.'; S.name = name.slice(0, 40); localStorage.setItem(NAME, S.name); } });
+  },
+  reset() {
+    ask('Start over?', `This deletes the save of <b>${esc(S.name)}</b>. Other profiles are kept.`, 'Delete and restart',
+      () => { wiping = true; localStorage.removeItem(saveKey(profile)); location.reload(); });
+  },
+  // ---- profiles ----
+  profile(id) { if (id !== profile && load(id)) { save(); wiping = true; localStorage.setItem(PROFILE, id); location.reload(); } },
+  newGame() {
+    modal({ title: 'New game', body: 'Your current game stays saved as its own profile.', ok: 'Start',
+      fields: [{ name: 'name', label: 'Company name', value: localStorage.getItem(NAME) || suggestName() }],
+      onOk({ name }) {
+        if (!name) return 'Enter a name.';
+        localStorage.setItem(NAME, name.slice(0, 40));
+        const id = String(Math.max(0, ...profiles().map(p => +p.id || 0)) + 1);
+        save(); wiping = true; localStorage.setItem(PROFILE, id); location.reload(); // boot founds the company under the remembered name
+      } });
+  },
+  delProfile(id) {
+    const p = load(id);
+    if (id === profile || !p) return;
+    ask('Delete profile?', `<b>${esc(p.name)}</b> (day ${Math.floor(p.hour / 24) + 1}) will be gone for good.`, 'Delete', () => localStorage.removeItem(saveKey(id)));
+  },
 };

@@ -27,7 +27,7 @@ function maybeDeal() {
   const where = deal.city ? `in ${city(deal.city).name}` : `somewhere in ${REGIONS[reg][0]}`;
   const needs = [`${deal.ram} GB of ${CATS[cat].name} servers (${CATS[cat].need})`, `hosted ${where}`];
   if (deal.gbps) needs.push(`${deal.gbps} Gbps of dedicated bandwidth on top of normal traffic`);
-  if (deal.ddos) needs.push(`at least ${DDOS[deal.ddos].name} DDoS protection`);
+  if (deal.ddos) needs.push(`at least ${DDOS[deal.ddos].name} DDoS protection at that location`);
   mail(`${person} · ${client}`, `Hosting request: ${deal.ram} GB ${CATS[cat].name} ${where}`,
     `Hi ${esc(S.name)} team,\n\nWe're ${client}, ${k.about}. We're looking for a new host and would like:\n` +
     needs.map(n => `- ${n}`).join('\n') +
@@ -45,7 +45,7 @@ function dealCheck(d) {
       [`${d.ram} GB free on ${CATS[d.cat].name}-capable servers`, sum(srvAt(l).filter(s => fits(s, d.cat)), s => s.ram - s.used) >= d.ram],
       [`${(d.gbps + d.ram * GBPS_PER_GB).toFixed(2)} Gbps of spare bandwidth`, bwCap(l) - bwUsed(l) >= d.gbps + d.ram * GBPS_PER_GB],
     ];
-    if (d.ddos) rows.push([`${DDOS[d.ddos].name} or better`, S.ddos >= d.ddos]);
+    if (d.ddos) rows.push([`${DDOS[d.ddos].name} or better`, l.ddos >= d.ddos]);
     const score = rows.filter(r => r[1]).length;
     if (!best || score > best.score) best = { loc: l, rows, score };
   }

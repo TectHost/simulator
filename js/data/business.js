@@ -1,21 +1,33 @@
 // Company progression, products you sell, and everything you can spend money on besides hardware.
 const STAGES = [
   { name: 'Reseller', desc: 'Resell RAM from an upstream host. Thin margins.' },
-  { name: 'Rented Dedicated', cost: 1000, req: 25, desc: 'Register the company, payment processor and contracts. Rent whole dedicated machines.' },
+  { name: 'Rented Dedicated', cost: 1000, req: 25, desc: 'Register the company, payment processor and contracts. Rent whole dedicated machines. Leave the upstream marketplace: your own domain and website.' },
   { name: 'Colocation', cost: 10000, req: 150, desc: 'Insurance, colo contracts and spares. Build your own servers, rent racks, pay for power.' },
   { name: 'Datacenter Operator', cost: 100000, req: 1500, desc: 'Permits and engineering team. Build your own facilities, top-tier CPUs, in-house scrubbing.' },
 ];
 
 // plan categories: what players buy. req(server) decides which hardware can host it.
 const CATS = {
-  bud: { name: 'Budget', ref: 1.5, w: .30, sizes: [1, 2, 3, 4], start: true, need: 'Any hardware', req: () => true },
-  std: { name: 'Standard', ref: 3, w: .30, sizes: [2, 4, 6, 8], start: true, need: 'SSD storage', req: s => STORAGE[s.sto].tier >= 1 },
-  bed: { name: 'Bedrock', ref: 2, w: .08, sizes: [1, 2, 4], need: 'Any hardware', req: () => true },
-  mod: { name: 'Modded', ref: 3, w: .15, sizes: [6, 8, 12, 16], need: 'SSD + CPU score 90+', req: s => STORAGE[s.sto].tier >= 1 && s.st >= 90 },
-  pre: { name: 'Premium', ref: 5, w: .12, sizes: [4, 6, 8, 12], need: 'NVMe + CPU score 95+', req: s => STORAGE[s.sto].tier >= 2 && s.st >= 95 },
-  net: { name: 'Networks', ref: 2.5, w: .06, sizes: [16, 24, 32, 48], need: 'NVMe server with 128 GB+', req: s => STORAGE[s.sto].tier >= 2 && s.ram >= 128 },
+  bud: { name: 'Budget', ref: 1.75, w: .30, sizes: [1, 2, 3, 4], start: true, need: 'HDD, or CPU score under 75', req: s => grade(s) === 'bud' },
+  std: { name: 'Standard', ref: 3.5, w: .30, sizes: [2, 4, 6, 8], start: true, need: 'SSD + CPU score 75+, below Premium', req: s => grade(s) === 'std' },
+  bed: { name: 'Bedrock', ref: 2.25, w: .08, sizes: [1, 2, 4], need: 'Any hardware', req: () => true },
+  mod: { name: 'Modded', ref: 3.5, w: .15, sizes: [6, 8, 12, 16], need: 'SSD + CPU score 90+', req: s => STORAGE[s.sto].tier >= 1 && s.st >= 90 },
+  pre: { name: 'Premium', ref: 5.75, w: .12, sizes: [4, 6, 8, 12], need: 'NVMe + CPU score 95+', req: s => grade(s) === 'pre' },
+  net: { name: 'Networks', ref: 2.9, w: .06, sizes: [16, 24, 32, 48], need: 'NVMe server with 128 GB+', req: s => STORAGE[s.sto].tier >= 2 && s.ram >= 128 },
 };
 
+// daily cancel chance = base × (their price / market)^elastic × tenure × (0.5 + (100 − rep)/100)
+// tenure: fresh in the first month (still shopping around), loyal after six months
+const CHURN = { base: .009, elastic: 3, fresh: 1.3, loyal: .7 };
+// a price rise hits existing customers at the next bill; leave chance = rise × 0.8 + share above market × 0.4 (max 90%), × tenure and rep like churn
+// share of a location's (non-contract) customers that cancel: per outage day, and per congested day at 100% overload
+const OUTAGE_LOSS = .1, LAG_LOSS = .03;
+const NET_WARN = .85; // network alert threshold
+const HIKE = { rise: .8, over: .4, max: .9 };
+
+// Reseller stage: players find you through the upstream's marketplace (same pull as a domain + basic site).
+// From Rented Dedicated on you need your own domain and website.
+const MARKETPLACE = 2;
 const WEB = [
   { name: 'No website', mult: 1 },
   { name: 'Basic landing page (freelancer)', cost: 300, mult: 2 },
@@ -39,12 +51,15 @@ const STAFF = {
   sales: { name: 'Sales & community', mo: 3500, max: 5, desc: 'Each adds +10% sign-ups.' },
 };
 
+// gbps: attack size the tier absorbs; the rest has to fit in spare transit or the location goes down (ddosAttack in sim.js)
 const DDOS = [
-  { name: 'None', mo: 0, block: 0, rep: 0 },
-  { name: 'Basic filtering', mo: 150, block: .6, rep: 4 },
-  { name: 'Advanced mitigation', mo: 1200, block: .9, rep: 8 },
-  { name: 'In-house scrubbing', mo: 9000, block: .99, rep: 10, stage: 3 },
+  { name: 'None', mo: 0, gbps: 0, rep: 0 },
+  { name: 'Basic filtering', mo: 150, gbps: 5, rep: 4 },
+  { name: 'Advanced mitigation', mo: 1200, gbps: 50, rep: 8 },
+  { name: 'In-house scrubbing', mo: 9000, gbps: 500, rep: 10, stage: 3 },
 ];
+// smallest attack by stage; each attack is 1x to 16x this (bigger hosts draw bigger attacks)
+const ATTACK_GBPS = [.5, 1, 3, 10];
 const BACKUPS = [
   { name: 'None', perGb: 0, cut: 0, rep: 0 },
   { name: 'Local snapshots', perGb: .03, cut: .5, rep: 5 },
@@ -59,6 +74,7 @@ const PANELS = [
 const LOAN_RATE = .008; // monthly interest (~10% APR)
 const LOAN_LIMIT = [5000, 50000, 500000, 3000000]; // by stage
 
+const HOST_SUFFIX = ['Host', 'Nodes', 'Servers', 'Cloud', 'Hosting', 'Racks'];
 const N1 = ['Creeper', 'Diamond', 'Block', 'Ender', 'Nether', 'Pixel', 'Craft', 'Redstone', 'Sky', 'Obsidian', 'Lava', 'Cube', 'Emerald', 'Iron', 'Frost'];
 const N2 = ['Kingdom', 'Realm', 'Land', 'Hub', 'Isles', 'Lords', 'Mines', 'Valley', 'Bros', 'Union', 'Forge', 'Peak'];
 const N3 = ['SMP', 'Network', 'Survival', 'Skyblock', 'Creative', 'Modpack', 'Prison', 'Factions', 'Minigames', 'Anarchy'];

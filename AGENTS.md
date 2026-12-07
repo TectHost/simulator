@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for coding agents working on **MC Host Tycoon**, a browser game where you run a Minecraft hosting company on a world map.
+Instructions for coding agents working on **BlockHost**, a browser game where you run a Minecraft hosting company on a world map.
 It is a static site served by GitHub Pages: HTML, CSS and plain JavaScript, with no build step and no dependencies.
 
 ## Commands
@@ -18,10 +18,12 @@ Run it after any change to `js/`.
 ## Layout
 ```
 index.html          page shell, tab nav, script order
+assets/             icons and any other art
 css/                base, layout, map, effects, site  (see DESIGN.md)
 js/data/            pure data tables: world, facilities, hardware, business, market (events), clients (deal templates)
 js/core/            util, state (save + money math), market (events, drift), sim (tick/daily/monthEnd), mail (inbox, contracts), actions
-js/ui/              audio (music + sfx), fx (header, counter, toasts), map (pixel map + city drawer), views (one function per tab)
+js/ui/              audio (music + sfx), fx (header, counter, toasts), modal, map (pixel map + city drawer), cables (lay cables on the map),
+                    views (one function per tab), servers (Servers tab + builder)
 js/main.js          render(), click wiring, game loop, self-checks, boot
 tools/simulate.js   headless balance run
 tests/              node:test unit tests; tests/load.js loads the real scripts into a VM with a fake DOM
@@ -30,6 +32,9 @@ docs/               player and developer docs
 Details: [docs/architecture.md](docs/architecture.md). Economy formulas: [docs/economy.md](docs/economy.md).
 
 ## Hard rules
+- **Every file stays under 250 lines** (docs, `*.md` and `LICENSE` excluded). `tests/size.test.js` fails otherwise.
+  When a file grows past it, split by topic into a new file (as `js/ui/servers.js` and `js/ui/cables.js` were split out) and add it to `index.html`.
+- **Art and images live in `assets/`**: icons, pictures, any non-code file the page shows. Reference them with relative paths (`assets/icon.svg`).
 - **No modules, no bundler, no npm packages.** Scripts are classic `<script>` tags sharing globals, loaded in the order in `index.html`.
   ES modules would break `file://` play. A new file must be added to `index.html` in dependency order (data → core → ui → main).
 - **Must keep working on GitHub Pages**: relative paths only, no server code, no absolute `/` URLs.
@@ -37,9 +42,10 @@ Details: [docs/architecture.md](docs/architecture.md). Economy formulas: [docs/e
   The click handler in `main.js` saves and re-renders after every action. Do not add separate event listeners per button.
 - **Bump `SAVE` in `js/core/state.js`** (`mchost-save-vN`) when you change the shape of `S` or the economy in a way old saves would break.
 - **Escape user text** (`esc()`) before putting it in HTML: company name and domain are user input.
-- **Keep `s.used` in sync**: server RAM usage is a counter. Change it only in `newCustomer`/`removeCustomer` (`sim.js`) and `signContract` (`mail.js`).
+- **Keep `s.used` in sync**: server RAM usage is a counter. Change it only in `newCustomer`/`removeCustomer`/`moveCustomer` (`sim.js`) and `signContract` (`mail.js`).
 - **Money moves monthly**: `daily()` adds to `S.ledger`; `monthEnd()` moves the ledger into `S.money`. One-time purchases still change `S.money` immediately.
 - **Market-aware prices**: use `marketPrice(cat)` (not `CATS[cat].ref`) for what players expect to pay, and apply `S.market.hw` / `.tr` / `.power` to purchases, transit and power.
+- **No `alert`/`prompt`/`confirm`**: use `modal()`, `notice()` or `ask()` from `js/ui/modal.js`. `onOk` returning a string shows it as an error and keeps the dialog open.
 - **Audio**: everything is synthesised in `js/ui/audio.js`; call `sfx(name)` or pass a kind to `toast()`. No audio files.
 - **Cheapest first**: every priced list in the UI goes through `cheapest(list, priceFn)` (see DESIGN.md, Ordering).
 - Money values are **real-world-ish USD per month** unless named `up`, `open` or `cost` (one-time). See docs/economy.md before changing prices.

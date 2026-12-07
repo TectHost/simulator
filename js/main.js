@@ -24,7 +24,19 @@ document.addEventListener('click', e => {
   sfx('click');
   A[act](a.dataset.arg);
   save();
-  render(tab !== before || ['open', 'sel', 'fly', 'read'].includes(act));
+  render(tab !== before || ['open', 'sel', 'pin', 'fly', 'read'].includes(act));
+});
+
+// keyboard: Space pauses/resumes, 1/2/3 = 1x/4x/16x. Not while typing or while a dialog is open.
+const SPEED_KEYS = { 1: 1, 2: 4, 3: 16 };
+let resumeSpeed = 1;
+document.addEventListener('keydown', e => {
+  if (dlg || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input, select, textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); A.speed(speed ? 0 : resumeSpeed); } // also stops Space "clicking" the focused button
+  else if (SPEED_KEYS[e.key]) A.speed(SPEED_KEYS[e.key]);
+  else return;
+  if (speed) resumeSpeed = speed;
+  renderStats();
 });
 
 // self-check of core math (silent unless something breaks)
@@ -40,16 +52,35 @@ document.addEventListener('click', e => {
   S.plans.bud.price = 100; console.assert(demand() > 0, 'price clamp keeps demand positive');
 })();
 
-S = load();
-if (!S) { S = fresh(); S.name = (prompt('Name your hosting company:', 'BlockHost') || 'BlockHost').slice(0, 40); log('Company founded. Pick a city on the map!'); }
-if (S.over) speed = 0;
-if (!S.mail.length) mail('Upstream Hosting Co.', 'Welcome, new partner!', `Welcome aboard, ${esc(S.name)}.
+function found(name) {
+  S.name = name.slice(0, 40);
+  localStorage.setItem(NAME, S.name);
+  log('Company founded. Pick a city on the map!');
+  mail('Upstream Hosting Co.', 'Welcome, new partner!', `Welcome aboard, ${esc(S.name)}.
 
 Pick a city on the Map and open a location, then rent reseller slices of our nodes in Servers. Bigger clients will email you here with requests: check their requirements before you accept.
 
 Market news shows up in the News tab. Your money is settled at the end of every ${MONTH}-day month.
 
 Good luck!`);
+}
+
+S = load();
+if (!S) {
+  S = fresh();
+  // only a browser that has never named a company gets asked
+  const known = localStorage.getItem(NAME);
+  if (known) found(known);
+  else {
+    speed = 0;
+    modal({ title: 'Name your hosting company', ok: 'Found company', cancel: null, fields: [{ name: 'name', label: 'Company name', value: suggestName() }],
+      onOk({ name }) { if (!name) return 'Enter a name.'; found(name); speed = 1; } });
+  }
+}
+S.cables ??= []; // saves from before cables
+for (const l of S.locs) l.ddos ??= S.ddos ?? 0; // DDoS protection used to be one global tier
+delete S.ddos;
+if (S.over) speed = 0;
 if (S.locs.length) tab = 'dash';
 render(true);
 applyAudio();

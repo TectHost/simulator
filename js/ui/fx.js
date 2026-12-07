@@ -6,6 +6,9 @@ function renderStats() {
   const unread = S.mail.filter(m => !m.read).length, fresh = S.news.filter(n => !n.read).length;
   $('#mailN').textContent = unread || '';
   $('#newsN').textContent = fresh || '';
+  const due = S.ledger.rev - S.ledger.cost;
+  $('#pending').textContent = `${due >= 0 ? '+' : ''}${money(due)} in ${MONTH - dayOfMonth() + 1}d`;
+  $('#pending').className = due >= 0 ? 'good' : 'bad';
   $('#rep').textContent = S.rep.toFixed(0) + '/100';
   $('#custs').textContent = S.customers.length;
   $('#ram').textContent = `${usedAll()}/${cap()} GB`;
@@ -36,9 +39,12 @@ function pop(delta) {
 }
 
 // kind: true or 'bad' for bad news, 'mail', 'news', 'coin', or nothing for good news; it also picks the sound
+// kinds with their own sound but a standard look: alarm (red), stage/build/cable (green)
+const TOAST_LOOK = { alarm: 'bad', stage: 'good', build: 'good', cable: 'good' };
 function toast(html, kind) {
   kind = kind === true ? 'bad' : kind || 'good';
   sfx(kind);
+  kind = TOAST_LOOK[kind] || kind;
   const box = $('#toasts'), t = document.createElement('div');
   t.className = `toast ${kind}`;
   t.innerHTML = html;

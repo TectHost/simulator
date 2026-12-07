@@ -1,4 +1,4 @@
-# MC Host Tycoon
+# BlockHost
 
 Run a Minecraft hosting company on a world map. Pick a city and a facility, buy IP transit, then grow from reseller to rented dedicated servers,
 colocation with servers you build yourself, and finally your own datacenters. Prices are realistic, and every city has its own power, space and transit costs.
@@ -14,3 +14,4 @@ Plain HTML/CSS/JS, no build step. Progress saves in the browser.
 - Balance check: `node tools/simulate.js 730 dal`
 
 Map controls: drag or WASD/arrows to move, mouse wheel or +/- to zoom, click a city to open it.
+Time: Space pauses and resumes, 1 / 2 / 3 set 1x / 4x / 16x speed.

@@ -28,14 +28,14 @@ Cost tiers use three classes everywhere: `.t1` green (cheap), `.t2` gold (averag
 - Square corners. Borders are 2px `--edge`. Shadows are hard offsets (`4px 4px 0 var(--edge)`), never blurred.
 - Buttons are bevelled blocks (inset light top-left, dark bottom-right) and move down 2px when pressed.
 - Bars are segmented like blocks (`.bar`). They turn red and blink above 85% (`.bar.hot`).
-- The map is rasterised into square cells, with three grass shades picked by a fixed hash so it never flickers.
+- The map is rasterised into square cells: grass, darker taiga in the north, sand deserts, ice at the poles and a shallow-water band along every coast. Each terrain has three shades picked by a fixed hash so it never flickers (`TERRAIN` in `js/ui/map.js`, `DESERTS` in `js/data/world.js`).
 
 ## Motion (`css/effects.css`)
 Motion must give feedback, never decoration that loops for no reason.
 - Tab switch: cards rise in one after another (`.enter`). The daily re-render does **not** replay it.
 - Money: the balance counts toward its new value; daily profit or loss floats up from it (`.pop`).
-- Events: toasts slide in at the bottom left (good = green edge, bad = red edge), at most 4 on screen.
-- Map: owned cities pulse, dashed links between your locations flow, the selected pin grows.
+- Events: toasts slide in at the bottom right (good = green edge, bad = red edge), at most 4 on screen.
+- Map: owned cities pulse, the selected pin grows. Nothing links your locations until you lay a cable (solid green); while laying one, a dashed gold line follows the pointer.
 - Looping animations are only allowed for live status: server LEDs, owned-location pulses, network links and the primary call to action.
 - Everything turns off under `prefers-reduced-motion`.
 

@@ -9,8 +9,9 @@ const VIEWS = {
   dash() {
     const rev = monthlyRev(), cost = monthlyCosts(), n = STAGES[S.stage + 1], p = cap() ? usedAll() / cap() : 0;
     const tip = !S.locs.length ? 'Open the <b>Map</b>, pick a city and open your first location.'
-      : !S.servers.length ? 'Buy a reseller pack in <b>Servers</b>, then register a domain in <b>Business</b>.'
-      : !S.domain ? 'Register a domain in <b>Business</b>. Without one you get 40% fewer sign-ups.' : '';
+      : !S.servers.length ? 'Buy a reseller pack in <b>Servers</b>. While you resell, players find you on the upstream marketplace.'
+      : S.locs.filter(l => l.netWarn).map(l => `<b>${city(l.city).name}</b> network at ${pct(bwUsed(l) / (bwCap(l) + cableSpare(l)))}: add IP transit on the Map or customers will lag and cancel.`).join('<br>')
+      || (S.stage >= 1 && !S.domain ? 'You left the upstream marketplace: register a domain and build a website in <b>Business</b>. Without a domain you get 40% fewer sign-ups.' : '');
     return `${tip ? `<p class="card tip">${tip}</p>` : ''}
     ${S.over ? `<p class="card bad">Game over: you went bankrupt. ${btn('reset', '', 'Start over')}</p>` : ''}
     <div class="grid">
@@ -28,51 +29,26 @@ const VIEWS = {
       <div class="card"><h3>Reputation</h3>${S.rep.toFixed(1)} → target ${repTarget().toFixed(0)} ${bar(S.rep / 100, false)}
         <span class="muted">Support load: ${S.customers.length} customers / ${S.staff.support} agents</span></div>
       <div class="card"><h3>Next stage</h3>${n ? `<b>${n.name}</b><br><span class="muted">${n.desc}</span><br>
-        Needs ${money(n.cost)} and ${n.req} customers (${S.customers.length}/${n.req})<br><br>
+        Needs ${money(n.cost)} and ${n.req} customers (${S.customers.length}/${n.req})<br>${S.stage === 0 ? `<span class="bad">Keep ${money(TLD['.com'] + WEB[1].cost)} more for a domain and website: without them sign-ups drop to ×0.6.</span><br>` : ''}<br>
         ${btn('stage', '', 'Upgrade', S.money >= n.cost && S.customers.length >= n.req, 'primary')}` : 'You run your own datacenters. Max stage!'}</div>
     </div>`;
-  },
-
-  servers() {
-    if (!S.locs.length) return `<p class="card tip">Open a location on the Map first. ${btn('go', 'map', 'Go to map', true, 'primary')}</p>`;
-    const l = loc(S.at) || S.locs[0]; S.at = l.id;
-    const c = city(l.city), imp = c.imp ?? 1;
-    const pickLoc = S.locs.map(x => btn('at', x.id, city(x.city).name, true, x.id === l.id ? 'on' : '')).join(' ');
-    const lm = localMult(c);
-    const resell = cheapest(RESELL_BY_CITY[c.id], n => n.perGb).map(n => {
-      const sizes = cheapest(n.sizes, r => r.mo);
-      return `<div class="card"><h3>${n.cpu} node</h3><span class="muted">via ${n.by} · $${n.perGb.toFixed(2)}/GB</span><br>${n.cores} · shared<br>${n.ramType} · ${STORAGE[n.sto].name} ${STORAGE[n.sto].kind}<br>
-        <span class="muted">CPU score ${n.st} · ${n.note}</span><div class="tags">${catTags(sizes[0])}</div>
-        <div class="opts">${sizes.map(r => btn('resell', r.id, `${r.ram} GB<small>${money(r.mo)}/mo</small>`)).join('')}</div></div>`;
-    }).join('');
-    const rented = S.stage < 1 ? locked('Rented dedicated servers', 1) : cheapest(RENTED, r => r.mo).map(r => `<div class="card"><h3>${r.cpuName}</h3>
-      ${specLine(r)}<br><b>${money(r.mo * lm)}/mo</b>${r.up ? ` · ${money(r.up)} setup` : ''}<br>
-      <div class="tags">${catTags(r)}</div>${btn('rent', r.id, 'Rent', S.money >= r.up)}</div>`).join('');
-    const rows = S.servers.map(s => `<tr><td><span class="led"></span>${s.name}</td><td>${city(loc(s.loc).city).name}</td>
-      <td class="spec">${specLine(s)}</td><td>${s.used}/${s.ram} GB ${bar(s.used / s.ram)}</td><td>${money(srvMo(s))}/mo</td>
-      <td><div class="tags">${catTags(s)}</div></td>
-      <td>${btn('drop', s.id, s.kind === 'own' ? `Sell ${money(s.up * .4)}` : 'Cancel', s.used === 0)}</td></tr>`).join('');
-    return `<p class="loc-pick">Location: ${pickLoc}</p>
-      <p class="muted">${c.name} is a ${costTier(c)} location: power $${c.kwh.toFixed(2)}/kWh, space ×${c.rent}, transit ×${c.tr}. Rented prices here ×${lm.toFixed(2)}.</p>
-      <h2>Reseller space in ${c.name}</h2><div class="grid">${resell}</div>
-      <h2>Rented dedicated in ${c.name}</h2><div class="grid">${rented}</div>
-      <h2>Build your own</h2>${S.stage < 2 ? `<div class="grid">${locked('Server builder, racks and power', 2)}</div>` : builder(l, imp)}
-      <h2>Fleet (${S.servers.length})</h2>${rows ? `<table><tr><th>Server</th><th>Location</th><th>Spec</th><th>Usage</th><th>Cost</th><th>Can host</th><th></th></tr>${rows}</table>
-      <p class="muted">Only empty servers can be removed. Owned servers sell for 40%.</p>` : '<p class="muted">No servers yet.</p>'}`;
   },
 
   plans() {
     const rows = cheapest(Object.entries(CATS), ([k]) => marketPrice(k)).map(([k, c]) => {
       const p = S.plans[k], custs = S.customers.filter(x => x.cat === k);
+      const moving = custs.filter(x => !x.contract && x.price !== p.price), up = moving.filter(x => p.price > x.price);
+      const note = !moving.length ? '' : up.length ? `<br><span class="bad">~${Math.round(sum(up, x => hikeChance(x)))} of ${up.length} may leave at month end</span>`
+        : `<br><span class="good">${moving.length} get the lower price at month end</span>`;
       const free = sum(S.servers.filter(s => fits(s, k)), s => s.ram - s.used);
       return `<tr class="${p.on ? '' : 'off'}"><td>${btn('plan', k, p.on ? 'On' : 'Off', true, p.on ? 'on' : '')}</td>
         <td><b>${c.name}</b><br><span class="muted">${c.sizes.join('/')} GB</span></td><td>${c.need}</td>
         <td class="nowrap">$${marketPrice(k).toFixed(2)} ${chg(S.market.cat[k].p)}<br><span class="muted">demand ${chg(S.market.cat[k].d)}</span></td>
-        <td class="nowrap">${btn('price', k + ',-0.25', '-')} <b>$${p.price.toFixed(2)}</b> ${btn('price', k + ',0.25', '+')} ${btn('match', k, 'Match')}</td>
+        <td class="nowrap">${btn('price', k + ',-0.25', '-')} <b>$${p.price.toFixed(2)}</b> ${btn('price', k + ',0.25', '+')} ${btn('match', k, 'Match')}${note}</td>
         <td>${pct(c.w)}</td><td>${custs.length}</td><td class="${free ? '' : 'bad'}">${free} GB</td><td>${money(sum(custs, x => x.ram * x.price))}</td></tr>`;
     }).join('');
-    return `<h2>Plans</h2><p class="muted">Price is per GB per month. Market prices move with the news. Below market price means more sign-ups; above it means more cancellations.
-      Existing customers keep the price they signed up at.</p>
+    return `<h2>Plans</h2><p class="muted">Price is per GB per month. Market prices move with the news. Below market price means more sign-ups and fewer cancellations; above it, the reverse.
+      Price changes reach existing customers at the next monthly bill: a rise makes some of them leave, more if you end up above market. Long-time customers are more loyal. Contracts keep their price.</p>
       <table><tr><th></th><th>Category</th><th>Needs</th><th>Market</th><th>Your price</th><th>Market share</th><th>Customers</th><th>Free space</th><th>Revenue/mo</th></tr>${rows}</table>`;
   },
 
@@ -109,17 +85,22 @@ const VIEWS = {
     }).join('');
     return `<h2>Brand</h2><div class="grid">
       <div class="card"><h3>Company</h3>${esc(S.name)}<br><br>${btn('rename', '', 'Rename')}</div>
-      <div class="card"><h3>Domain</h3>${S.domain ? `<b>${esc(S.domain)}</b> registered` :
+      ${S.stage < 1 ? `<div class="card"><h3>Upstream marketplace</h3>Players find you through your upstream's marketplace (×${MARKETPLACE} sign-ups). No domain or website needed yet.</div>
+      ${locked('Domain', 1)}${locked('Website', 1)}</div>` : `<div class="card"><h3>Domain</h3>${S.domain ? `<b>${esc(S.domain)}</b> registered` :
         `No domain: players only find you on forums (×0.6 sign-ups).<br><br>${btn('domain', '', 'Register domain', true, 'primary')}`}</div>
       <div class="card"><h3>Website</h3>Current: <b>${WEB[S.web].name}</b> (×${WEB[S.web].mult} sign-ups)<br>
-        ${w ? `Next: ${w.name}, ${money(w.cost)} (×${w.mult})<br><br>${btn('web', '', S.domain ? 'Build' : 'Needs a domain', !!S.domain && S.money >= w.cost, 'primary')}` : 'Fully built.'}</div></div>
+        ${w ? `Next: ${w.name}, ${money(w.cost)} (×${w.mult})<br><br>${btn('web', '', S.domain ? 'Build' : 'Needs a domain', !!S.domain && S.money >= w.cost, 'primary')}` : 'Fully built.'}</div></div>`}
       <h2>Marketing</h2><div class="grid">${cheapest(Object.entries(MKT), ([, m]) => m.mo).map(([k, m]) => `<div class="card"><h3>${m.name}</h3>
         ${money(m.mo)}/mo · +${m.add * 100}% sign-ups<br><br>${btn('mkt', k, S.mkt[k] ? 'Running · stop' : 'Start', true, S.mkt[k] ? 'on' : '')}</div>`).join('')}</div>
       <h2>Services</h2><div class="grid">
         <div class="card"><h3>Game panel</h3>${tiers(PANELS, 'panel', S.panel, t => `${t.up ? money(t.up) + ' setup' : 'free'}${t.perSrv ? ` · ${money(t.perSrv)}/server/mo` : ''} · ×${t.sign} sign-ups`)}</div>
-        <div class="card"><h3>DDoS protection</h3>${tiers(DDOS, 'ddos', S.ddos, t => `${money(t.mo)}/mo · blocks ${pct(t.block)}`)}</div>
+        <div class="card"><h3>DDoS protection</h3>Set per datacenter in the <b>Map</b> drawer.<br><br>${S.locs.map(l => `${city(l.city).name}: <b>${DDOS[l.ddos].name}</b>`).join('<br>') || '<span class="muted">No locations yet.</span>'}</div>
         <div class="card"><h3>Backups</h3>${tiers(BACKUPS, 'backups', S.backups, t => `$${t.perGb}/GB/mo · -${pct(t.cut)} incident damage`)}</div></div>
-      <h2>Save</h2><p>Autosaves daily in your browser. ${btn('reset', '', 'Reset game')}</p>`;
+      <h2>Profiles</h2><p class="muted">Every game autosaves daily in this browser as its own profile.</p>
+      <table class="tight"><tr><th>Company</th><th>Day</th><th>Balance</th><th></th></tr>${profiles().map(({ id, s }) => `<tr><td>${esc(s.name)}</td>
+        <td>${Math.floor(s.hour / 24) + 1}</td><td>${money(s.money)}</td><td>${id === profile ? tag('Playing', 'ok') + ' ' + btn('reset', '', 'Reset')
+        : btn('profile', id, 'Load') + ' ' + btn('delProfile', id, 'Delete')}</td></tr>`).join('')}</table>
+      <p>${btn('newGame', '', 'New game')}</p>`;
   },
 
   finance() {
@@ -139,6 +120,7 @@ const VIEWS = {
   },
 
   site() {
+    if (S.stage < 1) return `<div class="grid">${locked('Your company website', 1)}</div>`;
     if (!S.domain) return '<p class="muted">Register a domain in Business first.</p>';
     const name = esc(S.name), url = `<div class="url">https://${esc(S.domain)}</div>`;
     const plans = cheapest(Object.entries(CATS).filter(([k]) => S.plans[k].on), ([k]) => S.plans[k].price).map(([k, c]) =>
@@ -155,11 +137,15 @@ const VIEWS = {
   },
 
   inbox() {
-    const open = findMail(S.openMail) || S.mail[0];
+    const todo = S.mail.filter(m => m.deal?.status === 'open').length;
+    const shown = mailFilter === 'todo' ? S.mail.filter(m => m.deal?.status === 'open') : S.mail;
+    const open = shown.find(m => m.id === S.openMail) || shown[0];
     if (open) open.read = true;
-    const list = S.mail.map(m => `<button class="mail ${m.read ? '' : 'unread'} ${m === open ? 'on' : ''}" data-act="read" data-arg="${m.id}">
-      <b>${m.subject}</b><small>${m.from} · day ${m.day}${m.deal ? ' · ' + m.deal.status : ''}</small></button>`).join('');
-    return `<div class="inbox"><div class="maillist">${list || '<p class="muted">No mail yet.</p>'}</div>
+    const list = shown.map(m => `<button class="mail ${m.read ? '' : 'unread'} ${m.deal ? 'deal-' + DEAL_STATE[m.deal.status][1] : ''} ${m === open ? 'on' : ''}" data-act="read" data-arg="${m.id}">
+      <b>${m.subject}</b><small>${m.from} · day ${m.day}</small>${m.deal ? dealChip(m.deal) : ''}</button>`).join('');
+    const filter = `<div class="mailfilter">${btn('mailFilter', 'all', `All (${S.mail.length})`, true, mailFilter === 'all' ? 'on' : '')}
+      ${btn('mailFilter', 'todo', `Reply needed (${todo})`, true, mailFilter === 'todo' ? 'on' : '')}</div>`;
+    return `<div class="inbox"><div class="maillist">${filter}${list || `<p class="muted">${mailFilter === 'todo' ? 'Nothing waits for a reply.' : 'No mail yet.'}</p>`}</div>
       <div class="mailview card">${open ? `<h3>${open.subject}</h3><p class="muted">From ${open.from} · day ${open.day}</p>
         <div class="mailbody">${open.body}</div>${open.deal ? dealBox(open) : ''}` : ''}</div></div>`;
   },
@@ -180,32 +166,20 @@ const VIEWS = {
   log() { return `<div class="log">${S.log.map(l => `<div>${l}</div>`).join('')}</div>`; },
 };
 
+// deal mails: label and look per status. todo = waits for your answer
+const DEAL_STATE = { open: ['Reply needed', 'todo'], won: ['Signed', 'won'], declined: ['Declined', 'done'], lost: ['Lost', 'lost'], expired: ['Expired', 'lost'] };
+let mailFilter = 'all';
+const dealChip = d => {
+  const [label, cls] = DEAL_STATE[d.status], left = d.deadline - day();
+  return `<i class="chip ${cls}">${label}${d.status === 'open' ? ` · ${left <= 0 ? 'last day' : left + 'd left'}` : ''}</i>`;
+};
+
 function dealBox(m) {
   const d = m.deal, chk = dealCheck(d), open = d.status === 'open';
   return `<div class="deal"><h3>Offer: ${money(d.ram * d.price)}/mo for ${d.months} months</h3>
     <table class="kv">${chk.rows.map(([label, ok]) => `<tr><td class="${ok ? 'good' : 'bad'}">${ok ? 'OK' : 'NO'}</td><td>${label}</td></tr>`).join('')}</table>
     ${chk.loc ? `<p class="muted">Best match: ${city(chk.loc.city).name}</p>` : ''}
     ${open ? `${btn('accept', m.id, 'Accept contract', chk.ok, 'primary')} ${btn('haggle', m.id, 'Ask for +12%', !d.haggled)} ${btn('decline', m.id, 'Decline')}
-      <p class="muted">Expires day ${d.deadline}.</p>` : tag(d.status, d.status === 'won' ? 'ok' : '')}</div>`;
+      <p class="muted">Expires day ${d.deadline}.</p>` : dealChip(d)}</div>`;
 }
 
-function builder(l, imp) {
-  const b = S.build, spec = buildSpec(), u = rackUse(l), rc = rackCap(l);
-  const opt = (k, v, label, ok = true) => btn('bset', `${k}:${v}`, label, ok, b[k] === v ? 'on' : '');
-  const cpus = cheapest(Object.entries(CPUS), ([, c]) => c.cost).map(([k, c]) => opt('cpu', k, `${c.name}<small>${c.cores} · score ${c.st} · ${c.w}W · ${c.ch}</small><small>${c.ramType}</small>`, (c.stage ?? 0) <= S.stage)).join('');
-  const rams = RAM_STEPS.filter(r => r <= spec.cpu.maxRam).map(r => opt('ram', r, `${r} GB`)).join('');
-  const stos = cheapest(Object.entries(STORAGE), ([, s]) => s.cost).map(([k, s]) => opt('sto', k, `${s.name}<small>${s.kind} · ${money(s.cost * S.market.hw)} x${DRIVES}</small>`)).join('');
-  const up = spec.cost * imp, power = spec.w / 1000 * 720 * kwhPrice(l);
-  const fitsRack = u.u + spec.u <= rc.u && u.w + spec.w <= rc.w;
-  return `<div class="grid builder">
-    <div class="card wide"><h3>CPU</h3><div class="opts">${cpus}</div><h3>RAM</h3><div class="opts">${rams}</div><h3>Storage</h3><div class="opts">${stos}</div></div>
-    <div class="card"><h3>Summary</h3><table class="kv"><tr><td>Price</td><td><b>${money(up)}</b>${imp > 1 ? ` (import ×${imp})` : ''}</td></tr>
-      <tr><td>Parts</td><td>${CHASSIS[spec.cpu.ch].name}, ${spec.cpu.name}, ${spec.ram} GB ${spec.cpu.ramType}, ${DRIVES}x ${STORAGE[b.sto].name}</td></tr>
-      <tr><td>Hardware index</td><td>${chg(S.market.hw)}</td></tr>
-      <tr><td>Power</td><td>${spec.w.toFixed(0)} W · ${money(power)}/mo</td></tr><tr><td>Size</td><td>${spec.u}U</td></tr></table>
-      <div class="tags">${catTags({ st: spec.cpu.st, sto: b.sto, ram: spec.ram })}</div>
-      ${btn('build', '', fitsRack ? 'Build server' : 'No rack space/power', S.money >= up && fitsRack, 'primary')}</div>
-    <div class="card"><h3>Racks in ${city(l.city).name}</h3>${l.racks} rack(s) · ${money(FAC[l.fac].rack * rentMult(l))}/mo each · ${FAC[l.fac].kw} kW each<br>
-      Space ${u.u}/${rc.u} U ${bar(rc.u ? u.u / rc.u : 0)}Power ${(u.w / 1000).toFixed(1)}/${(rc.w / 1000).toFixed(0)} kW ${bar(rc.w ? u.w / rc.w : 0)}
-      ${btn('rack', 1, 'Rent rack', true, 'primary')} ${btn('rack', -1, 'Return rack', l.racks > 0)}</div></div>`;
-}

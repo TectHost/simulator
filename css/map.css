@@ -17,7 +17,6 @@ body.maptab main { flex: 1; min-height: 0; max-width: none; padding: 0; position
   opacity: 0; transition: opacity .2s; }
 /* labels only where they help: hovered, owned, selected, or zoomed in */
 .map .pin:hover text, .map .pin.own text, .map .pin.sel text, .map.zoomed text { opacity: 1; }
-.map .link { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 4 6; opacity: .8; animation: flow .8s linear infinite; vector-effect: non-scaling-stroke; }
 
 .hud { position: absolute; left: 16px; top: 16px; width: 290px; font-size: 12px; background: rgba(28, 31, 26, .92); }
 .hud .reg { grid-template-columns: 110px 1fr; }
@@ -39,3 +38,6 @@ body.maptab main { flex: 1; min-height: 0; max-width: none; padding: 0; position
 .t1 { color: var(--grass); fill: var(--grass); }
 .t2 { color: var(--gold); fill: var(--gold); }
 .t3 { color: var(--red); fill: var(--red); }
+.map .cable { fill: none; stroke: var(--grass); stroke-width: 3; opacity: .9; vector-effect: non-scaling-stroke; }
+.map .draft { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.map .pin.tap .dot { fill: var(--grass); }

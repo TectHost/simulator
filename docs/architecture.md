@@ -15,16 +15,23 @@ js/core/market.js       freshMarket, marketPrice, fadeMarket, driftMarket, annou
 js/core/sim.js          demand, signChance, coverage, newCustomer, daily, monthEnd, repTarget, tick
 js/core/mail.js         mail(), maybeDeal, dealCheck, signContract, endContract, dailyMail, slaBreach
 js/core/actions.js      A = { action(arg) } for every button, buildSpec()
-js/ui/audio.js          Web Audio music loop + sfx(), toggles saved in localStorage "mchost-audio"
+js/ui/audio.js          Web Audio music loop + sfx(); audio menu (on/off + volume per channel) saved in localStorage "mchost-audio"
+js/ui/modal.js          shared dialog (modal/notice/ask)
+js/ui/cables.js         laying private cables on the map, drawer cable list
+js/ui/servers.js        Servers tab (offers left, fleet panel right) and the server builder
 js/ui/fx.js             renderStats (date, unread badges), balance tween, pop, toast(html, kind)
 js/ui/map.js            map raster, view/zoom/pan/keys, A.zoom/A.fly, mapView, cityPanel
 js/ui/views.js          VIEWS (one per tab), builder()
+js/ui/modal.js          modal()/notice()/ask(): the shared dialog, A.modalOk/A.modalClose
+assets/                 all art: icon.svg (favicon), icon-180.png (touch icon)
 js/main.js              render, click delegation, loop, selftest, boot
 ```
 No modules on purpose: the game must run from `file://` and on GitHub Pages without a build.
 
 ## State
-Everything that is saved lives in one object `S` (`fresh()` in `state.js`), stored as JSON in `localStorage` under `SAVE`.
+Everything that is saved lives in one object `S` (`fresh()` in `state.js`), stored as JSON in `localStorage` under `SAVE:<profile id>`.
+The active profile id is in `mchost-profile`, the last company name in `mchost-name` (a browser that has one is never asked again).
+Saves from before profiles (plain `SAVE` key) move to profile `1` on boot.
 | Key | Meaning |
 |---|---|
 | `money`, `debt`, `hour`, `rep`, `stage` | core numbers |

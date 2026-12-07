@@ -10,8 +10,8 @@ When you change any of them, run `node tools/simulate.js 730 dal` and `node tool
 
 ## Demand (`demand()`, per hour)
 ```
-0.2 × website mult × (1 + Σ marketing adds) × (0.4 + rep/100) × (1 + 0.5 × stage)
-    × (domain ? 1 : 0.6) × panel sign-up mult × (1 + 0.1 × sales staff) × Σ catRate
+0.2 × presence × (1 + Σ marketing adds) × (0.4 + rep/100) × (1 + 0.5 × stage) × panel sign-up mult × (1 + 0.1 × sales staff) × Σ catRate
+presence = 2 at Reseller (upstream marketplace), else website mult × (domain ? 1 : 0.6); domain and website unlock at Rented Dedicated
 catRate(k) = share_k × market demand_k × clamp((market price_k / your price_k)², 0.15, 3)   (0 if the plan is off)
 market price_k = base price_k × S.market.cat[k].p
 ```
@@ -25,13 +25,17 @@ signChance(region, location) = min(1, max(reach(region, city region), city.bridg
 `reach` is 1 within a region and lower across regions (`NEAR` in `js/data/world.js`, default 0.12).
 The customer goes to the best-reaching location that has a server with free RAM that meets the plan's `req`.
 
-## Churn (daily, per customer)
-`0.004 + max(0, price/market − 1) × 0.03 + (100 − rep)/100 × 0.01`
+## Churn (daily, per customer, `CHURN` in `js/data/business.js`)
+`0.009 × (price/market)³ × tenure × (0.5 + (100 − rep)/100)`; tenure ×1.3 in the first month, ×0.7 after six months. Contracts never churn.
+
+## Price changes (`reprice()` at month end, `HIKE`)
+Existing non-contract customers move to the plan's current price at the next bill. On a rise each leaves with chance
+`min(0.9, rise × 0.8 + max(0, new/market − 1) × 0.4) × tenure × (0.5 + (100 − rep)/100)`. Drops never cost customers.
 
 ## Reputation
 Each hour it moves 0.5% of the gap toward:
 ```
-40 + min(25, 5 × support) − clamp((load − 1) × 10, 0, 25) + DDoS tier rep + backup tier rep + 3 × website level
+40 + min(25, 5 × support) − clamp((load − 1) × 10, 0, 25) + average DDoS tier rep where customers are hosted + backup tier rep + 3 × website level
    + panel rep + average network quality of your locations
 load = customers / (500 × support + 150)
 ```
@@ -44,8 +48,16 @@ Hits are multiplied by `(1 − backup cut) × (1 − 0.1 × sysadmins)`.
 | Carrier down (per carrier unit) | carrier `down` × (1 − 0.15 × net engineers) | capacity lost that day; all down = outage |
 | Congestion | traffic > remaining capacity | rep −2 |
 | Hardware failure (owned server) | 0.3%, half with ECC | −$400, rep −3 if it hosts anyone |
-| DDoS (over 5 customers) | min(15%, 2% + customers/2000) | blocked by DDoS tier, else rep −6 |
+| DDoS (over 5 customers) | min(15%, 2% + customers/2000) | hits one location (weighted by customers), see below |
 | Bankruptcy | cash below −$2,500 | game over |
+
+Bad connectivity costs customers (`lostAt`, contracts excluded): each non-contract customer at the location leaves with `OUTAGE_LOSS` = 10% on a facility outage,
+all transit down or a DDoS knockout, and `LAG_LOSS` = 3% × min(3, traffic/capacity) per congested day.
+A toast warns once when a location passes 85% (`NET_WARN`) and again when it is full; the dashboard keeps the warning up.
+
+DDoS size: `ATTACK_GBPS[stage] × 2^(0..4)` (stage 0: 0.5-8 Gbps, Datacenter Operator: 10-160 Gbps).
+Each location filters its DDoS tier plus 40/60 Gbps per DDoS-filtered transit port (`ddosCap`). Each location has its own DDoS tier (`l.ddos`, bought in the map drawer, billed per location). It absorbs up to 0 / 5 / 50 / 500 Gbps. What gets past must fit in the location's spare transit plus cable spare (rep −1),
+otherwise the location goes down: rep −(6 + min(10, overflow/5)), SLA breach, and each non-contract customer there leaves with 10% chance.
 
 ## Location costs (`js/data/world.js` `PRICES`, `js/data/facilities.js`)
 Each city has `[kwh, rent, tr]`: industrial power $/kWh, space cost index, transit price index.
@@ -66,19 +78,41 @@ A fixed per-city hash adds -10% to +15% so the same operator costs a bit differe
 
 | Type (base) | Setup | Fee/mo | Rack/mo | kW/rack | PUE | Outage/day | Carriers |
 |---|---|---|---|---|---|---|---|
-| Budget colo | $250 | $50 | $600 | 4 | 1.8 | 2% | 2 |
-| Green campus | $1,500 | $150 | $700 | 10 | 1.15 | 1% | 2, -10% sign-ups |
+| Budget colo | $250 | $50 | $600 | 4 | 1.8 | 2% | 4 budget |
+| Green campus | $1,500 | $150 | $700 | 10 | 1.15 | 1% | up to 6 mid/premium, -10% sign-ups |
 | Carrier hotel | $3,000 | $400 | $1,500 | 8 | 1.5 | 0.4% | all, +10% sign-ups |
 | Own facility | $400,000 | $4,000 | $0 | 20 | 1.2 | 0.3% | all (stage 3) |
 
-| Carrier | Gbps/unit | $/mo | Down/day | Quality |
-|---|---|---|---|---|
-| Shared uplink (free, always 1) | 0.25 | 0 | 2% | −3 |
-| Bargain Transit | 1 | 150 | 3% | −4 |
-| Arcline Networks | 1 | 300 | 1% | 0 |
-| Tier-1 Global | 1 | 550 | 0.3% | +4 |
-| IX Peering port | 10 | 450 | 0.8% | +3 |
-| Subsea Express | 1 | 1,200 | 1% | +2, +10% cross-region reach |
+Prices follow TeleGeography Q2 2026: 10 GigE ~$0.07-0.08/Mbps in US/EU hubs; 1G commits cost 3-5x more per Mbps. $/mo is at transit index 1, times the city index.
+
+| Carrier (fictional) | Tier | Gbps/unit | $/mo | Down/day | Quality | Where |
+|---|---|---|---|---|---|---|
+| Shared uplink (free, always 1) | - | 0.25 | 0 | 2% | −3 | everywhere |
+| Cojenta Communications | 1 | 1 | 350 | 3% | −4 | budget, hotels, own |
+| CoreSpine | 2 | 1 | 380 | 1.5% | −1 | EU |
+| Init9 | 2 | 1 | 420 | 0.6% | +2 | EU |
+| GXT Backbone | 1 | 1 | 450 | 1.5% | −1 | all types |
+| Arcline Networks | 2 | 1 | 450 | 1% | 0 | all types |
+| Andes Transit | 2 | 1 | 480 | 1.5% | 0 | SA |
+| Vokus Networks | 2 | 1 | 500 | 1% | +1 | OC |
+| Fluid Telecom | 2 | 1 | 520 | 2% | +1 | AF |
+| Tatra Communications | 1 | 1 | 600 | 0.6% | +2 | green, hotels, own (EU, AS, AF, OC) |
+| NTX Global IP | 1 | 1 | 650 | 0.4% | +3 | green, hotels, own (NA, EU, AS, OC) |
+| Lumina Global | 1 | 1 | 700 | 0.3% | +4 | green, hotels, own |
+| IX Peering port | IX | 10 | 800 | 0.8% | +3 | hotels, own |
+| Cyclone Electric | 2 | 10 | 1,000 | 2% | −1 | budget, hotels, own |
+| RETX Networks | 2 | 10 | 1,100 | 1.2% | 0 | green, hotels, own (EU, AS) |
+| Zayra Fiber | 1 | 10 | 1,400 | 0.8% | +2 | green, hotels, own (NA, EU) |
+| Arelia Carrier | 1 | 10 | 2,000 | 0.2% | +5 | hotels, own |
+| Pathway Networks (filters 40 Gbps DDoS/port) | 2 | 10 | 2,200 | 1% | +1 | hotels, own (NA, EU) |
+| Voxilla (filters 60 Gbps DDoS/port) | 2 | 10 | 2,400 | 1% | 0 | hotels, own (EU, NA) |
+| Private interconnect (PNI) | PNI | 10 | 600 | 0.2% | +6 | hotels, own (Datacenter Operator) |
+| Subsea Express (+10% cross-region reach/unit) | 2 | 1 | 1,500 | 1% | +2 | hotels, own |
+
+Private cables (`CABLE` in `js/data/facilities.js`, Datacenter Operator, one end must be your own facility):
+100 Gbps, route = great-circle km × 1.2. Land (same region) $25/km once + $1.5/km/mo; subsea (cross-region) $80/km + $5/km/mo
+(build × hardware index, monthly × transit index). Each end serves the other end's region at 90% of its reach,
+and borrows up to 100 Gbps of the other end's spare transit against outages, congestion and DDoS.
 
 Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).
 
@@ -86,20 +120,25 @@ Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).
 - Reseller slices are local (`RESELL_BY_CITY` in `js/data/hardware.js`, ids like `fra-r7d-16`). Market size = operator datacenters in the city.
   Every city gets one old budget node (Xeon E5 v2/v4 or Ryzen 9 3900X) plus the newest nodes its market supports: 1 more in small markets, 2 from 3 operators, 3 from 7.
   A node needs `hub` operators to be sold (e.g. Ryzen 9 5900X 2, 7950X3D 4, Ryzen 9 9950X 7), so Buenos Aires or Auckland sell old/mid hardware and Frankfurt or Ashburn the newest.
-  Price per GB = node base ($0.60 Xeon E5 v2 ... $2.00 Ryzen 9 9950X) × localMult × city import duties (`imp`) × a fixed ±12% per city. 64 GB slices only from 2 operators; 8% off from 32 GB.
-- Rented: Xeon E3 32 GB $40 → dual EPYC 512 GB $480 per month, plus setup fees.
-- Builder: CPU $250–8,000, barebone 1U $900 / 2U $3,000, RAM $4/GB ($6 ECC), 2 drives ($110–650 each).
-- Selling an owned server returns 40% of its price.
+  Price per GB = node base ($0.60 Xeon E5 v2 ... $2.00 Ryzen 9 9950X) × shortage mult × localMult × city import duties (`imp`) × a fixed ±12% per city. 64 GB slices only from 2 operators; 8% off from 32 GB.
+- Rented: Xeon E3 32 GB $45 → dual EPYC 512 GB $557 per month (list price + shortage surcharge), plus setup fees.
+- Builder: CPU $250–8,000, barebone 1U $900 / 2U $3,000, RAM $15/GB ($30 ECC RDIMM: the Dec 2026 DRAM shortage), 2 drives ($110–650 each).
+- Shortage pass-through: rented servers add $0.15/GB/mo (DDR4) or $0.30 (DDR5) to their list price; reseller nodes cost ×1.1 (DDR4) or ×1.2 (DDR5).
+- Selling an owned server returns 40% of its price. "Move clients & cancel" first moves every client to other servers that fit their plan (same location first; contract clients must stay in their location), then cancels or sells it.
 
 ## Products (`CATS` in `js/data/business.js`)
 | Plan | Market $/GB | Share | Sizes (GB) | Needs |
 |---|---|---|---|---|
-| Budget | 1.5 | 30% | 1–4 | any |
-| Standard | 3 | 30% | 2–8 | SSD |
-| Bedrock | 2 | 8% | 1–4 | any |
-| Modded | 3 | 15% | 6–16 | SSD + CPU 90+ |
-| Premium | 5 | 12% | 4–12 | NVMe + CPU 95+ |
-| Networks | 2.5 | 6% | 16–48 | NVMe + 128 GB server |
+| Budget | 1.75 | 30% | 1–4 | HDD, or CPU under 75 |
+| Standard | 3.5 | 30% | 2–8 | SSD + CPU 75+, not Premium |
+| Bedrock | 2.25 | 8% | 1–4 | any |
+| Modded | 3.5 | 15% | 6–16 | SSD + CPU 90+ |
+| Premium | 5.75 | 12% | 4–12 | NVMe + CPU 95+ |
+| Networks | 2.9 | 6% | 16–48 | NVMe + 128 GB server |
+
+Budget, Standard and Premium are exclusive grades (`grade()` in `js/data/hardware.js`): each server sells to exactly one of them,
+so a full catalogue needs servers of all three. Bedrock, Modded and Networks overlap with them.
+Every datacenter offers 6–10 reseller nodes and 6–10 dedicated models (`atSite`, `HOSTS.max`), with at least one of each grade the city sells.
 
 ## Market (`js/data/market.js`, `js/core/market.js`)
 - An event from `EVENTS` every 20-40 days multiplies category price `p` / demand `d`, hardware `hw`, transit `tr` or a region's `power`.
@@ -117,6 +156,6 @@ Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).
 - Staff per month: support $1,500 (~500 customers each), sysadmin $6,000, network engineer $8,000, sales $3,500.
 - Marketing per month: forum $100 (+30%), server lists $400 (+60%), Discord $600 (+80%), YouTube $2,500 (+150%), search $6,000 (+250%).
 - Website: $300 (×2), $3,000 (×3.5), $15,000 (×5). Domains $12–70/yr (charged once).
-- DDoS: $150 / $1,200 / $9,000 per month (blocks 60 / 90 / 99%). Backups $0.03 or $0.08 per hosted GB per month.
+- DDoS, per location: $150 / $1,200 / $9,000 per month (absorbs 5 / 50 / 500 Gbps). Backups $0.03 or $0.08 per hosted GB per month.
 - Panels: open-source $300 setup; commercial $1,000 setup + $5/server/mo (×1.2 sign-ups).
 - Loans: 0.8%/month; limit $5k / $50k / $500k / $3M by stage.

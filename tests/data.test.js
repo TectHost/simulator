@@ -29,6 +29,12 @@ test('operators, carriers and facilities reference valid things', () => {
     for (const c of o.where) assert.ok(cities.has(c), `${k} city ${c}`);
   }
   for (const f of Object.values(g('FAC'))) for (const k of f.carriers) assert.ok(g('CARRIERS')[k], `${f.name} carrier ${k}`);
+  // regional carriers only where they operate, and every facility offers at least 2
+  for (const f of Object.values(g('FAC'))) {
+    assert.ok(f.carriers.length >= 2, f.name);
+    assert.ok(!f.carriers.includes('subsea') || g('city')(f.city).bridge, `subsea only in landing cities: ${f.name}`);
+    for (const k of f.carriers) { const regs = g('CARRIERS')[k].regs; assert.ok(!regs || regs.includes(g('city')(f.city).reg), `${k} in ${f.name}`); }
+  }
 });
 
 test('all hardware has full, real-looking specs', () => {
@@ -65,4 +71,32 @@ test('cost tiers order cities sensibly', () => {
   assert.equal(g("costTier(city('dal'))"), '$');
   assert.equal(g("costTier(city('lon'))"), '$$$');
   assert.ok(g("costIndex(city('mtl')) < costIndex(city('syd'))"));
+});
+
+test('each datacenter has its own carriers: hotels in one city differ, big hotels beat budget colos', () => {
+  const { g } = loadGame();
+  const fra = g("facilitiesIn('fra').map(([, f]) => f)");
+  const hotels = fra.filter(f => f.type === 'hotel').map(f => f.carriers.join());
+  assert.ok(new Set(hotels).size > 1, 'not every Frankfurt hotel sells the same transit');
+  const avg = t => { const l = Object.values(g('FAC')).filter(f => f.type === t); return l.reduce((a, f) => a + f.carriers.length, 0) / l.length; };
+  assert.ok(avg('hotel') > avg('green') && avg('hotel') > avg('budget') * 2);
+  g("A.sel('fra'); A.open(facilitiesIn('fra')[0][0])");
+  const missing = g('ALL_CARRIERS.find(k => !FAC[S.locs[0].fac].carriers.includes(k) && !CARRIERS[k].stage)');
+  g(`A.tr('${missing},1')`);
+  assert.equal(g(`S.locs[0].tr['${missing}']`), undefined, 'cannot buy a carrier that is not in the building');
+});
+
+test('reseller and rented offers differ per datacenter, not just per city', () => {
+  const { g } = loadGame();
+  const offers = fid => g(`(() => { const l = { fac: '${fid}', city: FAC['${fid}'].city };
+    return resellNodesAt(l).map(n => n.id + n.perGb.toFixed(3)).join() + '|' + rentedAt(l).map(r => r.id + r.mo.toFixed(2)).join(); })()`);
+  const fra = g("facilitiesIn('fra').map(([k]) => k)").map(offers);
+  assert.equal(new Set(fra).size, fra.length, 'every Frankfurt building has its own offers or prices');
+  for (const [k] of g("Object.entries(FAC)")) {
+    const l = `({ fac: '${k}', city: FAC['${k}'].city })`;
+    assert.ok(g(`rentedAt(${l}).length`) >= 3 && g(`resellNodesAt(${l}).length`) >= 1, k);
+  }
+  g("A.sel('fra'); A.open(facilitiesIn('fra')[0][0]); S.at = S.locs[0].id; S.stage = 1; S.money = 1e5");
+  const missing = g('RENTED.find(r => !rentedAt(S.locs[0]).some(x => x.id === r.id))?.id');
+  if (missing) { g(`A.rent('${missing}')`); assert.equal(g('S.servers.length'), 0, 'cannot rent a model this building does not offer'); }
 });

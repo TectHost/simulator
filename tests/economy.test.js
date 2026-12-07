@@ -5,6 +5,7 @@ const { loadGame, setup } = require('./load');
 test('the page boots and its built-in self-checks pass', () => {
   const { g, failed } = loadGame();
   assert.deepEqual(failed, []);
+  assert.equal(g('dlg.onOk({ name: "TestHost" })'), undefined, 'first visit asks for the name');
   assert.equal(g('S.name'), 'TestHost');
   assert.ok(g('S.mail.length') >= 1, 'welcome email');
 });
@@ -29,7 +30,7 @@ test('reseller and rented servers keep their full specs and local price', () => 
   const before = g('S.money');
   g("A.resell(pickResell(16)); A.rent('r9')");
   const [rs, rent] = g('S.servers');
-  const offer = g('RESELL.find(r => r.id === pickResell(16))');
+  const offer = g('resellAt(loc(S.at)).find(r => r.id === pickResell(16))');
   for (const k of ['cpuName', 'ramType', 'disks', 'ram', 'mo', 'by']) assert.equal(rs[k], offer[k], k);
   assert.equal(rs.ram, 16);
   assert.equal(rent.cpuName, 'Ryzen 9 7950X');
@@ -44,6 +45,7 @@ test('reseller offers are local: hardware and prices differ by city', () => {
   assert.ok(g("RESELL_BY_CITY.bue.every(n => n.st < 95)"), 'small markets have no premium nodes');
   assert.ok(g("RESELL_BY_CITY.ash.some(n => n.st >= 95)"), 'big hubs have premium nodes');
   const ash = g("RESELL.find(r => r.city === 'ash').id");
+  assert.ok(g("resellAt(S.locs[0]).every(r => r.city === 'fra')"));
   g(`A.resell('${ash}')`);
   assert.equal(g('S.servers.length'), 0, "cannot buy another city's offer");
 });
@@ -92,8 +94,8 @@ test('loans respect the stage limit', () => {
 test('reset wipes the save and nothing writes it back', () => {
   const { g, ctx, store } = setup();
   g('save()');
-  assert.ok(store['mchost-save-v6']);
-  g('A.reset(); save()');
-  assert.equal(store['mchost-save-v6'], undefined);
+  assert.ok(store['mchost-save-v6:1']);
+  g('A.reset(); dlg.onOk({}); save()');
+  assert.equal(store['mchost-save-v6:1'], undefined);
   assert.ok(ctx.reloaded);
 });

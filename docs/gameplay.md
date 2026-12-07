@@ -4,7 +4,7 @@ You run a Minecraft hosting company. Players buy server plans by the GB of RAM; 
 and try to stay profitable while you grow. Time runs by itself: 1x = one in-game hour per second (a day takes 24 s), with pause, 4x and 16x.
 A month is 30 days. Revenue and costs build up during the month and are paid into your bank account at the end of it, with a statement in your Inbox.
 One-time purchases (hardware, setup fees, upgrades) are paid immediately.
-Music and Sound buttons in the header switch audio on or off; audio starts after your first click.
+The Audio button in the header opens a menu: switch music and sound effects on or off and set each volume. Audio starts after your first click.
 
 Every list with prices (datacenters, transit, servers, parts, plans, staff, marketing) is shown cheapest first.
 
@@ -29,15 +29,18 @@ Each stage also raises demand (+50% per stage) and the bank's loan limit.
 ## Locations
 - Players come from 6 regions (Europe and North America are the biggest). Players far from your nearest location often go elsewhere ("too far" on the dashboard).
   Cities that are cable landing points reach other regions better, e.g. Miami for South America or Madrid for Latin America and Africa.
+  As a Datacenter Operator you lay your own private cables: press Lay cable on the map, click one of your locations, then another, and confirm the price.
+  Nothing links your locations until you do.
 - **Datacenters**: each city lists its own, from fictional operators with their own prices, cooling (PUE), rack power and reliability.
   Budget colos (cheap, less reliable), green campuses (efficient, fewer sign-ups), carrier hotels like Equilux or Digital Realm (every carrier, more sign-ups, expensive),
   and your own facility (Datacenter Operator stage only). Big operators only exist in big hubs: Auckland has 2 datacenters, Frankfurt 10.
 - **IP transit**: every location has a small shared uplink. Buy carrier units in the drawer before traffic outgrows it; congestion costs reputation.
-  Two carriers keep you online when one fails. Subsea Express improves reach into other regions.
+  Two carriers keep you online when one fails; budget colos sell only budget carriers, carrier hotels sell them all. Subsea Express improves reach into other regions.
 
 ## Plans (Plans tab)
 Six categories, each with its own price per GB and hardware requirement:
-Budget and Bedrock (any hardware), Standard (SSD), Modded (SSD + CPU score 90+), Premium (NVMe + CPU score 95+), Networks (NVMe server with 128 GB+).
+Budget, Standard and Premium are separate grades: a server sells to only one of them. Budget runs on HDD or CPU score under 75, Standard on SSD with CPU score 75+,
+Premium on NVMe with CPU score 95+. Bedrock (any hardware), Modded (SSD + CPU score 90+) and Networks (NVMe server with 128 GB+) can share a server with them.
 Turn categories on to reach more players, but only if you own hardware that can host them, or you'll lose those sales.
 Pricing below market brings more sign-ups; above market brings more cancellations. Existing customers keep their signup price.
 

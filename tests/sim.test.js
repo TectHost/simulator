@@ -15,7 +15,7 @@ test('a new customer is placed on a fitting server and RAM usage is tracked', ()
 
 test('a sale is lost when no server meets the plan requirements', () => {
   const { g } = setup('dal');
-  g("A.resell(pickResell(32, true)); for (const k in S.plans) S.plans[k].on = k === 'pre'; Math.random = () => 0; newCustomer()");
+  g("A.resell(pickResell(32)); for (const k in S.plans) S.plans[k].on = k === 'pre'; Math.random = () => 0; newCustomer()");
   assert.equal(g('S.customers.length'), 0);
   assert.equal(g('S.lost'), 1);
   assert.match(g('S.log[0]'), /no hardware for Premium/);
