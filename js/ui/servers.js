@@ -4,7 +4,9 @@ const FOLD_KEY = 'mchost-fold';
 let fold = (() => { try { return JSON.parse(localStorage.getItem(FOLD_KEY)) || {}; } catch { return {}; } })();
 Object.assign(A, { fold(k) { fold[k] = !fold[k]; localStorage.setItem(FOLD_KEY, JSON.stringify(fold)); } });
 const foldBtn = (k, title, info = '') => `<button class="foldh" data-act="fold" data-arg="${k}" aria-expanded="${!fold[k]}"><i>${fold[k] ? '+' : '-'}</i>${title}${info ? `<small>${info}</small>` : ''}</button>`;
-const BOUGHT = ' <span class="tag bought">Bought</span>'; // marks offers in S.bought (recent purchases)
+// Bought tag: a button that forgets the given recent purchases (S.bought); empty if none of the keys was bought
+const boughtTag = keys => { const k = keys.filter(wasBought); return k.length ? ' ' + btn('unbuy', k.join(','), 'Bought ×', true, 'tag bought') : ''; };
+Object.assign(A, { unbuy(arg) { const ks = arg.split(','); S.bought = (S.bought ?? []).filter(k => !ks.includes(k)); } });
 const foldSec = (k, title, info, body) => `<h2>${foldBtn(k, title, info)}</h2>${fold[k] ? '' : body}`;
 
 // stock = free RAM on servers that fit a plan you sell. t3: can't fit its biggest size, t2: fewer than 3 of them
@@ -28,11 +30,11 @@ VIEWS.servers = function () {
   const nodes = cheapest(resellNodesAt(l), n => n.perGb), offers = S.stage < 1 ? [] : cheapest(rentedAt(l), r => r.mo);
   const resell = nodes.map(n => {
     const sizes = cheapest(n.sizes, r => r.mo);
-    return `<div class="card"><h3>${n.cpu} node${sizes.some(r => wasBought('resell:' + r.id)) ? BOUGHT : ''}</h3><span class="muted">via ${n.by} · $${n.perGb.toFixed(2)}/GB</span><br>${n.cores} · shared<br>${n.ramType} · ${STORAGE[n.sto].name} ${STORAGE[n.sto].kind}<br>
+    return `<div class="card"><h3>${n.cpu} node${boughtTag(sizes.map(r => 'resell:' + r.id))}</h3><span class="muted">via ${n.by} · $${n.perGb.toFixed(2)}/GB</span><br>${n.cores} · shared<br>${n.ramType} · ${STORAGE[n.sto].name} ${STORAGE[n.sto].kind}<br>
       <span class="muted">CPU score ${n.st} · ${n.note}</span><div class="tags">${catTags(sizes[0])}</div>
       <div class="opts">${sizes.map(r => btn('resell', r.id, `${r.ram} GB<small>${money(r.mo)}/mo</small>`, true, wasBought('resell:' + r.id) ? 'bought' : '')).join('')}</div></div>`;
   }).join('');
-  const rented = S.stage < 1 ? locked('Rented dedicated servers', 1) : offers.map(r => `<div class="card"><h3>${r.cpuName}${wasBought('rent:' + r.id) ? BOUGHT : ''}</h3>
+  const rented = S.stage < 1 ? locked('Rented dedicated servers', 1) : offers.map(r => `<div class="card"><h3>${r.cpuName}${boughtTag(['rent:' + r.id])}</h3>
     ${specLine(r)}<br><b>${money(r.mo)}/mo</b>${r.up ? ` · ${money(r.up)} setup` : ''}<br>
     <div class="tags">${catTags(r)}</div>${btn('rent', r.id, 'Rent', S.money >= r.up)}</div>`).join('');
   const fleet = S.locs.map(x => {
@@ -69,7 +71,7 @@ function builder(l, imp) {
   const fitsRack = u.u + spec.u <= rc.u && u.w + spec.w <= rc.w;
   return `<div class="grid builder">
     <div class="card wide"><h3>CPU</h3><div class="opts">${cpus}</div><h3>RAM</h3><div class="opts">${rams}</div><h3>Storage</h3><div class="opts">${stos}</div></div>
-    <div class="card"><h3>Summary${wasBought(buildKey(spec.ram)) ? BOUGHT : ''}</h3><table class="kv"><tr><td>Price</td><td><b>${money(up)}</b>${imp > 1 ? ` (import ×${imp})` : ''}</td></tr>
+    <div class="card"><h3>Summary${boughtTag([buildKey(spec.ram)])}</h3><table class="kv"><tr><td>Price</td><td><b>${money(up)}</b>${imp > 1 ? ` (import ×${imp})` : ''}</td></tr>
       <tr><td>Parts</td><td>${CHASSIS[spec.cpu.ch].name}, ${spec.cpu.name}, ${spec.ram} GB ${spec.cpu.ramType}, ${DRIVES}x ${STORAGE[b.sto].name}</td></tr>
       <tr><td>Hardware index</td><td>${chg(S.market.hw)}</td></tr>
       <tr><td>Power</td><td>${spec.w.toFixed(0)} W · ${money(power)}/mo</td></tr><tr><td>Size</td><td>${spec.u}U</td></tr></table>
