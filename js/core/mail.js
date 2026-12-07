@@ -39,11 +39,13 @@ function maybeDeal() {
 function dealCheck(d) {
   let best = null;
   for (const l of S.locs) {
-    const c = city(l.city);
+    const c = city(l.city), free = sum(srvAt(l).filter(s => fits(s, d.cat)), s => s.ram - s.used);
+    const bw = d.gbps + d.ram * GBPS_PER_GB, spare = bwCap(l) - bwUsed(l);
     const rows = [
       [d.city ? `Location: ${city(d.city).name}` : `Location in ${REGIONS[d.reg][0]}`, d.city ? l.city === d.city : c.reg === d.reg],
-      [`${d.ram} GB free on ${CATS[d.cat].name}-capable servers`, sum(srvAt(l).filter(s => fits(s, d.cat)), s => s.ram - s.used) >= d.ram],
-      [`${(d.gbps + d.ram * GBPS_PER_GB).toFixed(2)} Gbps of spare bandwidth`, bwCap(l) - bwUsed(l) >= d.gbps + d.ram * GBPS_PER_GB],
+      // only servers of this exact grade count, so say how much that is
+      [`${d.ram} GB free on ${CATS[d.cat].name} servers (${CATS[d.cat].need}): you have ${free} GB`, free >= d.ram],
+      [`${bw.toFixed(2)} Gbps of spare bandwidth: you have ${spare.toFixed(2)}`, spare >= bw],
     ];
     if (d.ddos) rows.push([`${DDOS[d.ddos].name} or better`, l.ddos >= d.ddos]);
     const score = rows.filter(r => r[1]).length;
