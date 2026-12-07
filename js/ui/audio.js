@@ -35,7 +35,6 @@ function applyAudio() {
   $$('[data-act=sound]').forEach(b => { b.classList.toggle('on', audio.sfx); b.textContent = audio.sfx ? 'On' : 'Off'; });
   $$('[data-vol]').forEach(i => { i.value = audio[i.dataset.vol]; });
   $$('[data-volv]').forEach(v => { v.textContent = audio[v.dataset.volv]; });
-  $('#audioBtn')?.classList.toggle('on', audio.music || audio.sfx);
 }
 const saveAudio = () => { localStorage.setItem(AUDIO_KEY, JSON.stringify(audio)); applyAudio(); };
 function setAudio(k) { audio[k] = !audio[k]; saveAudio(); }
@@ -48,7 +47,7 @@ document.addEventListener('input', e => {
   if (k === 'sfxVol') sfx('click');
 });
 // the menu closes on any click outside it
-document.addEventListener('click', e => { if (!e.target.closest('#audio')) $('#audioMenu')?.classList.remove('on'); });
+document.addEventListener('click', e => { if (!e.target.closest('#settings')) $('#settingsMenu')?.classList.remove('on'); });
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, audioInit, { once: true }));
 
 // [midi note, start offset s, length s, wave, volume]

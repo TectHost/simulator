@@ -26,7 +26,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><b id="coName"></b><small id="coDomain"></small></div>
+  <div class="brand"><b id="coName" translate="no"></b><small id="coDomain"></small></div>
   <div id="stats">
     <div class="stat"><small>Balance</small><b id="money"></b></div>
     <div class="stat" title="Revenue minus costs so far this month. It is paid into your balance on day 30."><small>Payday</small><b id="pending"></b></div>
@@ -42,11 +42,12 @@
     <button data-act="speed" data-arg="4" title="Fast (2)">4x</button>
     <button data-act="speed" data-arg="16" title="Fastest (3)">16x</button>
   </div>
-  <div id="audio">
-    <button id="audioBtn" data-act="audioMenu" title="Music and sound volume">Audio</button>
-    <div id="audioMenu" class="card">
+  <div id="settings">
+    <button id="settingsBtn" data-act="settingsMenu" title="Music, sound and language">Settings</button>
+    <div id="settingsMenu" class="card">
       <div class="vol"><b>Music</b><button data-act="music">On</button><input type="range" min="0" max="100" data-vol="musicVol" aria-label="Music volume"><i data-volv="musicVol"></i></div>
       <div class="vol"><b>Sound</b><button data-act="sound">On</button><input type="range" min="0" max="100" data-vol="sfxVol" aria-label="Sound effects volume"><i data-volv="sfxVol"></i></div>
+      <div class="vol"><b>Language</b><span id="langs" translate="no"></span></div>
     </div>
   </div>
 </header>
@@ -81,6 +82,13 @@
 <script src="js/core/sim.js"></script>
 <script src="js/core/mail.js"></script>
 <script src="js/core/actions.js"></script>
+<script src="js/core/i18n.js"></script>
+<!-- languages: each folder registers itself with addLang(); see js/core/i18n.js -->
+<script src="js/lang/es/ui.js"></script>
+<script src="js/lang/es/servers.js"></script>
+<script src="js/lang/es/game.js"></script>
+<script src="js/lang/es/world.js"></script>
+<script src="js/lang/es/data.js"></script>
 <script src="js/ui/audio.js"></script>
 <script src="js/ui/fx.js"></script>
 <script src="js/ui/modal.js"></script>

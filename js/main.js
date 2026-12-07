@@ -66,6 +66,8 @@ Market news shows up in the News tab. Your money is settled at the end of every 
 Good luck!`);
 }
 
+startI18n(); // before any game text is written, so the first render is already translated
+$('#langs').innerHTML = langButtons();
 S = load();
 const returning = !!S;
 if (!S) {

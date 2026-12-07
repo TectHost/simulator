@@ -10,10 +10,11 @@ It is a static site served by GitHub Pages: HTML, CSS and plain JavaScript, with
 | Balance check + smoke test | `node tools/simulate.js [days] [startCity]`, e.g. `node tools/simulate.js 730 dal` |
 | Unit tests | `node --test tests/*.test.js` |
 | Syntax check one file | `node --check js/core/sim.js` |
+| Translation coverage | `node tools/i18n-check.js [lang] [days] [startCity]`, e.g. `node tools/i18n-check.js es 730 dal` |
 
 `tools/simulate.js` loads every script listed in `index.html` with DOM stubs, runs a simple bot, renders every tab once and
 prints a summary with the cost breakdown. It exits 1 if a self-check in `js/main.js` fails or server usage drifts from the customer list.
-Run it after any change to `js/`.
+Run it after any change to `js/`. `tools/i18n-check.js` plays the same bot (`tools/bot.js`) in a language and lists every text still shown in English.
 
 ## Layout
 ```
@@ -24,8 +25,9 @@ js/data/            pure data tables: world, facilities, hardware, business, mar
 js/core/            util, state (save + money math), market (events, drift), sim (tick/daily/monthEnd), mail (inbox, contracts), actions
 js/ui/              audio (music + sfx), fx (header, counter, toasts), modal, map (pixel map + city drawer), cables (lay cables on the map),
                     views (one function per tab), servers (Servers tab + builder)
+js/lang/<code>/     one folder per language (Spanish: es/), registered with addLang(); engine in js/core/i18n.js
 js/main.js          render(), click wiring, game loop, self-checks, boot
-tools/simulate.js   headless balance run
+tools/              simulate (headless balance run), bot (the strategy it plays), i18n-check (translation coverage)
 tests/              node:test unit tests; tests/load.js loads the real scripts into a VM with a fake DOM
 docs/               player and developer docs
 ```
@@ -47,6 +49,9 @@ Details: [docs/architecture.md](docs/architecture.md). Economy formulas: [docs/e
 - **Market-aware prices**: use `marketPrice(cat)` (not `CATS[cat].ref`) for what players expect to pay, and apply `S.market.hw` / `.tr` / `.power` to purchases, transit and power.
 - **No `alert`/`prompt`/`confirm`**: use `modal()`, `notice()` or `ask()` from `js/ui/modal.js`. `onOk` returning a string shows it as an error and keeps the dialog open.
 - **Audio**: everything is synthesised in `js/ui/audio.js`; call `sfx(name)` or pass a kind to `toast()`. No audio files.
+- **Write UI text in English; translate in `js/lang/`**: the code never calls a translate function. `js/core/i18n.js` swaps text as the page writes it,
+  keyed by the English text between two tags. Changing English text breaks its translations: update every `js/lang/<code>/` entry and run `tools/i18n-check.js`.
+  User text (company name) goes in elements with `translate="no"`.
 - **Cheapest first**: every priced list in the UI goes through `cheapest(list, priceFn)` (see DESIGN.md, Ordering).
 - Money values are **real-world-ish USD per month** unless named `up`, `open` or `cost` (one-time). See docs/economy.md before changing prices.
 
@@ -59,9 +64,13 @@ Details: [docs/architecture.md](docs/architecture.md). Economy formulas: [docs/e
 - Plan category: add to `CATS` in `js/data/business.js` with a `req(server)` rule. `fresh()` picks it up automatically.
 - Staff, marketing, service tiers: add to `STAFF`, `MKT`, `DDOS`, `BACKUPS` or `PANELS`; their effects are read in `sim.js`.
 - New tab: add a `<button data-tab="x">` in `index.html` and a `VIEWS.x()` returning HTML in `js/ui/views.js`.
+- Language: copy `js/lang/es/` to `js/lang/<code>/`, change the code and name in every `addLang()` call, translate the values (keys stay English),
+  add the files to `index.html` after `js/core/i18n.js`, then run `node tools/i18n-check.js <code>` until nothing is missing. The settings menu lists it by itself.
+- New text in any language: an `exact` entry for fixed text, a `pat` entry with `{}` slots (`{#}` for numbers only) when it contains numbers or names.
 
 ## Before you finish
 1. `node --test tests/*.test.js` passes and `node tools/simulate.js 730` exits 0, and the economy still makes sense (no runaway profit or guaranteed bankruptcy).
    Balance target: cheap starts (`dal`) stay profitable and `lon` stays viable. Import-heavy cities (`sao`, `bue`) are meant to be bad first picks; don't rebalance to rescue them.
+   If you added or changed visible text, `node tools/i18n-check.js es` reports nothing missing.
 2. Open the page and click through the tab you changed. Map changes: try dragging, wheel zoom and WASD.
 3. Follow DESIGN.md for anything visual.

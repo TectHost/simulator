@@ -15,7 +15,9 @@ js/core/market.js       freshMarket, marketPrice, fadeMarket, driftMarket, annou
 js/core/sim.js          demand, signChance, coverage, newCustomer, daily, monthEnd, repTarget, tick
 js/core/mail.js         mail(), maybeDeal, dealCheck, signContract, endContract, dailyMail, slaBreach
 js/core/actions.js      A = { action(arg) } for every button, buildSpec()
-js/ui/audio.js          Web Audio music loop + sfx(); audio menu (on/off + volume per channel) saved in localStorage "mchost-audio"
+js/core/i18n.js         translations: LANGS registry, addLang(), tr(); a MutationObserver translates text as the page writes it; A.lang, langButtons()
+js/lang/<code>/*.js     one folder per language (es: ui, servers, game, world, data); each file calls addLang() with exact and pattern entries
+js/ui/audio.js          Web Audio music loop + sfx(); settings menu audio rows (on/off + volume per channel) saved in localStorage "mchost-audio"
 js/ui/modal.js          shared dialog (modal/notice/ask)
 js/ui/cables.js         laying private cables on the map, drawer cable list
 js/ui/relocate.js       moving a location to another datacenter in the same city (with or without downtime)

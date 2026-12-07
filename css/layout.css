@@ -55,11 +55,10 @@ table.tight button { padding: 1px 7px; }
 
 @media (max-width: 700px) { .card.wide { grid-column: auto; } }
 
-/* header audio toggles and nav badges */
-#audio { position: relative; }
-#audioBtn:not(.on) { text-decoration: line-through; color: var(--mute); }
-#audioMenu { display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 300px; padding: 12px; }
-#audioMenu.on { display: block; }
+/* header settings menu (audio, language) and nav badges */
+#settings { position: relative; }
+#settingsMenu { display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 300px; padding: 12px; }
+#settingsMenu.on { display: block; }
 .vol { display: grid; grid-template-columns: 56px 52px 1fr 30px; gap: 8px; align-items: center; margin: 4px 0; }
 .vol b { font-family: 'Silkscreen', monospace; font-weight: 400; color: var(--grass); }
 .vol button:not(.on) { color: var(--mute); }

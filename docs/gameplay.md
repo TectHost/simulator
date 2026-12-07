@@ -4,7 +4,7 @@ You run a Minecraft hosting company. Players buy server plans by the GB of RAM; 
 and try to stay profitable while you grow. Time runs by itself: 1x = one in-game hour per second (a day takes 24 s), with pause, 4x and 16x.
 A month is 30 days. Revenue and costs build up during the month and are paid into your bank account at the end of it, with a statement in your Inbox.
 One-time purchases (hardware, setup fees, upgrades) are paid immediately.
-The Audio button in the header opens a menu: switch music and sound effects on or off and set each volume. Audio starts after your first click.
+The Settings button in the header opens a menu: switch music and sound effects on or off, set each volume, and pick the language (English or Español; the page reloads). Audio starts after your first click.
 
 Every list with prices (datacenters, transit, servers, parts, plans, staff, marketing) is shown cheapest first.
 
