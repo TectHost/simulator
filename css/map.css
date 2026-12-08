@@ -61,3 +61,4 @@ body.maptab main { flex: 1; min-height: 0; max-width: none; padding: 0; position
 .map .pin.net1 .ring, .map .pin.net2 .ring { stroke: var(--red); }
 .map .pin.net2 .dot { animation: blink .8s steps(2) infinite; }
 .map image { image-rendering: pixelated; pointer-events: none; }
+.map.fine image { image-rendering: auto; }

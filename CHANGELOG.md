@@ -28,7 +28,11 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - Dialogs and the Settings menu pop in with a short animation (off when your system asks for reduced motion).
 - Stage upgrades need more customers: Rented Dedicated 100 (was 25), Colocation 400 (was 150), Datacenter Operator 3,000 (was 1,500). Prices are unchanged.
 
+### Changed
+- The world map has 4x the detail: blocks are a quarter degree instead of half, so coastlines, islands and lakes are sharper. You can zoom in to 40x (was 24x).
+
 ### Fixed
+- Zoomed out, the map no longer shows an uneven grid of dark lines over the land: it now scales down smoothly and only shows sharp blocks once you zoom in.
 - New customers no longer all pile into one location: datacenters about as close to a player (within 10% sign-up chance, e.g. Frankfurt and Amsterdam, or Ashburn and Miami) now share them by free room, instead of the first one filling up before the other gets any.
 - The map no longer hides Asia and Oceania behind the city drawer: zoomed out, the whole world (Sydney included) now fits next to the drawer.
 - The inbox mail list and the server list in the Servers tab no longer jump back to the top every time the game updates (every in-game day or after any click).

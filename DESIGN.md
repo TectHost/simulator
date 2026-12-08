@@ -28,7 +28,7 @@ Cost tiers use three classes everywhere: `.t1` green (cheap), `.t2` gold (averag
 - Square corners. Borders are 2px `--edge`. Shadows are hard offsets (`4px 4px 0 var(--edge)`), never blurred.
 - Buttons are bevelled blocks (inset light top-left, dark bottom-right) and move down 2px when pressed.
 - Bars are segmented like blocks (`.bar`). They turn red and blink above 85% (`.bar.hot`).
-- The map is a Mercator projection rasterised into square half-degree cells, drawn once to a canvas and shown as one pixelated image: jungle near the equator, grass, mixed forest, taiga, tundra and ice toward the poles, savanna around sand deserts, and two water depths along every coast. Borders are bent by smooth noise and dithered so biomes blend instead of meeting in straight lines. Each terrain has three shades picked by a fixed hash so it never flickers (`TERRAIN` in `js/ui/terrain.js`, `DESERTS` in `js/data/world.js`). The map loops east-west.
+- The map is a Mercator projection rasterised into square quarter-degree cells, drawn once to a canvas and shown as one pixelated image: jungle near the equator, grass, mixed forest, taiga, tundra and ice toward the poles, savanna around sand deserts, and two water depths along every coast. Borders are bent by smooth noise and dithered so biomes blend instead of meeting in straight lines. Each terrain has three shades picked by a fixed hash so it never flickers (`TERRAIN` in `js/ui/terrain.js`, `DESERTS` in `js/data/world.js`). The map loops east-west.
 
 ## Motion (`css/effects.css`)
 Motion must give feedback, never decoration that loops for no reason.

@@ -12,8 +12,9 @@ const TERRAIN = {
 
 // stable hash of two integers to [0,1)
 const hash2 = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-// smooth value noise with lattice step s cells; repeats every COLS columns so the map loops without a seam
+// smooth value noise with lattice step s half-degree cells (scaled to CELL); repeats every COLS columns so the map loops without a seam
 function smooth(c, r, s) {
+  s *= .5 / CELL;
   const P = Math.round(COLS / s), fx = c / s, fy = r / s, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
   const u = tx * tx * (3 - 2 * tx), v = ty * ty * (3 - 2 * ty), at = (x, y) => hash2(((x % P) + P) % P, y);
   const a = at(x0, y0), b = at(x0 + 1, y0), d = at(x0, y0 + 1), e = at(x0 + 1, y0 + 1);
@@ -35,11 +36,12 @@ function biome(lon, lat, j) {
   return L < 11 ? 'jungle' : 'grass';
 }
 
-// drawn once (4 px a cell) and shown as one pixelated image: far lighter than an SVG shape per cell
+// drawn once (LAND_SC px a cell) and shown as one pixelated image: far lighter than an SVG shape per cell
 let landURL;
+const LAND_SC = 3; // 3 px a block keeps the 1 px seam and the canvas (about 4300 x 2500) small enough to draw at boot
 function land() {
   if (landURL === undefined) {
-    const SC = 4, cv = document.createElement('canvas'), g = cv.getContext?.('2d');
+    const SC = LAND_SC, cv = document.createElement('canvas'), g = cv.getContext?.('2d');
     if (!g) return landURL = ''; // headless tests have no canvas
     cv.width = COLS * SC; cv.height = ROWS * SC;
     const wrap = c => (c + COLS) % COLS, landAt = (c, r) => isLand(wrap(c), r);

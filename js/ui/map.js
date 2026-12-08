@@ -9,6 +9,7 @@ const cellOf = (lon, lat) => [Math.floor((lon - LON0) / CELL), Math.floor((Y0 - 
 const isLand = (c, r) => LAND[r]?.[c] ?? false;
 const proj = (lon, lat) => [(lon - LON0) * U, (Y0 - mercY(lat)) * U];
 let hudMin = false;
+const ZMAX = 40;
 const view = { cx: MW / 2, cy: MH / 2, z: 1 };
 // the world loops east-west: everything is drawn at these offsets, so any view up to one world wide is covered
 const COPIES = [-MW, 0, MW];
@@ -17,19 +18,21 @@ function applyView() {
   const svg = $('svg.map');
   if (!svg) return;
   const r = svg.getBoundingClientRect(), ar = r.height / r.width || .45;
-  view.z = clamp(view.z, 1, 24);
+  view.z = clamp(view.z, 1, ZMAX);
   // zoomed out the map covers the whole area (no empty ocean bands); east-west it loops, north-south it stops at the edge
   const w = Math.min(MW, MH / ar) / view.z, h = w * ar;
   view.cx = ((view.cx % MW) + MW) % MW; view.cy = h < MH ? clamp(view.cy, h / 2, MH - h / 2) : MH / 2;
   svg.setAttribute('viewBox', `${view.cx - w / 2} ${view.cy - h / 2} ${w} ${h}`);
   svg.classList.toggle('zoomed', view.z >= 2.2);
+  // under one image pixel per screen pixel, nearest-neighbour drops random block seams (a shimmering grid): smooth it instead
+  svg.classList.toggle('fine', r.width / w * MW / (COLS * LAND_SC) < 1);
   const k = w / (r.width || 1000); // map units per screen pixel: pins and labels keep the same screen size at any zoom
   svg.querySelectorAll('.pin').forEach(p => p.setAttribute('transform', `translate(${p.dataset.x},${p.dataset.y}) scale(${k})`));
   return { w, r };
 }
 
 function zoomAt(f, x = view.cx, y = view.cy) {
-  const z = clamp(view.z * f, 1, 24), k = view.z / z;
+  const z = clamp(view.z * f, 1, ZMAX), k = view.z / z;
   view.cx = x + (view.cx - x) * k; view.cy = y + (view.cy - y) * k; view.z = z;
   applyView();
 }
