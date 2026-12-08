@@ -139,7 +139,7 @@ function cityPanel() {
       <table class="kv"><tr><td>Move-in</td><td>${money(openCost(F, c))}${expandMult(F) > 1 ? ` <small class="muted">(×${expandMult(F)} for location #${S.locs.length + 1})</small>` : ''}</td></tr><tr><td>Presence fee</td><td>${money(F.fee * c.rent)}/mo</td></tr>
       <tr><td>Rack</td><td>${money(F.rack * c.rent)}/mo · ${F.kw} kW</td></tr><tr><td>Power</td><td>$${(c.kwh * F.pue).toFixed(3)}/kWh (PUE ${F.pue})</td></tr><tr><td>Outage risk</td><td>${pct(F.risk)}/day</td></tr>
       <tr><td>Servers here</td><td>${(n => `reseller from $${Math.min(...n.map(x => x.perGb)).toFixed(2)}/GB (${n.length} nodes)`)(resellNodesAt({ fac: k, city: c.id }))}, ${rentedAt({ fac: k, city: c.id }).length} dedicated models</td></tr></table>
-      <small class="muted" title="${cheapest(F.carriers, k => CARRIERS[k].mo).map(x => CARRIERS[x].name).join(', ')}">${F.carriers.length} carriers on site${F.carriers.includes('ix') ? ' + IX' : ''}: ${cheapest(F.carriers, k => CARRIERS[k].mo).filter(k => k !== 'ix').slice(0, 4).map(x => CARRIERS[x].name).join(', ')}${F.carriers.length > 5 ? ', ...' : ''}</small><br><br>
+      ${carrierLine(F)}<br><br>
       ${btn('open', k, `Open in ${c.name}`, S.money >= openCost(F, c), 'primary')}</div>`).join('');
     return `${head}<h2>${S.locs.length ? 'Expand to' : 'Pick your first location:'} ${c.name}</h2>
       <p class="muted">${facilitiesIn(c.id).length - 1} datacenters in ${c.name}. Prices include the local space cost (×${c.rent}).</p>${facs}`;

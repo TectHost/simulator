@@ -9,6 +9,9 @@ function moveQuote(l, f) {
   return { open, live: open + overlap, overlap, racks, drop };
 }
 
+// "N carriers on site + IX: ..." under a datacenter card; hover for the full list (also used by the map drawer)
+const carrierLine = F => `<small class="muted" title="${cheapest(F.carriers, k => CARRIERS[k].mo).map(x => CARRIERS[x].name).join(', ')}">${F.carriers.length} carriers on site${F.carriers.includes('ix') ? ' + IX' : ''}: ${cheapest(F.carriers, k => CARRIERS[k].mo).filter(k => k !== 'ix').slice(0, 4).map(x => CARRIERS[x].name).join(', ')}${F.carriers.length > 5 ? ', ...' : ''}</small>`;
+
 function relocatePanel(l) {
   const c = city(l.city), others = facilitiesIn(c.id).filter(([k, F]) => k !== l.fac && (F.stage ?? 0) <= S.stage);
   if (!others.length) return '';
@@ -21,6 +24,7 @@ function relocatePanel(l) {
         <table class="kv"><tr><td>Presence fee</td><td>${money(F.fee * c.rent)}/mo</td></tr><tr><td>Racks</td><td>${q.racks} × ${money(F.rack * c.rent)}/mo · ${F.kw} kW</td></tr>
         <tr><td>Power</td><td>$${(c.kwh * F.pue).toFixed(3)}/kWh (PUE ${F.pue})</td></tr><tr><td>Outage risk</td><td>${pct(F.risk)}/day</td></tr>
         ${q.drop.length ? `<tr><td class="bad">Transit lost</td><td class="bad">${q.drop.map(x => `${l.tr[x]}× ${CARRIERS[x].name}`).join(', ')}</td></tr>` : ''}</table>
+        ${carrierLine(F)}<br><br>
         ${btn('moveDc', k + ',down', `With downtime · ${money(q.open)}`, S.money >= q.open)} ${btn('moveDc', k + ',live', `No downtime · ${money(q.live)}`, S.money >= q.live, 'primary')}</div>`;
     }).join('')}`;
 }
