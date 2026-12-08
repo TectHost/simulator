@@ -31,6 +31,17 @@ body.maptab main { flex: 1; min-height: 0; max-width: none; padding: 0; position
 .drawer h2 { font-size: 15px; margin: 18px 0 10px; }
 .jump { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
 .jump button { padding: 2px 8px; font-size: 12px; }
+/* drawer: city header, then browser-style tabs that stay on top while the pane scrolls */
+.dhead h3 { margin: 0 0 4px; }
+.dtabs { position: sticky; top: -16px; z-index: 2; display: flex; gap: 4px; margin: 12px -16px 14px; padding: 8px 8px 0; background: var(--edge); }
+.dtabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 4px; font: 11px 'Silkscreen', monospace;
+  color: var(--mute); background: var(--panel2); border-bottom: 0; box-shadow: none; }
+.dtabs button::before { content: ''; width: 6px; height: 6px; background: var(--line); } /* pixel favicon */
+.dtabs button.on { color: var(--grass); background: var(--bg); }
+.dtabs button.on::before { background: var(--grass); }
+.dtabs button.warn::before { background: var(--red); }
+.dtabs button:active:not(:disabled) { transform: none; box-shadow: none; }
+.dpane > h2:first-child { margin-top: 0; }
 
 @media (max-width: 800px) { .hud { display: none; } }
 

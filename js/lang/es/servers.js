@@ -1,6 +1,9 @@
 // Spanish: map, city drawer, private cables, moving datacenter, Servers tab and builder. Format: see js/core/i18n.js.
 addLang('es', 'Español', {
   exact: {
+    // city drawer tabs
+    'Status': 'Estado', 'Transit': 'Tránsito', 'Protect': 'Protección', 'Datacenters': 'Datacenters', 'City': 'Ciudad',
+    'Network quality': 'Calidad de red', 'Outage chance': 'Probabilidad de caída',
     // power redundancy
     'Power redundancy': 'Redundancia eléctrica', 'Single feed': 'Una sola acometida', 'One power feed, no backup': 'Una acometida eléctrica, sin respaldo',
     'A+B power feeds': 'Acometidas A+B', 'Two independent feeds to every rack': 'Dos acometidas independientes en cada rack',

@@ -61,3 +61,15 @@ test('servers tab: sections fold, stock shows free GB per category and flags low
   g("A.fold('resell')");
   assert.match(g('VIEWS.servers()'), /data-act="resell"/);
 });
+
+test('the city drawer shows one tab at a time and every tab renders', () => {
+  const { g } = setup('fra', { stage: 3 });
+  g("A.sel('fra')");
+  for (const [t, text] of [['status', 'Manage servers here'], ['transit', 'IP transit'], ['protect', 'Power redundancy'], ['cables', 'Private cables'], ['move', 'Move to another datacenter']]) {
+    const p = g(`A.dtab('${t}'), cityPanel()`);
+    assert.ok(p.includes(text), t);
+    assert.equal((p.match(/<h2>/g) || []).length <= 2, true, `${t} shows one topic`);
+  }
+  assert.match(g("A.sel('hel'), A.dtab('move'), cityPanel()"), /Pick your first location|Expand to/, 'a tab a city does not have falls back to its first');
+  assert.match(g("A.dtab('city'), cityPanel()"), /Hardware import/);
+});

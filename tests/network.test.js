@@ -28,7 +28,7 @@ test('building a cable charges the quote, adds a monthly cost and shows in the p
   assert.equal(g('S.cables.length'), 1);
   assert.equal(g('S.money'), before - q.up);
   assert.ok(g('costs().Cables') > 0);
-  assert.match(g('cityPanel()'), /Linked to[\s\S]*Amsterdam/);
+  assert.match(g("dtab = 'cables', cityPanel()"), /Linked to[\s\S]*Amsterdam/);
   assert.match(g('mapView()'), /class="cable"/);
   g('A.cable(ams.id)');
   assert.equal(g('S.cables.length'), 1, 'no second cable on the same pair');
@@ -80,7 +80,7 @@ test('DDoS protection is per location: own price, own absorb limit; old global s
   assert.equal(g('costs().Services'), g('DDOS[2].mo'));
   g('S.log = []; ddosAttack(S.locs[0], 30)');
   assert.match(g('S.log[0]'), /absorbed/);
-  assert.match(g('cityPanel()'), /DDoS protection[\s\S]*Advanced mitigation[\s\S]*Active/);
+  assert.match(g("dtab = 'protect', cityPanel()"), /DDoS protection[\s\S]*Advanced mitigation[\s\S]*Active/);
 
   const { loadGame } = require('./load');
   const old = g('JSON.stringify(Object.assign(S, { ddos: 1 }, { locs: S.locs.map(l => { const { ddos, ...rest } = l; return rest; }) }))');
@@ -98,6 +98,6 @@ test('DDoS-filtered transit adds to a location\'s filtering; tier-2 carriers sho
   assert.equal(g('ddosCap(S.locs[0])'), 65);
   g('S.log = []; ddosAttack(S.locs[0], 50)');
   assert.match(g('S.log[0]'), /absorbed/);
-  assert.match(g('cityPanel()'), /<td>2<\/td><td>CoreSpine/);
+  assert.match(g("dtab = 'transit', cityPanel()"), /<td>2<\/td><td>CoreSpine/);
   assert.doesNotMatch(g("FAC[facOfType('dal', 'hotel')].carriers.join()"), /core|andes/, 'regional tier-2s stay in their region');
 });

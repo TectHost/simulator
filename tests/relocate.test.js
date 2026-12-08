@@ -13,7 +13,7 @@ function busy() {
 test('moving with downtime costs the move-in and hits reputation', () => {
   const { g } = busy();
   const f = g(other), money = g('S.money'), open = g(`moveQuote(loc(S.at), '${f}').open`);
-  assert.match(g('mapView()'), /Move to another datacenter/);
+  assert.match(g("dtab = 'move', mapView()"), /Move to another datacenter/);
   g(`A.moveDc('${f},down'); dlg.onOk({})`);
   assert.equal(g('loc(S.at).fac'), f);
   assert.equal(g('S.money'), money - open);

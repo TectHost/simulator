@@ -17,6 +17,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - The game version shows at the bottom of the Settings menu.
 
 ### Changed
+- The city drawer on the map is split into tabs, so it is no longer one long scroll. Your locations: Status (servers, network, racks, protection and outage chance at a glance), Transit, Protect (DDoS and power redundancy), Cables and Move. Other cities: Datacenters and City. The tabs stay on top while you scroll, and Transit turns red when the network is over 85%.
 - The world map now uses real coastlines at four times the detail (1-degree blocks instead of 2): islands like Taiwan, Sri Lanka and the Caribbean, lakes and seas show up, and every city sits where it is on a real map. You can zoom in twice as far (20x).
 - The Settings menu is now a bigger window in the centre of the screen, styled like a little browser: tabs (Audio, Language, Mail, Saves), window buttons and an address bar showing the open page. Click X or outside it to close it. The dimmed background no longer flickers lighter when you change a setting. Labels like "Language" are no longer cut off.
 - Dialogs and the Settings menu pop in with a short animation (off when your system asks for reduced motion).

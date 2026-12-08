@@ -11,7 +11,7 @@ test('redundancy cuts the outage chance and is billed per rack in a rented datac
   assert.equal(g('S.money'), money, 'no one-time cost when renting');
   assert.ok(Math.abs(g('outageRisk(L)') - risk * .35) < 1e-12);
   assert.equal(g('redMo(L)'), 600);
-  assert.match(g('cityPanel()'), /Power redundancy/);
+  assert.match(g("dtab = 'protect', cityPanel()"), /Power redundancy/);
 });
 
 test('in your own facility redundancy is built once and costs more each month', () => {
