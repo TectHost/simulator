@@ -47,7 +47,7 @@ document.addEventListener('input', e => {
   if (k === 'sfxVol') sfx('click');
 });
 // the menu closes on any click outside it, including the dimmed backdrop (#settings::before)
-document.addEventListener('click', e => { if (!e.target.closest('#settingsMenu, #settingsBtn')) $('#settingsMenu')?.classList.remove('on'); });
+document.addEventListener('click', e => { if (!e.target.closest('#settingsMenu, #settingsBtn')) $('#settings')?.classList.remove('on'); });
 // Settings tabs (static markup in index.html); Mail tab: hide kinds of email (MAIL_KINDS in mail.js), their effects still apply
 const mailKinds = () => Object.entries(MAIL_KINDS).map(([k, label]) =>
   `<div class="srow"><span>${label}</span>${btn('mailKind', k, mailOff[k] ? 'Hidden' : 'Shown', true, mailOff[k] ? '' : 'on')}</div>`).join('');
@@ -55,6 +55,7 @@ Object.assign(A, {
   settingsTab(k) {
     $$('#settingsMenu [data-pane]').forEach(p => { p.hidden = p.dataset.pane !== k; });
     $$('.stabs [data-arg]').forEach(b => b.classList.toggle('on', b.dataset.arg === k));
+    $('#surl').textContent = `blockhost://settings/${k}`;
   },
   mailKind(k) {
     mailOff[k] = !mailOff[k];

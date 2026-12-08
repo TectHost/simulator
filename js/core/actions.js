@@ -167,7 +167,7 @@ ${who}`);
   },
   music() { setAudio('music'); },
   sound() { setAudio('sfx'); },
-  settingsMenu() { $('#settingsMenu').classList.toggle('on'); },
+  settingsMenu() { $('#settings').classList.toggle('on'); },
   price(arg) { const [k, d] = arg.split(','); S.plans[k].price = clamp(+(S.plans[k].price + +d).toFixed(2), .5, 15); },
   domain() {
     if (S.stage < 1) return;

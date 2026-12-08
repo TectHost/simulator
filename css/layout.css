@@ -59,20 +59,29 @@ table.tight button { padding: 1px 7px; }
 /* header settings menu (audio, language) and nav badges */
 /* opens centred over a dimmed page like a dialog; clicking the dim area closes it (audio.js) */
 #settingsMenu { display: none; position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 30; width: min(620px, calc(100% - 32px)); padding: 0; }
-/* browser-style tab strip: the active tab joins the panel below it */
-.stabs { display: flex; gap: 4px; padding: 8px 8px 0; background: var(--edge); }
-.stabs button { font-family: 'Silkscreen', monospace; padding: 8px 16px; color: var(--mute); background: var(--panel2); border-bottom: 0; box-shadow: none; }
-.stabs button.on { color: var(--grass); background: var(--panel); }
+/* a blocky browser window: title bar with tabs and window buttons, address bar, page */
+.stabs { display: flex; align-items: flex-end; gap: 4px; padding: 8px 8px 0; background: var(--edge); }
+.stabs [data-arg] { display: flex; align-items: center; gap: 8px; min-width: 110px; font-family: 'Silkscreen', monospace; padding: 8px 14px;
+  color: var(--mute); background: var(--panel2); border-bottom: 0; box-shadow: none; }
+.stabs [data-arg]::before { content: ''; width: 8px; height: 8px; background: var(--line); } /* pixel favicon */
+.stabs [data-arg].on { color: var(--grass); background: #2a2e26; }
+.stabs [data-arg].on::before { background: var(--grass); }
 .stabs button:active:not(:disabled) { transform: none; box-shadow: none; }
-.stabs .sclose { margin-left: auto; align-self: center; margin-bottom: 8px; padding: 4px 10px; font-family: inherit; }
+.swin { margin-left: auto; display: flex; gap: 4px; align-self: center; margin-bottom: 8px; }
+.swin i, .saddr i { font-style: normal; width: 28px; height: 26px; display: grid; place-items: center; color: var(--mute); background: var(--panel2); border: 2px solid var(--edge); }
+.stabs .sclose { align-self: center; margin: 0 0 8px 4px; width: 28px; height: 26px; padding: 0; }
+.stabs .sclose:hover { background: var(--red); }
+.saddr { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: #2a2e26; border-bottom: 2px solid var(--edge); }
+#surl { flex: 1; margin-left: 4px; padding: 3px 10px; background: var(--bg); border: 2px solid var(--edge); color: var(--text); font-size: 13px; }
 .spane { min-height: 300px; padding: 20px 24px; }
 .spane > p:first-child { margin: 0 0 14px; }
 .spane .vol { margin: 10px 0; }
 .srow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .srow button:not(.on) { color: var(--mute); }
-#settingsMenu.on { display: block; }
-header:has(#settingsMenu.on) { z-index: 15; }
-#settings:has(#settingsMenu.on)::before { content: ''; position: fixed; inset: 0; z-index: 29; background: rgba(10,11,9,.7); }
+#settings.on #settingsMenu { display: block; }
+header:has(#settings.on) { z-index: 15; }
+/* a class, not :has(), so editing the menu never re-creates (and re-fades) the backdrop */
+#settings.on::before { content: ''; position: fixed; inset: 0; z-index: 29; background: rgba(10,11,9,.7); }
 .vol { display: grid; grid-template-columns: 84px 52px 1fr 30px; gap: 8px; align-items: center; margin: 4px 0; }
 .vol b { font-family: 'Silkscreen', monospace; font-weight: 400; color: var(--grass); }
 .vol button:not(.on) { color: var(--mute); }
