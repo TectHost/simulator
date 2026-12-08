@@ -45,7 +45,7 @@ function usedRefresh() {
   if (S.stage < 2 || S.bidbay && day() < S.bidbay.next) return;
   const cpus = Object.keys(CPUS).filter(k => !CPUS[k].stage);
   S.bidbay = { next: day() + USED.every, items: Array.from({ length: USED.n }, () => {
-    const cpu = pick(cpus), broken = Math.random() < .4 ? pickFault(['fan']) : null, [lo, hi] = USED[broken ? 'broken' : 'used'];
+    const cpu = pick(cpus), broken = Math.random() < .4 ? pickFault(['fan', 'drive']) : null, [lo, hi] = USED[broken ? 'broken' : 'used'];
     return { id: S.nid++, cpu, ram: pick(RAM_STEPS.filter(r => r <= Math.min(CPUS[cpu].maxRam, USED.maxRam))), sto: pick(Object.keys(STORAGE)),
       broken, fix: broken ? clamp(FAULTS[broken].fix + (Math.random() - .5) * .3, .1, .97) : 1, // the real odds vary around the fault's
       cut: lo + Math.random() * (hi - lo), seller: pick(USED.sellers), rating: 90 + Math.floor(Math.random() * 11) };

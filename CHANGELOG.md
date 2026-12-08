@@ -17,6 +17,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - The game version shows at the bottom of the Settings menu.
 
 ### Changed
+- Hardware fails far less often, at real-world rates: an owned server now needs a fix about once every 12 years on average (8% a year; ECC halves it, used hardware doubles it), down from about once a year. Most faults are now a single dead drive in the mirror, swapped with no downtime; both drives failing at once (data loss), dead motherboards and dead CPUs are rare. About a third of faults take a server offline.
 - The world map loops: keep dragging east and you come back from the west, so the Pacific (Tokyo to Seattle) shows in one piece. Cables across the Pacific take the short way.
 - Map terrain blends instead of meeting in straight lines: new tundra, mixed forest, savanna and jungle bands, ragged natural borders, and a lighter coastal water band.
 - The world map is bigger and sharper: it now uses a Mercator projection like web maps, so Europe, the US and East Asia get about 1.5x more room between cities, and the blocks are half a degree instead of one (4x the detail). Zoomed out, the map fills the whole screen with no empty bands, and you can zoom in to 24x. Pins and labels stay the same size on screen at any zoom. The Network panel has a Hide button to clear the map.

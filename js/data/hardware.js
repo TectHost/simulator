@@ -1,7 +1,9 @@
 // Everything you can host customers on: reseller slices, rented machines, and parts for your own servers.
 // Prices are rough late-2026 street prices in USD; purchases also follow the market's hardware index.
 const GBPS_PER_GB = 0.001; // ~1 Mbps of 95th-percentile traffic per GB of hosted RAM
-const FAIL = 0.003; // daily failure chance of an owned server (ECC halves it, used hardware doubles it; rented: half, the provider pays)
+// daily chance an owned server needs a hardware fix: ~8%/year, in line with fleet studies (Backblaze, Google, Microsoft).
+// ECC halves it, used hardware doubles it; rented: half, the provider pays. Most faults are one drive of a mirror, which costs no downtime.
+const FAIL = .08 / 365;
 // rented/reseller prices follow local cost of business: 0.6 + 0.4 x city space index
 const localMult = c => .6 + .4 * c.rent;
 
@@ -121,13 +123,15 @@ const DRIVES = 2; // mirrored drives per server
 // Hardware faults (sim: hwFault in js/core/repair.js). w: relative chance, cost(s): parts + remote hands before the hardware index,
 // days: downtime while it is fixed, spare(s): a redundant part takes over (no downtime), data: the server's data is gone (backups restore it),
 // fix: chance a seller's broken server with this fault can be repaired
+// w follows real replacement shares: drives most, then RAM, PSUs and fans; boards rare, CPUs almost never; both drives of a mirror at once is rare
 const FAULTS = {
+  drive: { name: 'One mirrored drive failed', w: 8, cost: s => STORAGE[s.sto].cost + 50, days: 0, fix: .95 },
   fan: { name: 'Fan failed', w: 2, cost: () => 60, days: 0, fix: .95 },
-  psu: { name: 'Power supply died', w: 3, cost: () => 250, days: 1, spare: s => CPUS[s.cpu]?.ch === '2U', fix: .9 },
-  ram: { name: 'RAM stick failed', w: 3, cost: s => 16 * (CPUS[s.cpu]?.ecc ? ECC_PRICE : RAM_PRICE) + 100, days: 1, fix: .8 },
-  disk: { name: 'Both mirrored drives failed', w: 2, cost: s => STORAGE[s.sto].cost * DRIVES + 100, days: 1, data: true, fix: .75 },
-  board: { name: 'Motherboard failed', w: 1, cost: s => CHASSIS[CPUS[s.cpu]?.ch ?? '1U'].cost * .6, days: 2, fix: .55 },
-  cpu: { name: 'CPU died', w: 1, cost: s => (CPUS[s.cpu]?.cost ?? 300) + 100, days: 3, fix: .4 },
+  psu: { name: 'Power supply died', w: 2, cost: () => 250, days: 1, spare: s => CPUS[s.cpu]?.ch === '2U', fix: .9 },
+  ram: { name: 'RAM stick failed', w: 2, cost: s => 16 * (CPUS[s.cpu]?.ecc ? ECC_PRICE : RAM_PRICE) + 100, days: 1, fix: .8 },
+  disk: { name: 'Both mirrored drives failed', w: .3, cost: s => STORAGE[s.sto].cost * DRIVES + 100, days: 1, data: true, fix: .75 },
+  board: { name: 'Motherboard failed', w: .6, cost: s => CHASSIS[CPUS[s.cpu]?.ch ?? '1U'].cost * .6, days: 2, fix: .55 },
+  cpu: { name: 'CPU died', w: .1, cost: s => (CPUS[s.cpu]?.cost ?? 300) + 100, days: 3, fix: .4 },
 };
 // BidBay, the used-hardware marketplace (Colocation stage+): working servers at 45-65% of new, broken ones at 12-30%.
 // doa: chance a "working" server arrives dead, + 1% per seller rating point under 100. New listings every week.

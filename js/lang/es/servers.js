@@ -41,7 +41,7 @@ addLang('es', 'Español', {
     '1U barebone (Supermicro-class)': 'Barebone 1U (tipo Supermicro)', '2U dual-PSU barebone': 'Barebone 2U con doble fuente',
     // hardware faults and BidBay
     'Fan failed': 'Ventilador averiado', 'Power supply died': 'Fuente de alimentación muerta', 'RAM stick failed': 'Módulo de RAM averiado',
-    'Both mirrored drives failed': 'Fallaron los dos discos en espejo', 'Motherboard failed': 'Placa base averiada', 'CPU died': 'CPU muerta',
+    'One mirrored drive failed': 'Falló un disco del espejo', 'Both mirrored drives failed': 'Fallaron los dos discos en espejo', 'Motherboard failed': 'Placa base averiada', 'CPU died': 'CPU muerta',
     'Its customers wait offline.': 'Sus clientes esperan sin servicio.', 'Data lost: no backups!': '¡Datos perdidos: no hay copias de seguridad!',
     'Likely fixable': 'Probablemente reparable', 'Maybe fixable': 'Quizá reparable', 'Long shot': 'Poco probable', 'Buy': 'Comprar', 'Repair': 'Reparar',
     'BidBay used hardware': 'Hardware usado en BidBay', 'Tested working': 'Probado y funcionando', 'Used: fails twice as often, may arrive dead': 'Usado: falla el doble y puede llegar muerto',
