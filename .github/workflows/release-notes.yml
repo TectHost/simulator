@@ -5,6 +5,11 @@ name: Release notes from changelog
 on:
   release:
     types: [published]
+  workflow_dispatch: # Actions tab > Run workflow: (re)fill an existing release
+    inputs:
+      tag:
+        description: Release tag, e.g. v0.5.0
+        required: true
 
 permissions:
   contents: write
@@ -13,20 +18,26 @@ jobs:
   notes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.release.tag_name }}
-
+      # No actions/checkout: this repository uses SHA-256 object ids, which checkout can't fetch
+      # ("mismatched algorithms: client sha1; server sha256"). The API serves the one file needed.
       - name: Copy the changelog section into the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$TAG" -H "Accept: application/vnd.github.raw" > CHANGELOG.md
           ver="${TAG#v}"
-          # lines after "## [ver]" up to the next "## [" heading or the link list at the end ("[0.1.0]: ...")
-          awk -v head="## [$ver]" 'index($0, "## [") == 1 { if (on) exit; on = index($0, head) == 1; next } /^\[[^]]+\]: / { exit } on' CHANGELOG.md > notes.md
-          if ! grep -q '[^[:space:]]' notes.md; then
-            echo "::error::CHANGELOG.md at $TAG has no '## [$ver]' section. Add it, then edit or recreate the release."
+          # lines after "## [name]" up to the next "## [" heading or the link list at the end ("[0.1.0]: ...")
+          section() { awk -v head="## [$1]" 'index($0, "## [") == 1 { if (on) exit; on = index($0, head) == 1; next } /^\[[^]]+\]: / { exit } on' CHANGELOG.md; }
+          has() { grep -q '[^[:space:]]' notes.md; }
+          section "$ver" > notes.md
+          if ! has; then
+            # the changelog was not renamed for this release yet: use what is waiting under Unreleased
+            section Unreleased > notes.md
+            has && echo "::warning::No '## [$ver]' section in CHANGELOG.md at $TAG: used '## [Unreleased]'. Rename it to '## [$ver]' for the next release."
+          fi
+          if ! has; then
+            echo "::error::CHANGELOG.md at $TAG has no '## [$ver]' section and Unreleased is empty. Add the notes, then edit or recreate the release."
             exit 1
           fi
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
