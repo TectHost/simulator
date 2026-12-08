@@ -1,13 +1,13 @@
 // Daily incidents at each location: a facility outage with a cause (INCIDENTS), or carriers failing (CARRIERS.down).
 // Each lasts some hours, and the damage (reputation, customers leaving) grows with them, though even a short one is noticed.
-// Every cause but fire has a guard that can absorb it (GUARDS in state.js): power redundancy, dual core switches, sysadmins, 2+ carriers.
+// Every cause has a guard that can absorb it (GUARDS in state.js): power redundancy, dual core switches, sysadmins, 2+ carriers, early smoke detection.
 // What gets through is softened by failover: offsite backups restore customers on free room at your other locations.
 
 const hoursOf = ([a, b]) => Math.round((a + (b - a) * Math.random() ** 2) * 2) / 2; // usually short, now and then long
 const hurt = h => clamp(HURT_MIN + h / 12, HURT_MIN, 1); // share of a full day's damage: any outage is noticed, 12 hours or more is the whole thing
 const hrs = h => `${h}h`;
 // who absorbed an incident, for the log
-const GUARD_WHO = { red: l => REDUNDANCY[l.red ?? 0].name, core: () => 'dual core switches', staff: () => 'sysadmins', paths: () => 'second carrier on a separate fiber path' };
+const GUARD_WHO = { red: l => REDUNDANCY[l.red ?? 0].name, core: () => 'dual core switches', smoke: () => 'VESDA early smoke detection', staff: () => 'sysadmins', paths: () => 'second carrier on a separate fiber path' };
 
 // share of a location's customers that offsite backups bring back up at your other locations while it is down
 function failover(l) {

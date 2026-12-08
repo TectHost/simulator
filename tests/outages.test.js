@@ -55,3 +55,15 @@ test('every guard together leaves only fire and the unabsorbed rest; offsite bac
   g('S.backups = 2');
   assert.ok(Math.abs(g('failover(L)') - g('FAILOVER') * g('(S.servers[1].ram - S.servers[1].used) / 64')) < 1e-9);
 });
+
+test('VESDA early smoke detection absorbs a fire alarm; staff "Let go" still works', () => {
+  const { g } = setup('fra');
+  g('L = S.locs[0]; S.sel = L.city; A.smoke(1); S.rep = 60');
+  assert.equal(g('L.smoke'), 1);
+  g(seq([0, .99, 0])); // facility incident, last cause (fire), absorbed
+  g('incidents(L)');
+  assert.equal(g('S.rep'), 60);
+  assert.match(g('S.log[0]'), /fire alarm and gas suppression, but your VESDA early smoke detection kept every server running/);
+  g('S.staff.sysadmin = 2; A.fire("sysadmin")');
+  assert.equal(g('S.staff.sysadmin'), 1); // the staff action of the same name is untouched
+});

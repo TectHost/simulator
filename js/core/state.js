@@ -56,7 +56,7 @@ const redMo = (l, i = l.red ?? 0) => REDUNDANCY[i].mo * Math.max(1, l.racks) * (
 // facility incidents a day (any cause); each cause has a guard that absorbs a share of it (INCIDENTS, js/core/outages.js)
 const baseRisk = l => FAC[l.fac].risk + city(l.city).risk;
 const paidCarriers = l => Object.keys(l.tr).filter(k => l.tr[k] > 0).length;
-const GUARDS = { red: l => REDUNDANCY[l.red ?? 0].cut, core: l => NETCORE[l.core ?? 0].cut,
+const GUARDS = { red: l => REDUNDANCY[l.red ?? 0].cut, core: l => NETCORE[l.core ?? 0].cut, smoke: l => FIREDET[l.smoke ?? 0].cut,
   staff: () => Math.min(.8, SYSADMIN_CATCH * S.staff.sysadmin), paths: l => paidCarriers(l) >= 2 ? PATHS_CUT : 0 };
 const guardOf = (l, x) => x.guard ? GUARDS[x.guard](l) : 0;
 const INC_W = sum(Object.values(INCIDENTS), x => x.w), RED_SHARE = sum(Object.values(INCIDENTS).filter(x => x.guard === 'red'), x => x.w) / INC_W;
@@ -105,7 +105,7 @@ function costs() {
   c.Cables = sum(S.cables, cableMo);
   for (const [k, n] of Object.entries(S.staff)) c.Staff += STAFF[k].mo * n;
   c.Marketing = sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].mo);
-  c.Services = sum(S.locs, l => DDOS[l.ddos].mo + redMo(l) + NETCORE[l.core ?? 0].mo) + BACKUPS[S.backups].perGb * usedAll() + PANELS[S.panel].perSrv * S.servers.length;
+  c.Services = sum(S.locs, l => DDOS[l.ddos].mo + redMo(l) + NETCORE[l.core ?? 0].mo + FIREDET[l.smoke ?? 0].mo) + BACKUPS[S.backups].perGb * usedAll() + PANELS[S.panel].perSrv * S.servers.length;
   return c;
 }
 const monthlyCosts = () => sum(Object.values(costs()), x => x);

@@ -8,7 +8,10 @@ addLang('es', 'Español', {
     // core network and outage table (js/ui/redundancy.js)
     'Core network': 'Red troncal', 'Single core switch': 'Un solo switch troncal', 'One switch stack: if it dies, the location is offline': 'Una sola pila de switches: si muere, la ubicación se cae',
     'Dual core switches': 'Switches troncales duplicados', 'Two switches with failover links: one can die without downtime': 'Dos switches con enlaces de conmutación: uno puede morir sin cortes',
-    'Outages': 'Caídas', 'Cause': 'Causa', 'Share': 'Proporción', 'Lasts': 'Dura', 'Protection here': 'Protección aquí', 'not absorbed': 'sin absorber', 'failover only': 'solo failover',
+    'Outages': 'Caídas', 'Cause': 'Causa', 'Share': 'Proporción', 'Lasts': 'Dura', 'Protection here': 'Protección aquí', 'not absorbed': 'sin absorber',
+    'Fire detection': 'Detección de incendios', 'Ceiling smoke detectors': 'Detectores de humo en el techo', 'VESDA early smoke detection': 'Detección temprana de humo VESDA',
+    'By the time they trigger, the room floods with gas and every server stops': 'Cuando saltan, la sala se llena de gas y todos los servidores se paran',
+    'Air-sampling detectors warn while it is still a hot PSU, so staff pull it before the gas goes off': 'Los detectores por aspiración avisan cuando aún es una fuente recalentada, y el personal la retira antes de que salte el gas',
     'Failover: with Offsite replicated backups (Business tab), customers of a downed location are restored on free room at your other locations.':
       'Failover: con copias replicadas fuera del sitio (pestaña Empresa), los clientes de una ubicación caída se restauran en el hueco libre de tus otras ubicaciones.',
     'sysadmins': 'administradores de sistemas', 'second carrier on a separate fiber path': 'segundo operador por una ruta de fibra separada', 'dual core switches': 'switches troncales duplicados',
@@ -61,7 +64,8 @@ addLang('es', 'Español', {
     '{}/mo · build {} · absorbs {#}% of power and cooling failures': '{0}/mes · construir {1} · absorbe el {2}% de los fallos eléctricos y de refrigeración',
     'If {} fails: network at {#}%. {}': 'Si {0} cae: red al {1}%. {2}', 'If {} fails: offline. {}': 'Si {0} cae: sin conexión. {1}',
     'Build for {}': 'Construir por {0}',
-    '{}/mo · absorbs {#}% of core switch failures': '{0}/mes · absorbe el {1}% de los fallos del switch troncal', '{#}% absorbed': '{0}% absorbido', '{#}-{#}h': '{0}-{1} h',
+    '{}/mo · absorbs {#}% of core switch failures': '{0}/mes · absorbe el {1}% de los fallos del switch troncal', '{#}% absorbed': '{0}% absorbido', '{}/mo · absorbs {#}% of fire alarms': '{0}/mes · absorbe el {1}% de las alarmas de incendio',
+    '{}: fire detection set to {}.': '{0}: detección de incendios cambiada a {1}.', '{#}-{#}h': '{0}-{1} h',
     '{} sysadmin(s), {#}% each (Staff tab)': '{0} administrador(es), {1}% cada uno (pestaña Equipo)', '{} paid carrier(s), 2+ needed (Transit tab)': '{0} operador(es) de pago, hacen falta 2+ (pestaña Tránsito)',
     'Offline chance here: {#}%/day, about {#} times a year': 'Probabilidad de caída aquí: {0}%/día, unas {1} veces al año',
     'Failover: offsite backups restore {#}% of the customers here at your other locations while it is down.': 'Failover: las copias fuera del sitio restauran el {0}% de los clientes de aquí en tus otras ubicaciones mientras está caída.',

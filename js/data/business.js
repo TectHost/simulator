@@ -70,12 +70,17 @@ const INCIDENTS = {
   fabric: { name: 'core switch failure', w: 15, h: [.5, 4], guard: 'core' },
   human: { name: 'botched maintenance', w: 15, h: [.5, 3], guard: 'staff' },
   fiber: { name: 'fiber cut outside the building', w: 10, h: [3, 12], guard: 'paths' },
-  fire: { name: 'fire alarm and gas suppression', w: 5, h: [6, 24] },
+  fire: { name: 'fire alarm and gas suppression', w: 5, h: [6, 24], guard: 'smoke' },
 };
 // core network per location: dual switches absorb most core switch failures. mo: per location
 const NETCORE = [
   { name: 'Single core switch', mo: 0, cut: 0, desc: 'One switch stack: if it dies, the location is offline' },
   { name: 'Dual core switches', mo: 300, cut: .9, desc: 'Two switches with failover links: one can die without downtime' },
+];
+// smoke detection per location: air-sampling detectors (VESDA) catch overheating gear minutes before the ceiling detectors release the gas
+const FIREDET = [
+  { name: 'Ceiling smoke detectors', mo: 0, cut: 0, desc: 'By the time they trigger, the room floods with gas and every server stops' },
+  { name: 'VESDA early smoke detection', mo: 200, cut: .7, desc: 'Air-sampling detectors warn while it is still a hot PSU, so staff pull it before the gas goes off' },
 ];
 const SYSADMIN_CATCH = .08, PATHS_CUT = .75; // per sysadmin: botched changes caught in review (max 80%); 2+ paid carriers: fiber cuts routed around
 const FAILOVER = .8; // offsite backups restore this share of a downed location's customers elsewhere (as room allows); the rest notice
