@@ -59,7 +59,7 @@ const REDUNDANCY = [
   { name: 'Single feed', cut: 0, mo: 0, up: 0, desc: 'One power feed, no backup' },
   { name: 'A+B power feeds', cut: .4, mo: 120, up: 15000, desc: 'Two independent feeds to every rack' },
   { name: 'N+1 UPS and generators', cut: .65, mo: 300, up: 60000, desc: 'Battery bridge and a spare diesel generator' },
-  { name: '2N full redundancy', cut: .85, mo: 700, up: 180000, desc: 'Every power and cooling path doubled' },
+  { name: '2N full redundancy', cut: 1, mo: 700, up: 180000, desc: 'Every power and cooling path doubled' },
 ];
 const OWN_RED = 2.5;
 // What takes a facility down (js/core/outages.js). w: share of incidents, roughly as in industry outage surveys (power leads, then

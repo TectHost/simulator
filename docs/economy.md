@@ -44,7 +44,7 @@ Hits are multiplied by `(1 − backup cut) × (1 − 0.1 × sysadmins)`.
 ## Incidents (daily)
 | Event | Chance | Effect |
 |---|---|---|
-| Facility incident (per location with traffic) | facility risk + city risk; the cause is picked from `INCIDENTS` (business.js): power 40%, cooling 15%, core switch 15%, maintenance 15%, fiber cut 10%, fire 5% | power and cooling ones are absorbed with chance = redundancy cut (0 / .4 / .65 / .85), so the offline chance is risk × (1 − cut × 55%). Otherwise offline for the cause's hours; rep −(3 + min(8, round(Gbps × 4))) × hurt |
+| Facility incident (per location with traffic) | facility risk + city risk; the cause is picked from `INCIDENTS` (business.js): power 40%, cooling 15%, core switch 15%, maintenance 15%, fiber cut 10%, fire 5% | power and cooling ones are absorbed with chance = redundancy cut (0 / .4 / .65 / 1), so the offline chance is risk × (1 − cut × 55%). Otherwise offline for the cause's hours; rep −(3 + min(8, round(Gbps × 4))) × hurt |
 | Carrier down (per carrier, all its units) | carrier `down` × (1 − 0.15 × net engineers) | down for 0.5-8 hours (`CARRIER_HOURS`); the rest of your transit and cable spare carry the traffic; all down = offline |
 | Congestion | traffic > what is left while a carrier is down | rep −2 × hurt |
 
