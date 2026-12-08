@@ -5,11 +5,13 @@ let laying = null; // null: off, 0: pick the first end, a location id: first end
 function cableLayer() {
   const at = l => proj(city(l.city).lon, city(l.city).lat);
   const lit = S.cables.map(k => {
-    const [x0, y0] = at(loc(k.a)), [x, y] = at(loc(k.b));
+    const [x0, y0] = at(loc(k.a)), [x1, y] = at(loc(k.b)), x = x1 + Math.round((x0 - x1) / MW) * MW; // the short way round the loop
     return `<path class="cable" d="M${x0} ${y0} Q${(x0 + x) / 2} ${Math.max(y0, y) + 20} ${x} ${y}"/>`;
   }).join('');
-  return lit + (laying ? '<path class="draft" id="draft"/>' : '');
+  return lit;
 }
+// outside the looped world group: one dashed line, from the copy of the first end nearest the pointer
+const draftLine = () => laying ? '<path class="draft" id="draft"/>' : '';
 
 function cableHud() {
   if (S.stage < 3) return `<small class="muted">Private cables unlock at ${STAGES[3].name}.</small>`;
@@ -40,7 +42,7 @@ Object.assign(A, {
 document.addEventListener('pointermove', e => {
   const d = laying && $('#draft'), svg = d && e.target.closest?.('svg.map');
   if (!svg) return;
-  const [x0, y0] = proj(city(loc(laying).city).lon, city(loc(laying).city).lat), p = svgPoint(svg, e);
+  const [x, y0] = proj(city(loc(laying).city).lon, city(loc(laying).city).lat), p = svgPoint(svg, e), x0 = x + Math.round((p.x - x) / MW) * MW;
   d.setAttribute('d', `M${x0} ${y0} L${p.x} ${p.y}`);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && laying !== null && !dlg) { laying = null; render(); } });

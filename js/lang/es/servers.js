@@ -1,7 +1,8 @@
 // Spanish: map, city drawer, private cables, moving datacenter, Servers tab and builder. Format: see js/core/i18n.js.
 addLang('es', 'Español', {
   exact: {
-    // city drawer tabs
+    // map HUD and city drawer tabs
+    'Hide': 'Ocultar', 'Show': 'Mostrar',
     'Status': 'Estado', 'Transit': 'Tránsito', 'Protect': 'Protección', 'Datacenters': 'Datacenters', 'City': 'Ciudad',
     'Network quality': 'Calidad de red', 'Outage chance': 'Probabilidad de caída',
     // power redundancy

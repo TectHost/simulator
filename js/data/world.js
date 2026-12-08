@@ -56,6 +56,6 @@ for (const c of CITIES) [c.kwh, c.rent, c.tr] = PRICES[c.id];
 const costIndex = c => (c.kwh / .15 + c.rent + Math.min(c.tr, 3) / 1.5) / 3;
 const costTier = c => { const i = costIndex(c); return i < .85 ? '$' : i < 1.25 ? '$$' : '$$$'; };
 
-// Terrain for the pixel map: boxes [lon0, lat0, lon1, lat1] that read as desert; everything above ICE_LAT is ice.
+// Terrain for the pixel map (js/ui/terrain.js): boxes [lon0, lat0, lon1, lat1] that read as desert; ice from about ICE_LAT, taiga from TAIGA_LAT.
 const DESERTS = [[-15, 16, 33, 31], [34, 15, 57, 30], [57, 25, 70, 37], [118, -31, 142, -20], [90, 38, 113, 46], [-116, 28, -104, 36], [-71, -27, -68, -18], [15, -27, 22, -19]];
-const ICE_LAT = 66, TAIGA_LAT = 54;
+const ICE_LAT = 70, TAIGA_LAT = 54;

@@ -17,13 +17,17 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - The game version shows at the bottom of the Settings menu.
 
 ### Changed
+- The world map loops: keep dragging east and you come back from the west, so the Pacific (Tokyo to Seattle) shows in one piece. Cables across the Pacific take the short way.
+- Map terrain blends instead of meeting in straight lines: new tundra, mixed forest, savanna and jungle bands, ragged natural borders, and a lighter coastal water band.
+- The world map is bigger and sharper: it now uses a Mercator projection like web maps, so Europe, the US and East Asia get about 1.5x more room between cities, and the blocks are half a degree instead of one (4x the detail). Zoomed out, the map fills the whole screen with no empty bands, and you can zoom in to 24x. Pins and labels stay the same size on screen at any zoom. The Network panel has a Hide button to clear the map.
 - The city drawer on the map is split into tabs, so it is no longer one long scroll. Your locations: Status (servers, network, racks, protection and outage chance at a glance), Transit, Protect (DDoS and power redundancy), Cables and Move. Other cities: Datacenters and City. The tabs stay on top while you scroll, and Transit turns red when the network is over 85%.
-- The world map now uses real coastlines at four times the detail (1-degree blocks instead of 2): islands like Taiwan, Sri Lanka and the Caribbean, lakes and seas show up, and every city sits where it is on a real map. You can zoom in twice as far (20x).
+- The world map now uses real coastlines: islands like Taiwan, Sri Lanka and the Caribbean, lakes and seas show up, and every city sits where it is on a real map.
 - The Settings menu is now a bigger window in the centre of the screen, styled like a little browser: tabs (Audio, Language, Mail, Saves), window buttons and an address bar showing the open page. Click X or outside it to close it. The dimmed background no longer flickers lighter when you change a setting. Labels like "Language" are no longer cut off.
 - Dialogs and the Settings menu pop in with a short animation (off when your system asks for reduced motion).
 - Stage upgrades need more customers: Rented Dedicated 100 (was 25), Colocation 400 (was 150), Datacenter Operator 3,000 (was 1,500). Prices are unchanged.
 
 ### Fixed
+- The map no longer hides Asia and Oceania behind the city drawer: zoomed out, the whole world (Sydney included) now fits next to the drawer.
 - The inbox mail list and the server list in the Servers tab no longer jump back to the top every time the game updates (every in-game day or after any click).
 - Servers with a contract client could not be cancelled when no single other server had room for the whole contract. Contract RAM now splits over several servers in the same location, as it does when the contract is signed.
 - Client requests for a specific city now check your location in that city. Before, another location that met more of the other requirements could be shown instead, so the request said you had no location there.
