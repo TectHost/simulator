@@ -15,6 +15,7 @@ js/core/market.js       freshMarket, marketPrice, fadeMarket, driftMarket, annou
 js/core/sim.js          demand, signChance, coverage, newCustomer, daily, monthEnd, repTarget, tick
 js/core/mail.js         mail(), maybeDeal, dealCheck, signContract, endContract, dailyMail, slaBreach
 js/core/actions.js      A = { action(arg) } for every button, buildSpec()
+js/core/repair.js       hardware faults with repair downtime, BidBay used-hardware listings, buying and repairing broken servers
 js/core/i18n.js         translations: LANGS registry, addLang(), tr(); a MutationObserver translates text as the page writes it; A.lang, langButtons()
 js/lang/<code>/*.js     one folder per language (es: ui, servers, game, world, data); each file calls addLang() with exact and pattern entries
 js/ui/audio.js          Web Audio music loop + sfx(); settings menu audio rows (on/off + volume per channel) saved in localStorage "mchost-audio"
@@ -23,6 +24,7 @@ js/ui/cables.js         laying private cables on the map, drawer cable list
 js/ui/relocate.js       moving a location to another datacenter in the same city (with or without downtime)
 js/ui/tutorial.js       first-visit tutorial box (skippable), progress in localStorage "mchost-tut"
 js/ui/servers.js        Servers tab (offers left, fleet panel right) and the server builder
+js/ui/used.js           BidBay section of the Servers tab, broken/repairing status of a fleet server
 js/ui/customers.js      Customers tab: filter by location (custLoc), kick a walk-in customer (A.kick, contract clients excluded)
 js/ui/fx.js             renderStats (date, unread badges), balance tween, pop, toast(html, kind)
 js/ui/map.js            map raster, view/zoom/pan/keys, A.zoom/A.fly, mapView, cityPanel

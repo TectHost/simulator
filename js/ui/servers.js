@@ -11,7 +11,7 @@ const foldSec = (k, title, info, body) => `<h2>${foldBtn(k, title, info)}</h2>${
 
 // stock = free RAM on servers that fit a plan you sell. t3: can't fit its biggest size, t2: fewer than 3 of them
 const liveCats = () => Object.keys(CATS).filter(k => S.plans[k].on);
-const stockFree = (l, k) => sum(srvAt(l).filter(s => fits(s, k)), s => s.ram - s.used);
+const stockFree = (l, k) => sum(srvAt(l).filter(s => online(s) && fits(s, k)), s => s.ram - s.used);
 const stockTier = (k, free) => { const big = Math.max(...CATS[k].sizes); return free < big ? 't3' : free < 3 * big ? 't2' : 't1'; };
 const stockTags = l => liveCats().map(k => { const f = stockFree(l, k); return `<span class="tag ${stockTier(k, f)}">${CATS[k].name} ${f} GB</span>`; }).join('');
 function stockTable() {
@@ -44,9 +44,9 @@ VIEWS.servers = function () {
     return `<section class="fleetloc ${x.id === l.id ? 'cur' : ''}"><button class="flhead" data-act="fold" data-arg="${k}" aria-expanded="${!fold[k]}"><h3><i>${fold[k] ? '+' : '-'}</i>${city(x.city).name}</h3><span class="muted">${FAC[x.fac].name}</span>
       <span>${list.length} server(s) · ${used}/${ram} GB</span><b>${money(mo)}/mo</b></button>${bar(used / ram)}<div class="tags">${stockTags(x)}</div>
       ${fold[k] ? '' : `<div class="srvs">${list.map(s => `<div class="srv" title="${s.cpuName} · ${s.cores} · ${s.ramType} · ${s.disks}">
-      <div class="srvtop"><span class="led"></span><b>${s.name}</b><span>${money(srvMo(s))}/mo</span></div>
+      <div class="srvtop"><span class="led${online(s) ? '' : ' off'}"></span><b>${s.name}</b><span>${money(srvMo(s))}/mo</span></div>
       <small class="muted">${s.kind === 'own' ? 'Owned' : s.kind === 'rent' ? 'Rented' : 'Reseller'} · CPU score ${s.st} · ${STORAGE[s.sto].kind}</small>
-      ${s.used}/${s.ram} GB ${bar(s.used / s.ram)}<div class="tags">${catTags(s)}</div>
+      ${s.used}/${s.ram} GB ${bar(s.used / s.ram)}<div class="tags">${catTags(s)}</div>${srvStatus(s)}
       ${s.used === 0 ? btn('drop', s.id, s.kind === 'own' ? `Sell ${money(s.up * .4)}` : 'Cancel')
         : btn('migrate', s.id, migrationPlan(s) ? 'Move clients & cancel' : 'No room to move clients', !!migrationPlan(s))}</div>`).join('')}</div>`}</section>`;
   }).join('');
@@ -58,7 +58,8 @@ VIEWS.servers = function () {
     <p class="muted">Offers are for <b>${FAC[l.fac].name}</b>: each building has its own upstream hosts and dedicated providers, so another datacenter in ${c.name} may sell different hardware.</p>
     ${foldSec('resell', `Reseller space in ${FAC[l.fac].name}`, `${nodes.length} node(s)${from(nodes, n => `$${n.perGb.toFixed(2)}/GB`)}`, `<div class="grid">${resell}</div>`)}
     ${foldSec('rented', `Rented dedicated in ${FAC[l.fac].name}`, S.stage < 1 ? 'locked' : `${offers.length} offer(s)${from(offers, r => `${money(r.mo)}/mo`)}`, `<div class="grid">${rented}</div>`)}
-    ${foldSec('build', 'Build your own', S.stage < 2 ? 'locked' : `${l.racks} rack(s) here`, S.stage < 2 ? `<div class="grid">${locked('Server builder, racks and power', 2)}</div>` : builder(l, imp))}</div>${aside}</div>`;
+    ${foldSec('build', 'Build your own', S.stage < 2 ? 'locked' : `${l.racks} rack(s) here`, S.stage < 2 ? `<div class="grid">${locked('Server builder, racks and power', 2)}</div>` : builder(l, imp))}
+    ${foldSec('bidbay', 'BidBay used hardware', S.stage < 2 ? 'locked' : `${S.bidbay?.items.length ?? 0} listing(s) · new every week`, bidbay(l, imp))}</div>${aside}</div>`;
 };
 
 function builder(l, imp) {

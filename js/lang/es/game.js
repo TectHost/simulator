@@ -54,7 +54,7 @@ addLang('es', 'Español', {
     '{}: facility outage!': '{0}: ¡caída del datacenter!', 'the outage in {}': 'la caída en {0}', '{}: all transit down ({})!': '{0}: ¡todo el tránsito caído ({1})!',
     '{} went offline': '{0} se ha caído', '({} down)': '({0} caído)', '{}: network congested ({} down).': '{0}: red congestionada ({1} caído).',
     '{}: network congested.': '{0}: red congestionada.', 'lag in {}': 'el lag en {0}', '{}: {} went down, traffic rerouted.': '{0}: {1} se ha caído, tráfico redirigido.',
-    '{} hardware failure ({} repair).': 'Avería de hardware en {0} (reparación {1}).', '{} cancelled after the attack on {}:': '{0} bajas tras el ataque a {1}:',
+    '{} cancelled after the attack on {}:': '{0} bajas tras el ataque a {1}:',
     '{} cancelled after the outage in {}:': '{0} bajas tras la caída en {1}:', '{} cancelled after lag in {}:': '{0} bajas tras el lag en {1}:',
     // contracts
     'Location: {}': 'Ubicación: {0}', 'Location in {}': 'Ubicación en {0}', '{} GB free on {} servers ({}): you have {} GB': '{0} GB libres en servidores {1} ({2}): tienes {3} GB',

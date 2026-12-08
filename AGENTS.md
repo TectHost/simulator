@@ -22,9 +22,9 @@ index.html          page shell, tab nav, script order
 assets/             icons and any other art
 css/                base, layout, map, effects, site  (see DESIGN.md)
 js/data/            pure data tables: world, facilities, hardware, business, market (events), clients (deal templates)
-js/core/            util, state (save + money math), market (events, drift), sim (tick/daily/monthEnd), mail (inbox, contracts), actions
+js/core/            util, state (save + money math), market (events, drift), sim (tick/daily/monthEnd), mail (inbox, contracts), actions, repair (faults, BidBay)
 js/ui/              audio (music + sfx), fx (header, counter, toasts), modal, map (pixel map + city drawer), cables (lay cables on the map),
-                    views (one function per tab), servers (Servers tab + builder), customers (Customers tab: filter by location, kick)
+                    views (one function per tab), servers (Servers tab + builder), used (BidBay), customers (Customers tab: filter by location, kick)
 js/lang/<code>/     one folder per language (Spanish: es/), registered with addLang(); engine in js/core/i18n.js
 js/main.js          render(), click wiring, game loop, self-checks, boot
 tools/              simulate (headless balance run), bot (the strategy it plays), i18n-check (translation coverage)

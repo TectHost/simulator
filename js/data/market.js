@@ -12,6 +12,8 @@ const EVENTS = [
   { title: 'Minigame network boom', text: 'Minigame networks are growing fast and buying capacity in bulk.', demand: { net: 1.8 } },
   { title: 'DRAM shortage', text: 'Memory makers shifted production to AI servers. RAM and server prices jumped.', hw: 1.3 },
   { title: 'Server CPU price cuts', text: 'A new CPU generation launched and older parts got cheaper.', hw: .85 },
+  { title: 'Cloud hardware refresh', text: 'A cloud giant dumped thousands of old servers on BidBay. Hardware got cheaper.', hw: .9 },
+  { title: 'Counterfeit RAM scandal', text: 'Fake memory modules flooded the market. Trusted parts cost more for a while.', hw: 1.1 },
   { title: 'Transit price drop', text: 'Carriers are fighting over customers. IP transit got cheaper.', tr: .8 },
   { title: 'European energy crisis', text: 'Gas shortages pushed up electricity prices across Europe.', power: { EU: 1.5 } },
   { title: 'US heat wave', text: 'Record temperatures strain the US grid and raise power prices.', power: { NA: 1.3 } },

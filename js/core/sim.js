@@ -35,7 +35,7 @@ function newCustomer() {
   if (Math.random() > bestChance(reg)) { S.far++; return; } // too much latency, went to a competitor
   const order = [...S.locs].sort((a, b) => signChance(reg, b) - signChance(reg, a));
   for (const l of order) {
-    const srv = S.servers.find(s => s.loc === l.id && s.ram - s.used >= ram && fits(s, cat));
+    const srv = S.servers.find(s => s.loc === l.id && online(s) && s.ram - s.used >= ram && fits(s, cat));
     if (!srv) continue;
     srv.used += ram;
     netAlert(l);
@@ -81,7 +81,7 @@ function moveCustomer(c, to) {
 // where every client on server s can go, or null if someone doesn't fit: other servers with room that meet the plan,
 // same location first (contracts must stay there), then the location that reaches the client's region best; biggest clients first
 function migrationPlan(s) {
-  const free = new Map(S.servers.filter(x => x !== s).map(x => [x, x.ram - x.used])), moves = [];
+  const free = new Map(S.servers.filter(x => x !== s && online(x)).map(x => [x, x.ram - x.used])), moves = [];
   for (const c of S.customers.filter(c => c.sid === s.id).sort((a, b) => b.ram - a.ram)) {
     const to = [...free.keys()].filter(x => free.get(x) >= c.ram && fits(x, c.cat) && (x.loc === s.loc || !c.contract))
       .sort((a, b) => (b.loc === s.loc) - (a.loc === s.loc) || signChance(c.reg, loc(b.loc)) - signChance(c.reg, loc(a.loc)))[0];
@@ -105,11 +105,11 @@ function hitRep(n, msg) {
   toast(`${msg} Rep -${n}`, true);
 }
 
-// customers at a location with no or bad connectivity cancel; contract clients get SLA credits instead
-function lostAt(l, chance, why) {
+// customers at a location (or only on server sid) with no or bad connectivity cancel; contract clients get SLA credits instead
+function lostAt(l, chance, why, sid) {
   const gone = [];
   S.customers = S.customers.filter(x => {
-    if (x.loc !== l.id || x.contract || Math.random() >= chance) return true;
+    if (x.loc !== l.id || sid && x.sid !== sid || x.contract || Math.random() >= chance) return true;
     removeCustomer(x); gone.push(x.name);
     return false;
   });
@@ -170,11 +170,8 @@ function daily() {
     else if (names) log(`${c.name}: ${names} went down, traffic rerouted.`);
     netAlert(l);
   }
-  for (const s of S.servers.filter(s => s.kind === 'own')) {
-    if (Math.random() > FAIL * (CPUS[s.cpu].ecc ? .5 : 1)) continue;
-    S.money -= REPAIR;
-    hitRep(s.used ? 3 : 0, `${s.name} hardware failure (${money(REPAIR)} repair).`);
-  }
+  hwDaily();
+  usedRefresh();
   if (S.customers.length > 5 && Math.random() < Math.min(.15, .02 + S.customers.length / 2000)) {
     const target = pickWeighted(S.locs.map(l => [l, custAt(l).length]).filter(e => e[1]));
     ddosAttack(target, ATTACK_GBPS[S.stage] * 2 ** (Math.random() * 4));

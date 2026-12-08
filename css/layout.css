@@ -41,6 +41,7 @@ table.tight button { padding: 1px 7px; }
 .bar i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--grass) 0 6px, var(--grass-d) 6px 8px); transition: width .6s; }
 .bar.hot i { background: repeating-linear-gradient(90deg, var(--red) 0 6px, #9b3122 6px 8px); animation: blink 1s steps(2) infinite; }
 .led { display: inline-block; width: 8px; height: 8px; background: var(--grass); margin-right: 6px; animation: blink 1.4s steps(2) infinite; }
+.led.off { background: var(--red); animation: none; }
 .reg { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 8px; font-size: 12px; }
 .reg .bar { margin: 3px 0; }
 

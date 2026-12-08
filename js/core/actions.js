@@ -2,9 +2,10 @@
 function buildSpec() {
   const b = S.build, cpu = CPUS[b.cpu];
   const ram = Math.min(b.ram, cpu.maxRam);
-  const cost = (CHASSIS[cpu.ch].cost + cpu.cost + ram * (cpu.ecc ? ECC_PRICE : RAM_PRICE) + STORAGE[b.sto].cost * DRIVES) * S.market.hw;
-  return { cpu, ram, cost, w: cpu.w + ram * .375 + 40, u: CHASSIS[cpu.ch].u };
+  return { cpu, ram, cost: partsCost(b.cpu, ram, b.sto), w: cpu.w + ram * .375 + 40, u: CHASSIS[cpu.ch].u };
 }
+
+const partsCost = (k, ram, sto) => { const c = CPUS[k]; return (CHASSIS[c.ch].cost + c.cost + ram * (c.ecc ? ECC_PRICE : RAM_PRICE) + STORAGE[sto].cost * DRIVES) * S.market.hw; };
 
 // key marks the offer as recently bought in the shop (last 8; old saves have no S.bought)
 const wasBought = key => (S.bought ?? []).includes(key);

@@ -28,6 +28,13 @@ addLang('es', 'Español', {
     'Build server': 'Montar servidor', 'No rack space/power': 'Sin espacio/potencia en rack', 'Rent rack': 'Alquilar rack', 'Return rack': 'Devolver rack',
     'CPU': 'CPU', 'Storage': 'Almacenamiento', 'Summary': 'Resumen', 'Price': 'Precio', 'Parts': 'Piezas', 'Hardware index': 'Índice de hardware', 'Size': 'Tamaño',
     '1U barebone (Supermicro-class)': 'Barebone 1U (tipo Supermicro)', '2U dual-PSU barebone': 'Barebone 2U con doble fuente',
+    // hardware faults and BidBay
+    'Fan failed': 'Ventilador averiado', 'Power supply died': 'Fuente de alimentación muerta', 'RAM stick failed': 'Módulo de RAM averiado',
+    'Both mirrored drives failed': 'Fallaron los dos discos en espejo', 'Motherboard failed': 'Placa base averiada', 'CPU died': 'CPU muerta',
+    'Its customers wait offline.': 'Sus clientes esperan sin servicio.', 'Data lost: no backups!': '¡Datos perdidos: no hay copias de seguridad!',
+    'Likely fixable': 'Probablemente reparable', 'Maybe fixable': 'Quizá reparable', 'Long shot': 'Poco probable', 'Buy': 'Comprar', 'Repair': 'Reparar',
+    'BidBay used hardware': 'Hardware usado en BidBay', 'Tested working': 'Probado y funcionando', 'Used: fails twice as often, may arrive dead': 'Usado: falla el doble y puede llegar muerto',
+    'No listings this week.': 'No hay anuncios esta semana.',
     'No room to move these clients': 'No hay sitio para mover a estos clientes', 'Move and cancel': 'Mover y cancelar', 'Open': 'Abrir',
   },
   pat: {
@@ -73,6 +80,23 @@ addLang('es', 'Español', {
     'Move clients off {}?': '¿Sacar a los clientes de {0}?', '{} clients move to': '{0} clientes se mudan a', '. Then the server is {}.': '. Después el servidor se {0}.',
     'sold for {}': 'vende por {0}', 'Moved {} clients off {}.': '{0} clientes sacados de {1}.', 'Removed {}.': '{0} retirado.',
     "The other servers don't have enough free RAM that fits these clients' plans{}. Add a server first.": 'Los demás servidores no tienen bastante RAM libre que encaje con los planes de estos clientes{0}. Añade antes un servidor.',
+    // hardware faults and BidBay
+    '{}: {}: {}': '{0}: {1}: {2}', '{} (the provider pays)': '{0} (paga el proveedor)', '{} ({} repair)': '{0} (reparación de {1})',
+    '{}, offline for {} day(s). {}': '{0}, fuera de servicio {1} día(s). {2}', '{}, offline for {} day(s).': '{0}, fuera de servicio {1} día(s).',
+    '{}, the spare part took over. No downtime.': '{0}, la pieza de repuesto tomó el relevo. Sin cortes.', '{}. No downtime.': '{0}. Sin cortes.',
+    'Backups restored {} customers on other servers.': 'Las copias de seguridad restauraron {0} clientes en otros servidores.',
+    '{} is repaired and back online.': '{0} está reparado y vuelve a funcionar.', '{} stayed offline': '{0} siguió sin servicio', 'data loss on {}': 'la pérdida de datos en {0}',
+    'Under repair: {} · {} day(s) left': 'En reparación: {0} · quedan {1} día(s)', 'Broken: {}': 'Averiado: {0}', 'Repair {}': 'Reparar {0}', 'Repair {}?': '¿Reparar {0}?',
+    'Sold as broken: {}': 'Se vende averiado: {0}', '· {#}% positive': '· {0}% positivas', 'new {}': 'nuevo {0}', '{} · {} GB': '{0} · {1} GB', 'Used {} {} GB': '{0} {1} GB usado',
+    '{} listing(s) · new every week': '{0} anuncio(s) · nuevos cada semana',
+    'Used servers from other hosts, shipped to {}. They need rack space like your own builds. Broken ones are cheap: pay for the repair and hope it works, or it gets scrapped for {} of what you paid.':
+      'Servidores usados de otros hosts, enviados a {0}. Necesitan espacio en rack como los que montas tú. Los averiados son baratos: paga la reparación y cruza los dedos, o se desguaza por el {1} de lo que pagaste.',
+    "{}. Parts and remote hands: {} · {}. If it can't be fixed, that money is lost and the server is scrapped for {}.":
+      '{0}. Piezas y manos remotas: {1} · {2}. Si no tiene arreglo, ese dinero se pierde y el servidor se desguaza por {3}.',
+    'Not enough money: the repair costs {}.': 'No te llega el dinero: la reparación cuesta {0}.',
+    'Repairing {}:': 'Reparando {0}:', 'online in {} day(s).': 'en servicio en {0} día(s).', 'Fixable! {} is online in {} day(s)': '¡Tiene arreglo! {0} vuelve en {1} día(s)',
+    '{} is beyond repair.': '{0} no tiene arreglo.', 'Scrapped for {}.': 'Desguazado por {0}.', '{} is beyond repair, scrapped for {}': '{0} no tiene arreglo, desguazado por {1}',
+    '{} from {} arrived dead:': '{0} de {1} llegó muerto:', '{} arrived dead: {}': '{0} llegó muerto: {1}',
     '(contract clients must stay in {})': '(los clientes con contrato deben quedarse en {0})',
   },
 });

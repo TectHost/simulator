@@ -1,8 +1,7 @@
 // Everything you can host customers on: reseller slices, rented machines, and parts for your own servers.
 // Prices are rough late-2026 street prices in USD; purchases also follow the market's hardware index.
 const GBPS_PER_GB = 0.001; // ~1 Mbps of 95th-percentile traffic per GB of hosted RAM
-const FAIL = 0.003; // daily failure chance of an owned server (ECC halves it)
-const REPAIR = 400; // parts + remote hands
+const FAIL = 0.003; // daily failure chance of an owned server (ECC halves it, used hardware doubles it; rented: half, the provider pays)
 // rented/reseller prices follow local cost of business: 0.6 + 0.4 x city space index
 const localMult = c => .6 + .4 * c.rent;
 
@@ -118,6 +117,22 @@ const RAM_STEPS = [32, 64, 128, 192, 256, 384, 512, 768, 1024, 1536, 2048, 3072]
 // $ per GB, Dec 2026 DRAM shortage: cheapest DDR5 kits ~$13.5/GB; 64 GB DDR5 RDIMM $1,500 on contract, ~$3,000 spot (Sep 2026)
 const RAM_PRICE = 15, ECC_PRICE = 45;
 const DRIVES = 2; // mirrored drives per server
+
+// Hardware faults (sim: hwFault in js/core/repair.js). w: relative chance, cost(s): parts + remote hands before the hardware index,
+// days: downtime while it is fixed, spare(s): a redundant part takes over (no downtime), data: the server's data is gone (backups restore it),
+// fix: chance a seller's broken server with this fault can be repaired
+const FAULTS = {
+  fan: { name: 'Fan failed', w: 2, cost: () => 60, days: 0, fix: .95 },
+  psu: { name: 'Power supply died', w: 3, cost: () => 250, days: 1, spare: s => CPUS[s.cpu]?.ch === '2U', fix: .9 },
+  ram: { name: 'RAM stick failed', w: 3, cost: s => 16 * (CPUS[s.cpu]?.ecc ? ECC_PRICE : RAM_PRICE) + 100, days: 1, fix: .8 },
+  disk: { name: 'Both mirrored drives failed', w: 2, cost: s => STORAGE[s.sto].cost * DRIVES + 100, days: 1, data: true, fix: .75 },
+  board: { name: 'Motherboard failed', w: 1, cost: s => CHASSIS[CPUS[s.cpu]?.ch ?? '1U'].cost * .6, days: 2, fix: .55 },
+  cpu: { name: 'CPU died', w: 1, cost: s => (CPUS[s.cpu]?.cost ?? 300) + 100, days: 3, fix: .4 },
+};
+// BidBay, the used-hardware marketplace (Colocation stage+): working servers at 45-65% of new, broken ones at 12-30%.
+// doa: chance a "working" server arrives dead, + 1% per seller rating point under 100. New listings every week.
+const USED = { n: 8, every: 7, used: [.45, .65], broken: [.12, .3], doa: .03, scrap: .1, maxRam: 256,
+  sellers: ['rackflipper', 'dc_liquidations', 'homelab_hank', 'serverbarn', 'byte_reseller', 'colo_clearout', 'mr_epyc', 'pixelparts'] };
 
 // ---- offers per building ----
 // Upstream hosts and dedicated providers rack their gear in some buildings, not all: carrier hotels host the most,

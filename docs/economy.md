@@ -47,9 +47,17 @@ Hits are multiplied by `(1 − backup cut) × (1 − 0.1 × sysadmins)`.
 | Facility outage (per location with traffic) | facility risk + city risk | rep −(3 + min(8, round(Gbps × 4))) |
 | Carrier down (per carrier unit) | carrier `down` × (1 − 0.15 × net engineers) | capacity lost that day; all down = outage |
 | Congestion | traffic > remaining capacity | rep −2 |
-| Hardware failure (owned server) | 0.3%, half with ECC | −$400, rep −3 if it hosts anyone |
+| Hardware fault (owned or rented server) | 0.3% owned (half with ECC, double if bought used), 0.15% rented | a `FAULTS` type: owned pay parts × hardware index; 0-3 days offline, see below |
 | DDoS (over 5 customers) | min(15%, 2% + customers/2000) | hits one location (weighted by customers), see below |
 | Bankruptcy | cash below −$2,500 | game over |
+
+Hardware faults (`js/core/repair.js`): fan (no downtime), PSU (none in 2U chassis: second PSU), RAM, both mirrored drives (data loss), motherboard, CPU.
+Rented servers are fixed by the provider in 1 day at no cost. While a server is offline it takes no customers and each of its customers leaves with `OUTAGE_LOSS` per day.
+With backups, its customers are restored onto other servers with room (rep −1); without, they wait (rep −3, SLA credits), and lost drives
+also cost the data: rep −8 and 60% of its non-contract customers leave.
+
+BidBay (Colocation+): 8 listings a week. Working servers cost 45-65% of new and fail twice as often; 3% + 1% per seller rating point under 100 arrive dead.
+Broken ones cost 12-30% of new: the repair costs the fault's parts and works with the listing's hidden odds (shown as a tier), otherwise the server is scrapped for 10% of its price.
 
 Bad connectivity costs customers (`lostAt`, contracts excluded): each non-contract customer at the location leaves with `OUTAGE_LOSS` = 10% on a facility outage,
 all transit down or a DDoS knockout, and `LAG_LOSS` = 3% × min(3, traffic/capacity) per congested day.
