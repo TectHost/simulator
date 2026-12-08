@@ -54,6 +54,14 @@ Details: [docs/architecture.md](docs/architecture.md). Economy formulas: [docs/e
   User text (company name) goes in elements with `translate="no"`.
 - **Cheapest first**: every priced list in the UI goes through `cheapest(list, priceFn)` (see DESIGN.md, Ordering).
 - Money values are **real-world-ish USD per month** unless named `up`, `open` or `cost` (one-time). See docs/economy.md before changing prices.
+- **Every change goes in [CHANGELOG.md](CHANGELOG.md)**: add a line under `## [Unreleased]` in `### Added`, `### Changed`, `### Fixed` or `### Removed`,
+  written for players (what they will notice, with numbers), not for developers. Refactors and test-only changes need no entry.
+
+## Releasing a version
+1. In CHANGELOG.md rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add a new empty `## [Unreleased]` above it, and add the version to the link list at the bottom.
+   Bump the minor version (0.5.0 → 0.6.0) for new features, the patch (0.5.0 → 0.5.1) for fixes only. Major stays 0 until the game is "done".
+2. Commit and push, then create a GitHub release with the tag `vX.Y.Z`. `.github/workflows/release-notes.yml` copies that section into the release description
+   (the job fails if the section is missing).
 
 ## Adding content
 - City: add a row to `CITIES`, a `[kwh, rent, tr]` entry to `PRICES` in `js/data/world.js` and a code to `METRO` in `js/data/facilities.js`.
@@ -74,3 +82,4 @@ Details: [docs/architecture.md](docs/architecture.md). Economy formulas: [docs/e
    If you added or changed visible text, `node tools/i18n-check.js es` reports nothing missing.
 2. Open the page and click through the tab you changed. Map changes: try dragging, wheel zoom and WASD.
 3. Follow DESIGN.md for anything visual.
+4. The change has a line under `## [Unreleased]` in CHANGELOG.md.

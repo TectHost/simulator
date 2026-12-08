@@ -1,0 +1,32 @@
+# When a GitHub release is published, its description becomes that version's section of CHANGELOG.md.
+# Tag v1.2.3 (or 1.2.3) reads the "## [1.2.3]" section, from the changelog as it is at that tag.
+name: Release notes from changelog
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Copy the changelog section into the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          ver="${TAG#v}"
+          # lines after "## [ver]" up to the next "## [" heading or the link list at the end ("[0.1.0]: ...")
+          awk -v head="## [$ver]" 'index($0, "## [") == 1 { if (on) exit; on = index($0, head) == 1; next } /^\[[^]]+\]: / { exit } on' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md at $TAG has no '## [$ver]' section. Add it, then edit or recreate the release."
+            exit 1
+          fi
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md

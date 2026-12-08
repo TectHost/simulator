@@ -1,0 +1,72 @@
+# Changelog
+
+Every change to the game is listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and versions follow [Semantic Versioning](https://semver.org/).
+
+New entries go under **Unreleased**. Publishing a GitHub release tagged `vX.Y.Z` copies the matching `## [X.Y.Z]` section
+into the release description (`.github/workflows/release-notes.yml`).
+
+## [Unreleased]
+
+### Added
+- This changelog, and a workflow that copies each version's notes into its GitHub release.
+
+## [0.5.0] - 2026-12-08
+
+### Added
+- BidBay, a used-hardware marketplace (Colocation stage): working servers at 45-65% of the new price, and broken ones at 12-30% that you can try to repair or lose to scrap.
+- Hardware faults on owned and rented servers: fan, power supply, RAM, drives, motherboard and CPU, each with its own repair cost and 0-3 days of downtime. Backups move customers to other servers; without them they wait, and a drive failure loses their data.
+- Two market events: "Cloud hardware refresh" and "Counterfeit RAM scandal".
+- 2x and 8x game speeds; the keys 1 to 5 now pick 1x, 2x, 4x, 8x and 16x.
+- Export and import saves from the Settings menu and the profile list. An import becomes a new profile.
+- The move-datacenter cards list the carriers on site and whether the building has an IX port.
+
+### Changed
+- Identical servers share one card in the fleet panel.
+- Used servers fail twice as often as new ones.
+
+## [0.4.0] - 2026-12-08
+
+### Added
+- Button to clear unread mail.
+- Kick clients from a location.
+- End client contracts early.
+
+### Changed
+- More realistic hardware prices.
+- No toast when a client joins.
+
+## [0.3.0] - 2026-12-07
+
+### Added
+- Spanish translation.
+- Locations with high bandwidth use turn red on the map.
+- Servers you already bought get a gold tag in the shop; click it to clear it.
+
+## [0.2.0] - 2026-12-07
+
+### Added
+- Tutorial for new players.
+- Clear the mailbox.
+- Page metadata for link previews.
+- Profile picker when the game opens.
+
+### Changed
+- Redesigned Servers page.
+- Every extra datacenter costs more to open.
+
+### Fixed
+- Contract offers only checked one location per continent.
+- Timing error in contract requirements.
+
+## [0.1.0] - 2026-12-07
+
+### Added
+- First playable version: run a Minecraft hosting company on a world map.
+
+[Unreleased]: ../../compare/v0.5.0...HEAD
+[0.5.0]: ../../releases/tag/v0.5.0
+[0.4.0]: ../../releases/tag/v0.4.0
+[0.3.0]: ../../releases/tag/v0.3.0
+[0.2.0]: ../../releases/tag/v0.2.0
+[0.1.0]: ../../releases/tag/v0.1.0
