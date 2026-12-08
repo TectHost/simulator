@@ -28,6 +28,7 @@ js/ui/used.js           BidBay section of the Servers tab, broken/repairing stat
 js/ui/customers.js      Customers tab: filter by location (custLoc), kick a walk-in customer (A.kick, contract clients excluded)
 js/ui/fx.js             renderStats (date, unread badges), balance tween, pop, toast(html, kind)
 js/ui/map.js            map raster, view/zoom/pan/keys, A.zoom/A.fly, mapView, cityPanel
+js/ui/charts.js         dashboard charts: lineChart, monthBars, costBars (S.trend: one point a day, last 90)
 js/ui/views.js          VIEWS (one per tab), builder()
 js/ui/modal.js          modal()/notice()/ask(): the shared dialog, A.modalOk/A.modalClose
 assets/                 all art: icon.svg (favicon), icon-180.png (touch icon)

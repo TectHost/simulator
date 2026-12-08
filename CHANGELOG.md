@@ -9,6 +9,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ## [Unreleased]
 
 ### Added
+- Dashboard charts under Trends: cash and customers over the last 90 days, revenue against costs for the last 12 months, and what your monthly costs are spent on. Hover a day or bar to see its value. Cash and customer charts start filling from your next in-game day.
 - Settings > Mail: choose which emails reach your inbox. You can hide new hosting requests, contract renewals and endings, SLA breach notices and monthly bank statements. Hidden emails still take effect (credits, renewals, payday), and the choice is remembered in this browser.
 - Scrollbars match the game's look: square, dark track and a bevelled block thumb that turns green on hover.
 - This changelog, and a workflow that copies each version's notes into its GitHub release.

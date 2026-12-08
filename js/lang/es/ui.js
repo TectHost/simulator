@@ -70,8 +70,17 @@ addLang('es', 'Español', {
     // dialogs
     'Name your hosting company': 'Ponle nombre a tu empresa de hosting', 'Found company': 'Fundar empresa', 'Company name': 'Nombre de la empresa',
     'Enter a name.': 'Escribe un nombre.', 'Rename company': 'Renombrar empresa',
+    // dashboard charts
+    'Trends': 'Tendencias', 'Now': 'Ahora', 'Balance plus what this month has earned so far.': 'Saldo más lo que este mes lleva ganado.',
+    'Revenue and costs by month': 'Ingresos y costes por mes', 'Where the money goes': 'En qué se va el dinero', 'Cash by day': 'Dinero por día',
+    'Customers by day': 'Clientes por día', 'Monthly revenue and costs': 'Ingresos y costes mensuales', 'Fills in as the days pass.': 'Se rellena con el paso de los días.',
+    'No running costs yet.': 'Aún no hay costes fijos.',
   },
   pat: {
+    // dashboard charts
+    'Month {}: revenue {}': 'Mes {0}: ingresos {1}', 'Month {}: costs {}': 'Mes {0}: costes {1}', '· high {} · low {}': '· máximo {0} · mínimo {1}',
+    'Month {#}': 'Mes {0}', 'Cash, last {#} days': 'Dinero, últimos {0} días', 'Customers, last {#} days': 'Clientes, últimos {0} días',
+    '· month {#} profit': '· beneficio del mes {0}', 'Your first bank statement comes at the end of month {#}.': 'Tu primer extracto llega al final del mes {0}.',
     // generic glue: translate the pieces around separators the game uses everywhere
     '{} · {}': '{0} · {1}', '+ {}': '+ {0}', '- {}': '- {0}', '{} ({})': '{0} ({1})', '{}: {}': '{0}: {1}', '· {}': '· {0}',
     '[Day {}] {}': '[Día {0}] {1}', '[Day {}]': '[Día {0}]', 'Day {}': 'Día {0}', '{}/mo': '{0}/mes', '{}/day': '{0}/día', '{} GB': '{0} GB',

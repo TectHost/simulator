@@ -65,3 +65,11 @@ test('outages hurt reputation less with backups and sysadmins', () => {
   g('S.rep = 50; S.backups = 2; S.staff.sysadmin = 5; hitRep(10, "test")');
   assert.equal(g('S.rep'), 50 - Math.ceil(10 * .25 * .5));
 });
+
+test('dashboard trend keeps one point a day for the last 90 days, and old saves without it still render', () => {
+  const { g } = setup('dal');
+  g('delete S.trend; for (let i = 0; i < 100; i++) { S.hour += 24; daily(); }');
+  assert.equal(g('S.trend.length'), 90);
+  assert.equal(g('S.trend.at(-1).d'), g('day()'));
+  assert.match(g('VIEWS.dash()'), /Cash, last 90 days/);
+});

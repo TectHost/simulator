@@ -194,6 +194,9 @@ function daily() {
   announce();
   dailyMail();
   if (dayOfMonth() === MONTH) monthEnd();
+  // dashboard charts: one point a day, the last 90 days (older saves start the list here)
+  (S.trend ??= []).push({ d: day(), cash: Math.round(S.money + S.ledger.rev - S.ledger.cost), cust: S.customers.length });
+  if (S.trend.length > MONTH * 3) S.trend.shift();
   save();
 }
 

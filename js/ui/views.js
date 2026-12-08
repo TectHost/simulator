@@ -36,7 +36,8 @@ const VIEWS = {
       <div class="card"><h3>Next stage</h3>${n ? `<b>${n.name}</b><br><span class="muted">${n.desc}</span><br>
         Needs ${money(n.cost)} and ${n.req} customers (${S.customers.length}/${n.req})<br>${S.stage === 0 ? `<span class="bad">Keep ${money(TLD['.com'] + WEB[1].cost)} more for a domain and website: without them sign-ups drop to ×0.6.</span><br>` : ''}<br>
         ${btn('stage', '', 'Upgrade', S.money >= n.cost && S.customers.length >= n.req, 'primary')}` : 'You run your own datacenters. Max stage!'}</div>
-    </div>`;
+    </div>
+    <h2>Trends</h2>${dashCharts()}`;
   },
 
   plans() {

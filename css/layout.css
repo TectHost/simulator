@@ -161,3 +161,20 @@ button.flhead { width: calc(100% + 24px); }
 .opts button.bought { outline: 2px solid var(--gold); outline-offset: -2px; }
 button.tag.bought { color: var(--gold); border: 1px solid var(--gold); padding: 1px 6px; font: 11px 'Silkscreen', monospace; vertical-align: middle; }
 button.tag.bought:hover { color: var(--red); border-color: var(--red); }
+
+/* dashboard charts (js/ui/charts.js): square marks, recessive axes, text in HTML around the SVG */
+.charts { margin-top: 0; }
+.chart { display: block; width: 100%; height: 120px; background: var(--edge); border: 2px solid var(--edge); }
+.chart polyline { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: miter; }
+.chart .zero { stroke: var(--mute); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.chart .hit { fill: transparent; } .chart .hit:hover { fill: rgba(255,255,255,.08); }
+.chart .rev { fill: var(--grass); } .chart .cost { fill: url(#stripes); }
+.chart rect.rev:hover, .chart rect.cost:hover { opacity: .75; }
+.chart-head { margin: 0 0 8px; font-size: 13px; }
+.chart-x { display: flex; justify-content: space-between; margin: 4px 0 0; font-size: 11px; }
+.chart-empty { min-height: 120px; margin: 0; }
+.key { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 0; vertical-align: -1px; border: 1px solid var(--edge); }
+.key.rev { background: var(--grass); } .key.cost { background: repeating-linear-gradient(45deg, var(--red) 0 3px, #9b3122 3px 5px); margin-left: 8px; }
+.hbar { display: grid; grid-template-columns: 120px 1fr 80px; gap: 8px; align-items: center; margin: 4px 0; font-size: 13px; }
+.hbar div { height: 12px; background: var(--edge); } .hbar i { display: block; height: 100%; background: var(--red); }
+.hbar b { text-align: right; font-weight: 400; }
