@@ -89,6 +89,16 @@ test('on a tie the deal shows the location with the most free RAM of that grade'
   assert.match(g('dealCheck(d).rows[1][0]'), /you have 128 GB/);
 });
 
+test('a deal for a city shows that location, even when another one meets more checks', () => {
+  const { g } = setup('hel', { stage: 3, money: 5e6 });
+  g("A.sel('ams'); A.open('ams-own')");
+  // Helsinki has the RAM and the bandwidth; Amsterdam (the requested city) has neither
+  g(`var [h, a] = S.locs; h.tr = { cheap: 2 }; S.servers.push({ id: 900, loc: h.id, sto: 'nvme', st: 100, ram: 128, used: 0 })`);
+  g(`var d = ${deal(", city: 'ams', ram: 72")}`);
+  assert.equal(g('city(dealCheck(d).loc.city).name'), 'Amsterdam');
+  assert.equal(g('dealCheck(d).rows[0][1]'), true);
+});
+
 test('inbox: delete one email or clear all read ones; open offers are kept', () => {
   const { g } = setup('dal');
   g(`S.mail = []; mail('A', 'read note', ''); mail('B', 'unread note', ''); mail('C', 'offer', '', ${deal()}); mail('D', 'done offer', '', ${deal(", status: 'declined'")})`);

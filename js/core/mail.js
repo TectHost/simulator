@@ -50,12 +50,12 @@ function dealCheck(d) {
       [`${bw.toFixed(2)} Gbps of spare bandwidth: you have ${spare.toFixed(2)}`, spare >= bw],
     ];
     if (d.ddos) rows.push([`${DDOS[d.ddos].name} or better`, l.ddos >= d.ddos]);
-    const score = rows.filter(r => r[1]).length;
-    // on a tie, show the location with the most free RAM of that grade
+    // a location in the right place always beats one elsewhere, then most rows met, then most free RAM of that grade
+    const score = (rows[0][1] ? 100 : 0) + rows.filter(r => r[1]).length;
     if (!best || score > best.score || score === best.score && free > best.free) best = { loc: l, rows, score, free };
   }
   if (!best) return { ok: false, rows: [['Open a location first', false]] };
-  return { ok: best.score === best.rows.length, loc: best.loc, rows: best.rows };
+  return { ok: best.rows.every(r => r[1]), loc: best.loc, rows: best.rows };
 }
 
 function signContract(d) {
