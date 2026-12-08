@@ -1,10 +1,10 @@
 // Terrain for the pixel map: which biome each land cell gets, and the land drawn once to a canvas.
 // Biome borders follow latitude and the DESERTS boxes, bent by smooth noise and dithered at the edge,
-// with in-between biomes (tundra, mixed forest, savanna, two water depths) so colours blend instead of meeting in straight lines.
+// with in-between biomes (frost, tundra, mixed forest, savanna, two water depths) so colours blend instead of meeting in straight lines.
 
 // Three shades each so blocks read as voxels; picked by a fixed hash so they never flicker.
 const TERRAIN = {
-  ice: ['#d4dedc', '#e4ebe8', '#c3cfcc'], tundra: ['#7d8a5c', '#87946a', '#737f52'],
+  ice: ['#d4dedc', '#e4ebe8', '#c3cfcc'], frost: ['#a9b3a2', '#b9c2b2', '#9ba693'], tundra: ['#7d8a5c', '#87946a', '#737f52'],
   taiga: ['#2c5e24', '#336b29', '#28541f'], mixed: ['#336f25', '#3c7f2d', '#2f6621'], grass: ['#3b7d27', '#4a9132', '#356f23'],
   jungle: ['#2f8a2c', '#36993a', '#2a7a27'], dry: ['#8fa047', '#9cad52', '#84953f'], sand: ['#b89b55', '#c4a862', '#a98d4b'],
   coast: ['#21496a', '#234d70', '#1f4463'], shallow: ['#1b3a55', '#1d3f5c', '#193650'],
@@ -24,8 +24,11 @@ function smooth(c, r, s) {
 const jitter = (c, r) => (smooth(c, r, 16) * .65 + smooth(c, r, 5) * .35 - .5) * 10 + (hash2(c, r + 7919) - .5) * 2;
 
 function biome(lon, lat, j) {
-  const L = Math.abs(lat) + j;
-  if (L > ICE_LAT + 2 || (lon > -73 && lon < -25 && lat + j > 62)) return 'ice'; // poles and the Greenland ice sheet
+  // Greenland (Iceland and Baffin Island excluded) counts as 10 degrees farther north: its ice sheet gets the same blended bands as the poles
+  const gl = lon > -58 && lon < -10 && lat > 59 && !(lon > -25 && lat < 67);
+  const L = Math.abs(lat) + j + (gl ? 10 : 0);
+  if (L > ICE_LAT + 2) return 'ice';
+  if (L > ICE_LAT - 1) return 'frost'; // snow patches between tundra and ice
   if (L > ICE_LAT - 6) return 'tundra';
   // how far inside the nearest desert box, in degrees (negative: outside)
   const dd = Math.max(...DESERTS.map(([a, b, c, d]) => Math.min(lon - a, c - lon, lat - b, d - lat))) + j * .8;

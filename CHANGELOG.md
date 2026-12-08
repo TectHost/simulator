@@ -32,6 +32,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - The world map has 4x the detail: blocks are a quarter degree instead of half, so coastlines, islands and lakes are sharper. You can zoom in to 40x (was 24x).
 
 ### Fixed
+- Arctic land no longer jumps straight from tundra to snow: a new frost band (snow patches over tundra) blends them, and Greenland lost the straight line on its east coast where the ice sheet used to end.
 - Zoomed out, the map no longer shows an uneven grid of dark lines over the land: it now scales down smoothly and only shows sharp blocks once you zoom in.
 - New customers no longer all pile into one location: datacenters about as close to a player (within 10% sign-up chance, e.g. Frankfurt and Amsterdam, or Ashburn and Miami) now share them by free room, instead of the first one filling up before the other gets any.
 - The map no longer hides Asia and Oceania behind the city drawer: zoomed out, the whole world (Sydney included) now fits next to the drawer.
