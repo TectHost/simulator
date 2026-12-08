@@ -15,6 +15,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - The game version shows at the bottom of the Settings menu.
 
 ### Changed
+- The Settings menu opens in the centre of the screen over a dimmed page; click outside it to close it. Labels like "Language" are no longer cut off.
+- Dialogs and the Settings menu pop in with a short animation (off when your system asks for reduced motion).
 - Stage upgrades need more customers: Rented Dedicated 100 (was 25), Colocation 400 (was 150), Datacenter Operator 3,000 (was 1,500). Prices are unchanged.
 
 ### Fixed

@@ -46,8 +46,8 @@ document.addEventListener('input', e => {
   saveAudio();
   if (k === 'sfxVol') sfx('click');
 });
-// the menu closes on any click outside it
-document.addEventListener('click', e => { if (!e.target.closest('#settings')) $('#settingsMenu')?.classList.remove('on'); });
+// the menu closes on any click outside it, including the dimmed backdrop (#settings::before)
+document.addEventListener('click', e => { if (!e.target.closest('#settingsMenu, #settingsBtn')) $('#settingsMenu')?.classList.remove('on'); });
 // Settings > Mail: hide kinds of email (MAIL_KINDS in mail.js); their effects still apply
 Object.assign(A, {
   mailPrefs() {
