@@ -100,14 +100,14 @@ const A = {
       cpuName: b.cpu.name, cores: b.cpu.cores, ramType: b.cpu.ramType, disks: `${DRIVES}x ${sto.name} ${sto.kind}` }, up, buildKey(b.ram));
   },
   migrate(id) {
-    const s = S.servers.find(x => x.id === +id), plan = s && migrationPlan(s);
+    const why = {}, s = S.servers.find(x => x.id === +id), plan = s && migrationPlan(s, why);
     if (!s) return;
-    if (!plan) return notice('No room to move these clients', `The other servers don't have enough free RAM that fits these clients' plans${S.customers.some(c => c.sid === s.id && c.contract) ? ' (contract clients must stay in ' + city(loc(s.loc).city).name + ')' : ''}. Add a server first.`);
+    if (!plan) return notice('No room to move these clients', stuckText(s, why));
     const to = {};
     for (const [, x] of plan) to[x.name] = (to[x.name] || 0) + 1;
     ask(`Move clients off ${s.name}?`, `${plan.length} clients move to ${Object.entries(to).map(([n, k]) => `<b>${n}</b> (${k})`).join(', ')}.
       Then the server is ${s.kind === 'own' ? `sold for ${money(s.up * .4)}` : 'cancelled'}.`, 'Move and cancel', () => {
-      for (const [c, x] of plan) moveCustomer(c, x);
+      for (const [c, x, ram] of plan) moveCustomer(c, x, ram);
       log(`Moved ${plan.length} clients off ${s.name}.`);
       for (const l of new Set(plan.map(([, x]) => loc(x.loc)))) netAlert(l);
       A.drop(s.id);

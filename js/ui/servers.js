@@ -36,7 +36,7 @@ function srvCard(g) {
     <small class="muted">${s.kind === 'own' ? 'Owned' : s.kind === 'rent' ? 'Rented' : 'Reseller'} · CPU score ${s.st} · ${STORAGE[s.sto].kind}</small>
     ${used}/${ram} GB ${bar(used / ram)}<div class="tags">${catTags(s)}</div>${srvStatus(s)}
     ${!x.used ? btn('drop', x.id, x.kind === 'own' ? `Sell ${money(x.up * .4)}` : 'Cancel')
-      : btn('migrate', x.id, plan ? 'Move clients & cancel' : 'No room to move clients', !!plan)}</div>`;
+      : btn('migrate', x.id, plan ? 'Move clients & cancel' : 'No room to move clients', true, plan ? '' : 'off')}</div>`;
 }
 
 VIEWS.servers = function () {

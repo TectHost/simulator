@@ -79,7 +79,10 @@ addLang('es', 'Español', {
     '{} shared': '{0} compartidos', 'https://{}': 'https://{0}', '{}, {}, {} GB {}, {}x {}': '{0}, {1}, {2} GB {3}, {4}x {5}',
     'Move clients off {}?': '¿Sacar a los clientes de {0}?', '{} clients move to': '{0} clientes se mudan a', '. Then the server is {}.': '. Después el servidor se {0}.',
     'sold for {}': 'vende por {0}', 'Moved {} clients off {}.': '{0} clientes sacados de {1}.', 'Removed {}.': '{0} retirado.',
-    "The other servers don't have enough free RAM that fits these clients' plans{}. Add a server first.": 'Los demás servidores no tienen bastante RAM libre que encaje con los planes de estos clientes{0}. Añade antes un servidor.',
+    'needs {} GB on a {} server ({}) in {}: contracts stay in their location, and the free space there adds up to less. Add a server first.':
+      'necesita {0} GB en un servidor {1} ({2}) en {3}: los contratos se quedan en su ubicación y el espacio libre allí no llega. Añade antes un servidor.',
+    "needs {} GB on a {} server ({}), in one piece: a game server can't be split over two machines, and the biggest free space is {} GB. Add a server first.":
+      'necesita {0} GB en un servidor {1} ({2}), de una pieza: un servidor de juego no se puede repartir entre dos máquinas, y el mayor hueco libre es de {3} GB. Añade antes un servidor.',
     // hardware faults and BidBay
     '{}: {}: {}': '{0}: {1}: {2}', '{} (the provider pays)': '{0} (paga el proveedor)', '{} ({} repair)': '{0} (reparación de {1})',
     '{}, offline for {} day(s). {}': '{0}, fuera de servicio {1} día(s). {2}', '{}, offline for {} day(s).': '{0}, fuera de servicio {1} día(s).',
@@ -97,6 +100,5 @@ addLang('es', 'Español', {
     'Repairing {}:': 'Reparando {0}:', 'online in {} day(s).': 'en servicio en {0} día(s).', 'Fixable! {} is online in {} day(s)': '¡Tiene arreglo! {0} vuelve en {1} día(s)',
     '{} is beyond repair.': '{0} no tiene arreglo.', 'Scrapped for {}.': 'Desguazado por {0}.', '{} is beyond repair, scrapped for {}': '{0} no tiene arreglo, desguazado por {1}',
     '{} from {} arrived dead:': '{0} de {1} llegó muerto:', '{} arrived dead: {}': '{0} llegó muerto: {1}',
-    '(contract clients must stay in {})': '(los clientes con contrato deben quedarse en {0})',
   },
 });

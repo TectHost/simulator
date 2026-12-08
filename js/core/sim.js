@@ -73,24 +73,38 @@ function reprice() {
   if (left.length) toast(`<b>${left.length}</b> customers left over your price rise`, true);
 }
 
-function moveCustomer(c, to) {
-  S.servers.find(x => x.id === c.sid).used -= c.ram;
-  to.used += c.ram; c.sid = to.id; c.loc = to.loc;
+// moves ram GB of a customer row to server `to`; less than the whole row splits it (contract RAM may span servers, as when signed)
+function moveCustomer(c, to, ram = c.ram) {
+  S.servers.find(x => x.id === c.sid).used -= ram;
+  to.used += ram;
+  if (ram < c.ram) { c.ram -= ram; S.customers.push({ ...c, id: S.nid++, ram, sid: to.id, loc: to.loc }); return; }
+  c.sid = to.id; c.loc = to.loc;
 }
 
-// where every client on server s can go, or null if someone doesn't fit: other servers with room that meet the plan,
-// same location first (contracts must stay there), then the location that reaches the client's region best; biggest clients first
-function migrationPlan(s) {
+// where every client on server s can go ([customer, server, GB] moves), or null if someone doesn't fit: other servers with room
+// that meet the plan, same location first (contracts must stay there), then the location that reaches the client's region best;
+// biggest clients first. A game server moves whole; contract RAM may be split over several servers. why.c: the client that didn't fit
+function migrationPlan(s, why = {}) {
   const free = new Map(S.servers.filter(x => x !== s && online(x)).map(x => [x, x.ram - x.used])), moves = [];
   for (const c of S.customers.filter(c => c.sid === s.id).sort((a, b) => b.ram - a.ram)) {
-    const to = [...free.keys()].filter(x => free.get(x) >= c.ram && fits(x, c.cat) && (x.loc === s.loc || !c.contract))
-      .sort((a, b) => (b.loc === s.loc) - (a.loc === s.loc) || signChance(c.reg, loc(b.loc)) - signChance(c.reg, loc(a.loc)))[0];
-    if (!to) return null;
-    free.set(to, free.get(to) - c.ram);
-    moves.push([c, to]);
+    const ok = [...free.keys()].filter(x => free.get(x) > 0 && fits(x, c.cat) && (x.loc === s.loc || !c.contract))
+      .sort((a, b) => (b.loc === s.loc) - (a.loc === s.loc) || signChance(c.reg, loc(b.loc)) - signChance(c.reg, loc(a.loc)));
+    const to = ok.find(x => free.get(x) >= c.ram);
+    if (to) { free.set(to, free.get(to) - c.ram); moves.push([c, to, c.ram]); continue; }
+    if (!c.contract || sum(ok, x => free.get(x)) < c.ram) { why.c = c; why.gap = Math.max(0, ...ok.map(x => free.get(x))); return null; }
+    let left = c.ram;
+    for (const x of cheapest(ok, x => -free.get(x))) { // biggest gaps first, so the contract spans as few servers as it can
+      const take = Math.min(left, free.get(x));
+      free.set(x, free.get(x) - take); moves.push([c, x, take]);
+      if (!(left -= take)) break;
+    }
   }
   return moves;
 }
+// why migrationPlan(s, why) found no room: the Stock table sums free RAM, but a game server needs it in one place
+const stuckText = (s, { c, gap }) => `<b>${c.name}</b> needs ${c.ram} GB on a ${CATS[c.cat].name} server (${CATS[c.cat].need})${c.contract
+  ? ` in ${city(loc(s.loc).city).name}: contracts stay in their location, and the free space there adds up to less`
+  : `, in one piece: a game server can't be split over two machines, and the biggest free space is ${gap} GB`}. Add a server first.`;
 
 function removeCustomer(c) {
   const s = S.servers.find(x => x.id === c.sid);

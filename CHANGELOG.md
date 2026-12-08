@@ -12,6 +12,10 @@ into the release description (`.github/workflows/release-notes.yml`).
 - This changelog, and a workflow that copies each version's notes into its GitHub release.
 - The game version shows at the bottom of the Settings menu.
 
+### Fixed
+- Servers with a contract client could not be cancelled when no single other server had room for the whole contract. Contract RAM now splits over several servers in the same location, as it does when the contract is signed.
+- "No room to move clients" now opens a message naming the client that doesn't fit and why: a game server needs its RAM on one machine, so the Stock total can be enough while no single server has room.
+
 ## [0.5.0] - 2026-12-08
 
 ### Added

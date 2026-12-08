@@ -29,7 +29,7 @@ function hwFault(s, k = pickFault()) {
   if (!s.used) return log(`<span class="bad">${msg}</span>`);
   // backups restore the customers onto other servers with room; without them they wait, or lose their data
   const plan = S.backups ? migrationPlan(s) : null;
-  if (plan) { for (const [c, x] of plan) moveCustomer(c, x); return hitRep(1, `${msg} Backups restored ${plan.length} customers on other servers.`); }
+  if (plan) { for (const [c, x, ram] of plan) moveCustomer(c, x, ram); return hitRep(1, `${msg} Backups restored ${plan.length} customers on other servers.`); }
   if (contractOn(s)) slaBreach(l);
   if (f.data && !S.backups) { hitRep(8, `${msg} Data lost: no backups!`); return lostAt(l, .6, `data loss on ${s.name}`, s.id); }
   hitRep(3, `${msg} Its customers wait offline.`);
