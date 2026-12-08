@@ -47,7 +47,8 @@ document.addEventListener('keydown', e => {
 (function selftest() {
   S = fresh();
   console.assert(reach('EU', 'NA') === reach('NA', 'EU') && reach('EU', 'EU') === 1, 'reach symmetric');
-  console.assert(inPoly(0, 0, [[-1, -1], [1, -1], [1, 1], [-1, 1]]) && !inPoly(2, 0, [[-1, -1], [1, -1], [1, 1], [-1, 1]]), 'point in polygon');
+  console.assert(LAND_ROWS.every(r => r.split(' ').reduce((a, n) => a + +n, 0) === COLS), 'land rows span the map');
+  console.assert(CITIES.every(c => { let x = Math.floor(c.lon - LON0), i = 0; for (const n of LAND_ROWS[Math.floor(LAT0 - c.lat)].split(' ')) { if ((x -= n) < 0) return i % 2 === 1; i++; } }), 'every city is on land');
   const l = { id: 1, city: 'fra', fac: 'fra-local', tr: { cheap: 2 }, racks: 1 };
   S.locs.push(l);
   console.assert(bwCap(l) === 2.25 && bwCap(l, { cheap: 1 }) === .25, 'transit capacity');

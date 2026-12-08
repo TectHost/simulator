@@ -1,17 +1,8 @@
 // Full-screen pixel world map: drag to pan, wheel to zoom, WASD/arrows to move. City drawer on the right.
-const CELL = 2, PX = 6, LON0 = -170, LAT0 = 80, COLS = 180, ROWS = 69;
+const CELL = LAND_CELL, PX = 3, LON0 = LAND_LON0, LAT0 = LAND_LAT0, COLS = LAND_COLS, ROWS = LAND_ROWS.length;
 const MW = COLS * PX, MH = ROWS * PX;
 const proj = (lon, lat) => [(lon - LON0) / CELL * PX, (LAT0 - lat) / CELL * PX];
 const view = { cx: MW / 2, cy: MH / 2, z: 1 };
-
-function inPoly(x, y, poly) {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i], [xj, yj] = poly[j];
-    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
 
 // Terrain colours, three shades each so blocks read as voxels; picked by a fixed hash so they never flicker.
 const TERRAIN = {
@@ -25,9 +16,9 @@ const biome = (lon, lat) => Math.abs(lat) > ICE_LAT || (lon > -60 && lon < -15 &
 let landSVG;
 function land() {
   if (landSVG) return landSVG;
-  const at = (c, r) => LAND.some(p => inPoly(LON0 + (c + .5) * CELL, LAT0 - (r + .5) * CELL, p));
-  const grid = Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, (_, c) => at(c, r)));
-  const isLand = (c, r) => grid[r]?.[c] ?? false, d = {}, s = PX - 1;
+  // rows are run lengths, water first: '3 2 1' = 3 water, 2 land, 1 water
+  const grid = LAND_ROWS.map(row => row.split(' ').flatMap((n, i) => Array(+n).fill(i % 2 === 1)));
+  const isLand = (c, r) => grid[r]?.[c] ?? false, d = {}, s = PX - .5;
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const lon = LON0 + (c + .5) * CELL, lat = LAT0 - (r + .5) * CELL;
     const kind = isLand(c, r) ? biome(lon, lat) : [-1, 0, 1].some(i => [-1, 0, 1].some(j => isLand(c + i, r + j))) ? 'shallow' : null;
@@ -42,7 +33,7 @@ function applyView() {
   const svg = $('svg.map');
   if (!svg) return;
   const r = svg.getBoundingClientRect(), ar = r.height / r.width || .45;
-  view.z = clamp(view.z, 1, 10);
+  view.z = clamp(view.z, 1, 20);
   view.cx = clamp(view.cx, 0, MW); view.cy = clamp(view.cy, 0, MH);
   const w = Math.max(MW, MH / ar) / view.z, h = w * ar;
   svg.setAttribute('viewBox', `${view.cx - w / 2} ${view.cy - h / 2} ${w} ${h}`);
@@ -53,7 +44,7 @@ function applyView() {
 }
 
 function zoomAt(f, x = view.cx, y = view.cy) {
-  const z = clamp(view.z * f, 1, 10), k = view.z / z;
+  const z = clamp(view.z * f, 1, 20), k = view.z / z;
   view.cx = x + (view.cx - x) * k; view.cy = y + (view.cy - y) * k; view.z = z;
   applyView();
 }
