@@ -63,6 +63,7 @@ table.tight button { padding: 1px 7px; }
 .vol { display: grid; grid-template-columns: 56px 52px 1fr 30px; gap: 8px; align-items: center; margin: 4px 0; }
 .vol b { font-family: 'Silkscreen', monospace; font-weight: 400; color: var(--grass); }
 .vol button:not(.on) { color: var(--mute); }
+.vol .wide { grid-column: 2 / -1; } .vol .wide button { color: var(--text); }
 .vol i { font-style: normal; text-align: right; color: var(--mute); }
 .vol input { accent-color: var(--grass); width: 100%; }
 .badge { font-style: normal; display: inline-block; min-width: 18px; padding: 0 4px; margin-left: 4px; background: var(--red); color: #fff; font-size: 11px; text-align: center; }

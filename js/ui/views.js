@@ -5,8 +5,8 @@ const chg = v => `<span class="${v >= 1 ? 'good' : 'bad'}">${v >= 1 ? '+' : ''}$
 // saved games with load/delete buttons: Business tab and the boot picker
 const profileTable = () => `<table class="tight"><tr><th>Company</th><th>Day</th><th>Balance</th><th></th></tr>${profiles().map(({ id, s }) => `<tr><td>${esc(s.name)}</td>
   <td>${Math.floor(s.hour / 24) + 1}</td><td>${money(s.money)}</td><td>${id === profile ? tag('Playing', 'ok') + ' ' + btn('reset', '', 'Reset')
-  : btn('profile', id, 'Load') + ' ' + btn('delProfile', id, 'Delete')}</td></tr>`).join('')}</table>
-  <p>${btn('newGame', '', 'New game')}</p>`;
+  : btn('profile', id, 'Load') + ' ' + btn('delProfile', id, 'Delete')} ${btn('exportSave', id, 'Export')}</td></tr>`).join('')}</table>
+  <p>${btn('newGame', '', 'New game')} ${btn('importSave', '', 'Import save')}</p>`;
 
 const VIEWS = {
   map: mapView,

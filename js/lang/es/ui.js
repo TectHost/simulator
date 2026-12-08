@@ -41,6 +41,11 @@ addLang('es', 'Español', {
     'No locations yet.': 'Aún no hay ubicaciones.', 'Brand': 'Marca', 'Marketing': 'Marketing', 'Services': 'Servicios', 'Game panel': 'Panel de juego',
     'Set per datacenter in the': 'Se elige por datacenter en el panel del', 'drawer.': 'mapa.', 'Backups': 'Copias de seguridad', 'free': 'gratis',
     'Profiles': 'Perfiles', 'Every game autosaves daily in this browser as its own profile.': 'Cada partida se guarda sola cada día en este navegador, como su propio perfil.',
+    'Saves': 'Partidas', 'Export': 'Exportar', 'Import': 'Importar', 'Import save': 'Importar partida',
+    'Download this game as a file': 'Descargar esta partida como archivo', 'Add a save file as a new profile': 'Añadir un archivo de partida como perfil nuevo',
+    'Import failed': 'No se pudo importar', 'This file is not a game save.': 'Este archivo no es una partida guardada.', 'The file could not be read.': 'No se pudo leer el archivo.',
+    'This save contains code that is not allowed.': 'Esta partida contiene código no permitido.', 'The browser has no room left to store this save.': 'El navegador no tiene espacio para guardar esta partida.',
+    'Save imported': 'Partida importada',
     'Playing': 'Jugando', 'Load': 'Cargar', 'New game': 'Partida nueva',
     // finance
     'Repay $1,000': 'Devolver $1,000', 'Repay all': 'Devolverlo todo', 'Your first statement arrives at the end of month 1.': 'Tu primer extracto llega a final del mes 1.',
@@ -67,6 +72,7 @@ addLang('es', 'Español', {
     '{} · {}': '{0} · {1}', '+ {}': '+ {0}', '- {}': '- {0}', '{} ({})': '{0} ({1})', '{}: {}': '{0}: {1}', '· {}': '· {0}',
     '[Day {}] {}': '[Día {0}] {1}', '[Day {}]': '[Día {0}]', 'Day {}': 'Día {0}', '{}/mo': '{0}/mes', '{}/day': '{0}/día', '{} GB': '{0} GB',
     // header
+    '(day {}) was added as a new profile. Load it now?': '(día {0}) se ha añadido como perfil nuevo. ¿Cargarla ahora?',
     'M{} · Day {}/{} · {}': 'M{0} · Día {1}/{2} · {3}', '{#} in {#}d': '{0} en {1}d', 'Normal speed ({})': 'Velocidad normal ({0})', 'Fast ({})': 'Rápido ({0})', 'Fastest ({})': 'Muy rápido ({0})',
     // dashboard
     'Month {} so far': 'Mes {0} hasta hoy', 'Day {} of {}': 'Día {0} de {1}', 'Debt {} · {} contracts': 'Deuda {0} · {1} contratos', '~{} sign-ups/day': '~{0} altas/día',
