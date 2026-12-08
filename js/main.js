@@ -99,3 +99,4 @@ if (S.locs.length) tab = 'dash';
 render(true);
 applyAudio();
 loop();
+setTimeout(land, 50); // draw the map terrain right after boot, so the Map tab opens without a pause

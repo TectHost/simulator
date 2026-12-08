@@ -39,29 +39,44 @@ function biome(lon, lat, j) {
   return L < 11 ? 'jungle' : 'grass';
 }
 
-// drawn once (LAND_SC px a cell) and shown as one pixelated image: far lighter than an SVG shape per cell
-let landURL;
-const LAND_SC = 3; // 3 px a block keeps the 1 px seam and the canvas (about 4300 x 2500) small enough to draw at boot
+// drawn once (LAND_SC px a block) into one pixel buffer and shown as one pixelated image: far lighter than an SVG shape per block.
+// The PNG encodes in the background (toBlob); until it is ready the map shows plain ocean.
+let landURL; // undefined: not started, null: encoding, '': no canvas (headless tests), else the image URL
+const LAND_SC = 3; // 3 px a block keeps the 1 px seam and the image (about 4300 x 2500) small enough to draw at boot
+// '#rrggbb' to a canvas pixel, k darkens; shortcut: assumes a little-endian CPU (ABGR words), true of every browser platform today
+const px = (h, k = 1) => { const n = parseInt(h.slice(1), 16), ch = s => Math.round((n >> s & 255) * k); return (255 << 24 | ch(0) << 16 | ch(8) << 8 | ch(16)) >>> 0; };
+// land grown by one block in every direction (east-west wraps)
+function grow(m) {
+  const h = new Uint8Array(m.length), o = new Uint8Array(m.length);
+  for (let r = 0; r < ROWS; r++) for (let c = 0, i = r * COLS; c < COLS; c++) h[i + c] = m[i + c] | m[i + (c + 1) % COLS] | m[i + (c + COLS - 1) % COLS];
+  for (let i = 0; i < m.length; i++) o[i] = h[i] | (i >= COLS && h[i - COLS]) | (i + COLS < m.length && h[i + COLS]);
+  return o;
+}
 function land() {
   if (landURL === undefined) {
     const SC = LAND_SC, cv = document.createElement('canvas'), g = cv.getContext?.('2d');
-    if (!g) return landURL = ''; // headless tests have no canvas
+    if (!g) return landURL = '';
+    landURL = null;
     cv.width = COLS * SC; cv.height = ROWS * SC;
-    const wrap = c => (c + COLS) % COLS, landAt = (c, r) => isLand(wrap(c), r);
-    const near = (c, r, k) => { for (let i = -k; i <= k; i++) for (let j = -k; j <= k; j++) if (landAt(c + i, r + j)) return true; return false; };
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      const kind = isLand(c, r) ? biome(LON0 + (c + .5) * CELL, mercLat(Y0 - (r + .5) * CELL), jitter(c, r))
-        : near(c, r, 1) ? 'coast' : near(c, r, 2) ? 'shallow' : null;
-      if (!kind) continue;
-      g.fillStyle = TERRAIN[kind][Math.floor(hash2(c, r) * 3)];
-      g.fillRect(c * SC, r * SC, SC, SC);
+    const img = g.createImageData(cv.width, cv.height), buf = new Uint32Array(img.data.buffer), W = cv.width;
+    // each terrain: its three shades, then the same darkened 22% for the seam on the right and bottom of every block (reads as voxels)
+    const pal = Object.fromEntries(Object.entries(TERRAIN).map(([k, v]) => [k, [...v.map(h => px(h)), ...v.map(h => px(h, .78))]]));
+    const mask = Uint8Array.from(LAND.flat()), near1 = grow(mask), near2 = grow(near1);
+    for (let r = 0; r < ROWS; r++) {
+      const lat = mercLat(Y0 - (r + .5) * CELL);
+      for (let c = 0; c < COLS; c++) {
+        const i = r * COLS + c;
+        const kind = mask[i] ? biome(LON0 + (c + .5) * CELL, lat, jitter(c, r)) : near1[i] ? 'coast' : near2[i] ? 'shallow' : null;
+        if (!kind) continue;
+        const s = Math.floor(hash2(c, r) * 3), col = pal[kind][s], seam = pal[kind][s + 3];
+        for (let y = 0, o = r * SC * W + c * SC; y < SC; y++, o += W) for (let x = 0; x < SC; x++) buf[o + x] = x === SC - 1 || y === SC - 1 ? seam : col;
+      }
     }
-    // darker seam on the right and bottom of every block: reads as voxels without the ocean showing through as a mesh
-    g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(0,0,0,.22)';
-    for (let c = 1; c <= COLS; c++) g.fillRect(c * SC - 1, 0, 1, cv.height);
-    for (let r = 1; r <= ROWS; r++) g.fillRect(0, r * SC - 1, cv.width, 1);
-    const bin = atob(cv.toDataURL().split(',')[1]), bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
-    landURL = URL.createObjectURL(new Blob([bytes], { type: 'image/png' })); // short URL, so re-renders stay cheap
+    g.putImageData(img, 0, 0);
+    cv.toBlob(b => { // short blob URL, so re-renders stay cheap
+      landURL = URL.createObjectURL(b);
+      document.querySelectorAll('image.land').forEach(e => e.setAttribute('href', landURL));
+    });
   }
-  return landURL ? `<image href="${landURL}" width="${MW}" height="${MH}" preserveAspectRatio="none"/>` : '';
+  return landURL === '' ? '' : `<image class="land" ${landURL ? `href="${landURL}" ` : ''}width="${MW}" height="${MH}" preserveAspectRatio="none"/>`;
 }
