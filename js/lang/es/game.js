@@ -2,6 +2,12 @@
 // Emails are translated line by line, so every line of a mail body is its own entry.
 addLang('es', 'Español', {
   exact: {
+    'power failure': 'fallo eléctrico', 'cooling failure': 'fallo de refrigeración', 'core switch failure': 'fallo del switch troncal',
+    'botched maintenance': 'mantenimiento chapucero', 'fiber cut outside the building': 'corte de fibra fuera del edificio',
+    'fire alarm and gas suppression': 'disparo de alarma y extinción por gas',
+    'Customers lag until it is back: add a carrier with room for its traffic.': 'Los clientes tendrán lag hasta que vuelva: añade un operador con hueco para su tráfico.',
+    'The rest of your transit carries it.': 'El resto de tu tránsito lo absorbe.',
+    "Customers can't connect until it is back: add a second carrier.": 'Los clientes no pueden conectarse hasta que vuelva: añade un segundo operador.',
     'Company founded. Pick a city on the map!': 'Empresa fundada. ¡Elige una ciudad en el mapa!', 'Unnamed Hosting': 'Hosting sin nombre',
     'Cancelled:': 'Bajas:', 'no free capacity': 'sin capacidad libre', ', no free capacity': ', sin capacidad libre', 'Lost sale:': 'Venta perdida:',
     'customers left over your price rise': 'clientes se fueron por tu subida de precios', 'Payday:': 'Día de pago:', 'paid into your balance': 'sumado a tu saldo',
@@ -51,11 +57,14 @@ addLang('es', 'Español', {
     '{}: {} Gbps DDoS attack absorbed by your filtering.': '{0}: ataque DDoS de {1} Gbps absorbido por tu filtrado.',
     '{}: {} Gbps DDoS attack, {} Gbps got past your filters into spare transit. Some lag.': '{0}: ataque DDoS de {1} Gbps, {2} Gbps pasaron tus filtros al tránsito sobrante. Algo de lag.',
     '{}: {} Gbps DDoS attack knocked the location offline!': '{0}: ¡un ataque DDoS de {1} Gbps ha tumbado la ubicación!', 'the attack on {}': 'el ataque a {0}',
-    '{}: facility outage!': '{0}: ¡caída del datacenter!', 'the outage in {}': 'la caída en {0}', '{}: all transit down ({})!': '{0}: ¡todo el tránsito caído ({1})!',
-    '{} went offline': '{0} se ha caído', '({} down)': '({0} caído)', '{}: network congested ({} down).': '{0}: red congestionada ({1} caído).',
-    '{}: network congested.': '{0}: red congestionada.', 'lag in {}': 'el lag en {0}', '{}: {} went down, traffic rerouted.': '{0}: {1} se ha caído, tráfico redirigido.',
+    // outages (js/core/outages.js); incident names are all masculine in Spanish, so 'el {0}' fits each
+    '{}: {}, offline for {#}h!': '{0}: {1}, ¡sin servicio durante {2} h!', 'the {} in {}': 'el {0} en {1}',
+    '{}: {}, but your {} kept every server running.': '{0}: {1}, absorbido por {2}: todos los servidores siguieron en marcha.',
+    '{}: all transit down for {#}h ({})!': '{0}: ¡todo el tránsito caído durante {1} h ({2})!', '{} went offline': '{0} se ha caído', 'lag in {}': 'el lag en {0}',
+    '{}: {} down for {#}h, the rest of your transit ran at {#}%.': '{0}: {1} caído durante {2} h, el resto de tu tránsito funcionó al {3}%.',
+    '{}: {} down for {#}h, traffic rerouted.': '{0}: {1} caído durante {2} h, tráfico redirigido.',
     '{} cancelled after the attack on {}:': '{0} bajas tras el ataque a {1}:',
-    '{} cancelled after the outage in {}:': '{0} bajas tras la caída en {1}:', '{} cancelled after lag in {}:': '{0} bajas tras el lag en {1}:',
+    '{} cancelled after lag in {}:': '{0} bajas tras el lag en {1}:',
     // contracts
     'Location: {}': 'Ubicación: {0}', 'Location in {}': 'Ubicación en {0}', '{} GB free on {} servers ({}): you have {} GB': '{0} GB libres en servidores {1} ({2}): tienes {3} GB',
     '{} Gbps of spare bandwidth: you have {}': '{0} Gbps de ancho de banda sobrante: tienes {1}', '{} or better': '{0} o superior',

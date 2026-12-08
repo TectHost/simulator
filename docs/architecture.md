@@ -14,6 +14,7 @@ js/core/util.js         $, $$, money, esc, pct, clamp, sum, btn, bar, tag, proco
 js/core/state.js        S (the game), speed, tab, fresh/save/load/log, day/month helpers, lookups, costs() and power/rack/transit math
 js/core/market.js       freshMarket, marketPrice, fadeMarket, driftMarket, announce (News tab)
 js/core/sim.js          demand, signChance, coverage, newCustomer, daily, monthEnd, repTarget, tick
+js/core/outages.js      daily incidents: facility outages by cause and hours, carrier failures and failover, worstCarrier for the Transit tab
 js/core/mail.js         mail(), maybeDeal, dealCheck, signContract, endContract, dailyMail, slaBreach
 js/core/actions.js      A = { action(arg) } for every button, buildSpec()
 js/core/repair.js       hardware faults with repair downtime, BidBay used-hardware listings, buying and repairing broken servers

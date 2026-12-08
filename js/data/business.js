@@ -53,7 +53,7 @@ const STAFF = {
   sales: { name: 'Sales & community', mo: 3500, max: 5, desc: 'Each adds +10% sign-ups.' },
 };
 
-// Power redundancy per location. cut: share of outages avoided. Rented datacenters sell it per rack/mo (mo);
+// Power redundancy per location. cut: share of power and cooling failures it absorbs (INCIDENTS with red). Rented datacenters sell it per rack/mo (mo);
 // in your own facility you build the plant yourself (up, one-time) and run it at OWN_RED x the monthly price.
 const REDUNDANCY = [
   { name: 'Single feed', cut: 0, mo: 0, up: 0, desc: 'One power feed, no backup' },
@@ -62,6 +62,17 @@ const REDUNDANCY = [
   { name: '2N full redundancy', cut: .85, mo: 700, up: 180000, desc: 'Every power and cooling path doubled' },
 ];
 const OWN_RED = 2.5;
+// What takes a facility down (js/core/outages.js). w: share of incidents, roughly as in industry outage surveys (power leads, then
+// cooling, network and human error); h: [min, max] hours offline, usually near min; red: power redundancy can absorb it
+const INCIDENTS = {
+  power: { name: 'power failure', w: 40, h: [1, 8], red: true },
+  cooling: { name: 'cooling failure', w: 15, h: [2, 10], red: true },
+  fabric: { name: 'core switch failure', w: 15, h: [.5, 4] },
+  human: { name: 'botched maintenance', w: 15, h: [.5, 3] },
+  fiber: { name: 'fiber cut outside the building', w: 10, h: [3, 12] },
+  fire: { name: 'fire alarm and gas suppression', w: 5, h: [6, 24] },
+};
+const CARRIER_HOURS = [.5, 8]; // a failed carrier: BGP trouble or a fiber cut, minutes to a working day
 // gbps: attack size the tier absorbs; the rest has to fit in spare transit or the location goes down (ddosAttack in sim.js)
 const DDOS = [
   { name: 'None', mo: 0, gbps: 0, rep: 0 },

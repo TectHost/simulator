@@ -53,7 +53,11 @@ const kwhPrice = l => city(l.city).kwh * S.market.power[city(l.city).reg] * FAC[
 const rentMult = l => city(l.city).rent;
 const isOwn = l => FAC[l.fac].type === 'own';
 const redMo = (l, i = l.red ?? 0) => REDUNDANCY[i].mo * Math.max(1, l.racks) * (isOwn(l) ? OWN_RED : 1);
-const outageRisk = l => (FAC[l.fac].risk + city(l.city).risk) * (1 - REDUNDANCY[l.red ?? 0].cut);
+// facility incidents a day (any cause), and the share of them that redundancy can absorb
+const baseRisk = l => FAC[l.fac].risk + city(l.city).risk;
+const RED_SHARE = sum(Object.values(INCIDENTS).filter(x => x.red), x => x.w) / sum(Object.values(INCIDENTS), x => x.w);
+// chance a day that the location actually goes offline
+const outageRisk = l => baseRisk(l) * (1 - REDUNDANCY[l.red ?? 0].cut * RED_SHARE);
 const expandMult = F => F.type === 'own' ? 1 : 1 + EXPAND * S.locs.length;
 const openCost = (F, c) => F.open * c.rent * expandMult(F);
 const srvW = s => s.kind === 'own' ? CPUS[s.cpu].w + s.ram * .375 + 40 : 0;

@@ -18,6 +18,10 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - The game version shows at the bottom of the Settings menu.
 
 ### Changed
+- The world map has 4x the detail: blocks are a quarter degree instead of half, so coastlines, islands and lakes are sharper. You can zoom in to 40x (was 24x).
+- Outages work like real ones. Every incident has a cause and a length in hours instead of always a whole day: power failure (40% of incidents, 1-8h), cooling failure (2-10h), core switch failure (0.5-4h), botched maintenance (0.5-3h), fiber cut (3-12h) or fire alarm and gas suppression (6-24h). A failed carrier is down 0.5-8h. Lost customers and reputation scale with the hours: a 1-hour blip costs 15% of a full-day outage, 12 hours or more the full amount.
+- Power redundancy now absorbs power and cooling failures only (55% of incidents), and tells you when it saved you. Network and human-error outages still happen behind 2N, so the outage chance with 2N is 53% lower instead of 85%.
+- The Transit tab shows what happens if your biggest carrier fails, e.g. "If Cojenta Communications fails: network at 160%". Two units of the same carrier fail together, so they do not protect each other.
 - Hardware fails far less often, at real-world rates: an owned server now needs a fix about once every 12 years on average (8% a year; ECC halves it, used hardware doubles it), down from about once a year. Most faults are now a single dead drive in the mirror, swapped with no downtime; both drives failing at once (data loss), dead motherboards and dead CPUs are rare. About a third of faults take a server offline.
 - The world map loops: keep dragging east and you come back from the west, so the Pacific (Tokyo to Seattle) shows in one piece. Cables across the Pacific take the short way.
 - Map terrain blends instead of meeting in straight lines: new tundra, mixed forest, savanna and jungle bands, ragged natural borders, and a lighter coastal water band.
@@ -27,9 +31,6 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - The Settings menu is now a bigger window in the centre of the screen, styled like a little browser: tabs (Audio, Language, Mail, Saves), window buttons and an address bar showing the open page. Click X or outside it to close it. The dimmed background no longer flickers lighter when you change a setting. Labels like "Language" are no longer cut off.
 - Dialogs and the Settings menu pop in with a short animation (off when your system asks for reduced motion).
 - Stage upgrades need more customers: Rented Dedicated 100 (was 25), Colocation 400 (was 150), Datacenter Operator 3,000 (was 1,500). Prices are unchanged.
-
-### Changed
-- The world map has 4x the detail: blocks are a quarter degree instead of half, so coastlines, islands and lakes are sharper. You can zoom in to 40x (was 24x).
 
 ### Fixed
 - The map opens without a pause: the terrain draws about 4x faster (about 0.13s instead of 0.56s) and starts right after the game loads, so it is usually ready before you open the Map tab.

@@ -1,4 +1,4 @@
-// Power redundancy per location (map drawer): cuts the daily facility outage chance.
+// Power redundancy per location (map drawer): absorbs some power and cooling failures, cutting the daily outage chance.
 // Rented datacenters sell it per rack/mo; in your own facility you build it once and run it at a higher monthly cost.
 
 function redundancyPanel(l) {
@@ -6,7 +6,7 @@ function redundancyPanel(l) {
   const tiers = REDUNDANCY.map((t, i) => {
     const up = own ? Math.max(0, t.up - REDUNDANCY[cur].up) : 0;
     const price = `${money(redMo(l, i))}/mo${own && t.up ? ` · build ${money(t.up)}` : ''}`;
-    return `<div class="tier ${i === cur ? 'cur' : ''}"><b>${t.name}</b> <span class="muted">${price}${t.cut ? ` · -${pct(t.cut)} outages` : ''}</span><br><small class="muted">${t.desc}</small><br>
+    return `<div class="tier ${i === cur ? 'cur' : ''}"><b>${t.name}</b> <span class="muted">${price}${t.cut ? ` · absorbs ${pct(t.cut)} of power and cooling failures` : ''}</span><br><small class="muted">${t.desc}</small><br>
       ${i === cur ? tag('Active', 'ok') : btn('red', i, up ? `Build for ${money(up)}` : 'Switch', S.money >= up)}</div>`;
   }).join('');
   return `<h2>Power redundancy</h2><div class="card">${tiers}<b>Outage chance here: ${pct(outageRisk(l))}/day</b><br>

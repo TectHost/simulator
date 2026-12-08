@@ -52,7 +52,9 @@ function transitPane(l) {
       <td class="${K.q >= 0 ? 'good' : 'bad'}">${K.q > 0 ? '+' : ''}${K.q}</td><td>${n}</td>
       <td class="nowrap">${k === 'house' ? '' : btn('tr', k + ',1', '+', !lock && F.carriers.includes(k)) + btn('tr', k + ',-1', '-', n > 0)}</td></tr>`;
   }).join('');
+  const w = worstCarrier(l), cut = w.load > 1; // what one carrier failing would do to the rest
   return `<h2>IP transit</h2>Network ${bwUsed(l).toFixed(2)} / ${bwCap(l).toFixed(1)} Gbps ${bar(bwUsed(l) / bwCap(l))}
+    <p class="${cut ? 'bad' : 'muted'}">If ${w.name} fails: ${isFinite(w.load) ? `network at ${pct(w.load)}` : 'offline'}. ${!isFinite(w.load) ? "Customers can't connect until it is back: add a second carrier." : cut ? 'Customers lag until it is back: add a carrier with room for its traffic.' : 'The rest of your transit carries it.'}</p>
     <table class="tight"><tr><th>Tier</th><th>Carrier</th><th>$/mo</th><th>Q</th><th>#</th><th></th></tr>${rows}</table>
     <p class="muted">1 GB of customer RAM uses ~${GBPS_PER_GB * 1000} Mbps. Transit here costs ×${c.tr} the base price. Tier 1 reaches the whole internet on its own; tier 2 is cheaper or regional. Hover a carrier for details. Two carriers keep you online when one fails. Spare capacity also soaks up DDoS traffic your protection lets through.</p>`;
 }

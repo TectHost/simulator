@@ -50,7 +50,9 @@ addLang('es', 'Español', {
     'No room to move these clients': 'No hay sitio para mover a estos clientes', 'Move and cancel': 'Mover y cancelar', 'Open': 'Abrir',
   },
   pat: {
-    '{}/mo · -{}% outages': '{0}/mes · -{1}% caídas', '{}/mo · build {}': '{0}/mes · construir {1}', '{}/mo · build {} · -{}% outages': '{0}/mes · construir {1} · -{2}% caídas',
+    '{}/mo · absorbs {#}% of power and cooling failures': '{0}/mes · absorbe el {1}% de los fallos eléctricos y de refrigeración', '{}/mo · build {}': '{0}/mes · construir {1}',
+    '{}/mo · build {} · absorbs {#}% of power and cooling failures': '{0}/mes · construir {1} · absorbe el {2}% de los fallos eléctricos y de refrigeración',
+    'If {} fails: network at {#}%. {}': 'Si {0} cae: red al {1}%. {2}', 'If {} fails: offline. {}': 'Si {0} cae: sin conexión. {1}',
     'Build for {}': 'Construir por {0}', 'Outage chance here: {}%/day': 'Probabilidad de caída aquí: {0}%/día',
     '{}: power redundancy set to {}.': '{0}: redundancia eléctrica cambiada a {1}.',
     // map

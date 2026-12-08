@@ -44,9 +44,12 @@ Hits are multiplied by `(1 − backup cut) × (1 − 0.1 × sysadmins)`.
 ## Incidents (daily)
 | Event | Chance | Effect |
 |---|---|---|
-| Facility outage (per location with traffic) | (facility risk + city risk) × (1 − redundancy cut; `REDUNDANCY` in business.js: 0 / .4 / .65 / .85) | rep −(3 + min(8, round(Gbps × 4))) |
-| Carrier down (per carrier unit) | carrier `down` × (1 − 0.15 × net engineers) | capacity lost that day; all down = outage |
-| Congestion | traffic > remaining capacity | rep −2 |
+| Facility incident (per location with traffic) | facility risk + city risk; the cause is picked from `INCIDENTS` (business.js): power 40%, cooling 15%, core switch 15%, maintenance 15%, fiber cut 10%, fire 5% | power and cooling ones are absorbed with chance = redundancy cut (0 / .4 / .65 / .85), so the offline chance is risk × (1 − cut × 55%). Otherwise offline for the cause's hours; rep −(3 + min(8, round(Gbps × 4))) × hurt |
+| Carrier down (per carrier, all its units) | carrier `down` × (1 − 0.15 × net engineers) | down for 0.5-8 hours (`CARRIER_HOURS`); the rest of your transit and cable spare carry the traffic; all down = offline |
+| Congestion | traffic > what is left while a carrier is down | rep −2 × hurt |
+
+Incidents last hours, mostly near the short end (min + (max − min) × random²). Damage scales with `hurt` = clamp(hours / 12, 0.15, 1):
+a 1-hour blip does 15% of a full day's damage, 12 hours or more all of it (`js/core/outages.js`).
 | Hardware fault (owned or rented server) | 8%/year owned (half with ECC, double if bought used), half that rented | a `FAULTS` type: owned pay parts × hardware index; 0-3 days offline, see below |
 | DDoS (over 5 customers) | min(15%, 2% + customers/2000) | hits one location (weighted by customers), see below |
 | Bankruptcy | cash below −$2,500 | game over |
@@ -60,8 +63,8 @@ also cost the data: rep −8 and 60% of its non-contract customers leave.
 BidBay (Colocation+): 8 listings a week. Working servers cost 45-65% of new and fail twice as often; 3% + 1% per seller rating point under 100 arrive dead.
 Broken ones cost 12-30% of new: the repair costs the fault's parts and works with the listing's hidden odds (shown as a tier), otherwise the server is scrapped for 10% of its price.
 
-Bad connectivity costs customers (`lostAt`, contracts excluded): each non-contract customer at the location leaves with `OUTAGE_LOSS` = 10% on a facility outage,
-all transit down or a DDoS knockout, and `LAG_LOSS` = 3% × min(3, traffic/capacity) per congested day.
+Bad connectivity costs customers (`lostAt`, contracts excluded): each non-contract customer at the location leaves with `OUTAGE_LOSS` = 10% × hurt on a facility outage or all transit down,
+10% on a DDoS knockout, and `LAG_LOSS` = 3% × min(3, traffic/capacity) × hurt while congested.
 A toast warns once when a location passes 85% (`NET_WARN`) and again when it is full; the dashboard keeps the warning up.
 
 DDoS size: `ATTACK_GBPS[stage] × 2^(0..4)` (stage 0: 0.5-8 Gbps, Datacenter Operator: 10-160 Gbps).

@@ -171,19 +171,8 @@ function daily() {
     return false;
   });
   for (const l of S.locs) {
-    const c = city(l.city), use = bwUsed(l);
-    if (!use) { l.netWarn = 0; continue; }
-    const down = {};
-    for (const [k] of trUnits(l)) if (Math.random() < CARRIERS[k].down * (1 - .15 * S.staff.neteng)) down[k] = 1;
-    const capNow = bwCap(l, down) + cableSpare(l), names = Object.keys(down).map(k => CARRIERS[k].name).join(', ');
-    const big = 3 + Math.min(8, Math.round(use * 4));
-    if (Math.random() < outageRisk(l)) { hitRep(big, `${c.name}: facility outage!`); slaBreach(l); lostAt(l, OUTAGE_LOSS, `the outage in ${c.name}`); }
-    else if (capNow === 0) { hitRep(big, `${c.name}: all transit down (${names})!`); slaBreach(l); lostAt(l, OUTAGE_LOSS, `${c.name} went offline`); }
-    else if (use > capNow) {
-      hitRep(2, `${c.name}: network congested${names ? ` (${names} down)` : ''}.`); slaBreach(l);
-      lostAt(l, LAG_LOSS * Math.min(3, use / capNow), `lag in ${c.name}`); // the more overloaded, the more leave
-    }
-    else if (names) log(`${c.name}: ${names} went down, traffic rerouted.`);
+    if (!bwUsed(l)) { l.netWarn = 0; continue; }
+    incidents(l); // js/core/outages.js
     netAlert(l);
   }
   hwDaily();

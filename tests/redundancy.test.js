@@ -9,7 +9,7 @@ test('redundancy cuts the outage chance and is billed per rack in a rented datac
   g('A.red(2)');
   assert.equal(g('L.red'), 2);
   assert.equal(g('S.money'), money, 'no one-time cost when renting');
-  assert.ok(Math.abs(g('outageRisk(L)') - risk * .35) < 1e-12);
+  assert.ok(Math.abs(g('outageRisk(L)') - risk * (1 - .65 * g('RED_SHARE'))) < 1e-12);
   assert.equal(g('redMo(L)'), 600);
   assert.match(g("dtab = 'protect', cityPanel()"), /Power redundancy/);
 });
