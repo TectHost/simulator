@@ -111,6 +111,7 @@ td.spec { font-size: 12px; }
 .chip.todo { color: var(--gold); } .chip.won { color: var(--grass); } .chip.lost { color: var(--red); } .chip.done { color: var(--mute); }
 .mail.on .chip { color: #fff; }
 .mailfilter { display: flex; gap: 4px; margin-bottom: 6px; }
+.mailmeta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .mail.on { background: var(--grass-d); }
 .mail.on b { color: #fff; }
 .mailbody { white-space: pre-wrap; margin: 12px 0; }
