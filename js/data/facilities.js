@@ -5,10 +5,10 @@
 // open: setup/deposit, fee: monthly presence (cross-connects, remote hands), rack: per 42U rack/mo,
 // kw: power budget per rack, pue: cooling overhead on every watt (power bill = watts x PUE x city $/kWh)
 const FAC_TYPES = {
-  budget: { label: 'Budget colo', open: 250, fee: 50, rack: 600, kw: 4, pue: 1.8, paths: 0.8, risk: .0055, sign: 1, net: .55, carriers: ['cheap', 'core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'he'] },
-  green: { label: 'Green campus', open: 1500, fee: 150, rack: 700, kw: 10, pue: 1.15, paths: 0.9, risk: .0028, sign: .9, net: .6, carriers: ['core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'tatra', 'ntx', 't1', 'retx', 'zay'] },
-  hotel: { label: 'Carrier hotel', open: 3000, fee: 400, rack: 1500, kw: 8, pue: 1.5, paths: 0.98, risk: .0011, sign: 1.1, net: .95, carriers: 'all' },
-  own: { label: 'Own facility', open: 400000, fee: 4000, rack: 0, kw: 20, pue: 1.2, paths: 0.98, risk: .0016, sign: 1.1, stage: 3, carriers: 'all' },
+  budget: { label: 'Budget colo', open: 250, fee: 50, rack: 600, kw: 4, pue: 1.8, paths: .95, risk: .02, sign: 1, net: .55, carriers: ['cheap', 'core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'he'] },
+  green: { label: 'Green campus', open: 1500, fee: 150, rack: 700, kw: 10, pue: 1.15, paths: .97, risk: .01, sign: .9, net: .6, carriers: ['core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'tatra', 'ntx', 't1', 'retx', 'zay'] },
+  hotel: { label: 'Carrier hotel', open: 3000, fee: 400, rack: 1500, kw: 8, pue: 1.5, paths: .99, risk: .004, sign: 1.1, net: .95, carriers: 'all' },
+  own: { label: 'Own facility', open: 400000, fee: 4000, rack: 0, kw: 20, pue: 1.2, paths: .99, risk: .003, sign: 1.1, stage: 3, carriers: 'all' },
 };
 
 // Fictional operators, loosely modelled on the kinds of companies that run real facilities.
@@ -87,27 +87,27 @@ const LOCAL_SUFFIX = ['Colo', 'Rackhouse', 'Netcenter', 'DataPark', 'Server Hall
 // foot: footprint, how likely the carrier is on site in a given building (see siteCarriers)
 // regs: only sold in facilities in these regions (default everywhere); stage: needs that company stage; scrub: Gbps of DDoS it filters per unit
 const CARRIERS = {
-  house: { name: 'Shared uplink (included)', tier: '-', gbps: .25, mo: 0, down: 0.0067, q: -3 },
-  cheap: { name: 'Cojenta Communications', tier: 1, foot: 0.9, gbps: 1, mo: 350, down: 0.01, q: -4, desc: 'Cheapest tier-1, known for peering spats' },
-  core: { name: 'CoreSpine', tier: 2, foot: 0.6, gbps: 1, mo: 380, down: 0.005, q: -1, regs: ['EU'], desc: 'German tier-2, cheap and close to the exchanges' },
-  init: { name: 'Init9', tier: 2, foot: 0.35, gbps: 1, mo: 420, down: 0.002, q: 2, regs: ['EU'], desc: 'Small Swiss tier-2 with excellent routing' },
-  gtx: { name: 'GXT Backbone', tier: 1, foot: 0.55, gbps: 1, mo: 450, down: 0.005, q: -1, desc: 'Budget tier-1 with a big European footprint' },
-  mid: { name: 'Arcline Networks', tier: 2, foot: 0.7, gbps: 1, mo: 450, down: 0.0033, q: 0, desc: 'Solid mid-range tier-2, sold everywhere' },
-  andes: { name: 'Andes Transit', tier: 2, foot: 0.7, gbps: 1, mo: 480, down: 0.005, q: 0, regs: ['SA'], desc: 'Latin American tier-2 with local peering' },
-  vokus: { name: 'Vokus Networks', tier: 2, foot: 0.7, gbps: 1, mo: 500, down: 0.0033, q: 1, regs: ['OC'], desc: 'Australian and New Zealand tier-2' },
-  fluid: { name: 'Fluid Telecom', tier: 2, foot: 0.7, gbps: 1, mo: 520, down: 0.0067, q: 1, regs: ['AF'], desc: 'Pan-African fiber, keeps traffic on the continent' },
-  tatra: { name: 'Tatra Communications', tier: 1, foot: 0.55, gbps: 1, mo: 600, down: 0.002, q: 2, regs: ['EU', 'AS', 'AF', 'OC'], desc: 'Strong routes into Asia, Africa and the Middle East' },
-  ntx: { name: 'NTX Global IP', tier: 1, foot: 0.5, gbps: 1, mo: 650, down: 0.0013, q: 3, regs: ['NA', 'EU', 'AS', 'OC'], desc: 'Japanese tier-1, best paths into Asia-Pacific' },
-  t1: { name: 'Lumina Global', tier: 1, foot: 0.85, gbps: 1, mo: 700, down: 0.001, q: 4, desc: 'Big US tier-1, rock solid' },
-  he: { name: 'Cyclone Electric', tier: 2, foot: 0.75, gbps: 10, mo: 1000, down: 0.0067, q: -1, desc: 'Cheap 10G and the most peers anywhere, but busy routes at peak hours' },
-  retx: { name: 'RETX Networks', tier: 2, foot: 0.45, gbps: 10, mo: 1100, down: 0.004, q: 0, regs: ['EU', 'AS'], desc: 'Eurasian tier-2 backbone, good value 10G' },
-  ix: { name: 'IX Peering port', tier: 'IX', foot: 0.9, gbps: 10, mo: 800, down: 0.0027, q: 3, desc: 'Settlement-free peering at the local exchange' },
-  zay: { name: 'Zayra Fiber', tier: 1, foot: 0.55, gbps: 10, mo: 1400, down: 0.0027, q: 2, regs: ['NA', 'EU'], desc: 'Dense fiber across North America and Europe' },
-  arel: { name: 'Arelia Carrier', tier: 1, foot: 0.7, gbps: 10, mo: 2000, down: 0.0007, q: 5, desc: 'The largest tier-1 backbone: premium 10G, fewest outages' },
-  pathx: { name: 'Pathway Networks', tier: 2, foot: 0.3, gbps: 10, mo: 2200, down: 0.0033, q: 1, scrub: 40, regs: ['NA', 'EU'], desc: 'Game-focused transit with 40 Gbps of DDoS filtering per port' },
-  vox: { name: 'Voxilla', tier: 2, foot: 0.3, gbps: 10, mo: 2400, down: 0.0033, q: 0, scrub: 60, regs: ['EU', 'NA'], desc: 'DDoS-filtered transit: 60 Gbps of scrubbing per port' },
-  pni: { name: 'Private interconnect (PNI)', tier: 'PNI', foot: 0.8, gbps: 10, mo: 600, down: 0.0007, q: 6, stage: 3, desc: 'Cross-connect straight into a big ISP: best quality, Datacenter Operator only' },
-  subsea: { name: 'Subsea Express', tier: 2, foot: 0.8, gbps: 1, mo: 1500, down: 0.0033, q: 2, reach: .1, desc: '+10% reach into other regions per unit (max 2)' },
+  house: { name: 'Shared uplink (included)', tier: '-', gbps: .25, mo: 0, down: .02, q: -3 },
+  cheap: { name: 'Cojenta Communications', tier: 1, foot: 0.9, gbps: 1, mo: 350, down: .03, q: -4, desc: 'Cheapest tier-1, known for peering spats' },
+  core: { name: 'CoreSpine', tier: 2, foot: 0.6, gbps: 1, mo: 380, down: .015, q: -1, regs: ['EU'], desc: 'German tier-2, cheap and close to the exchanges' },
+  init: { name: 'Init9', tier: 2, foot: 0.35, gbps: 1, mo: 420, down: .006, q: 2, regs: ['EU'], desc: 'Small Swiss tier-2 with excellent routing' },
+  gtx: { name: 'GXT Backbone', tier: 1, foot: 0.55, gbps: 1, mo: 450, down: .015, q: -1, desc: 'Budget tier-1 with a big European footprint' },
+  mid: { name: 'Arcline Networks', tier: 2, foot: 0.7, gbps: 1, mo: 450, down: .01, q: 0, desc: 'Solid mid-range tier-2, sold everywhere' },
+  andes: { name: 'Andes Transit', tier: 2, foot: 0.7, gbps: 1, mo: 480, down: .015, q: 0, regs: ['SA'], desc: 'Latin American tier-2 with local peering' },
+  vokus: { name: 'Vokus Networks', tier: 2, foot: 0.7, gbps: 1, mo: 500, down: .01, q: 1, regs: ['OC'], desc: 'Australian and New Zealand tier-2' },
+  fluid: { name: 'Fluid Telecom', tier: 2, foot: 0.7, gbps: 1, mo: 520, down: .02, q: 1, regs: ['AF'], desc: 'Pan-African fiber, keeps traffic on the continent' },
+  tatra: { name: 'Tatra Communications', tier: 1, foot: 0.55, gbps: 1, mo: 600, down: .006, q: 2, regs: ['EU', 'AS', 'AF', 'OC'], desc: 'Strong routes into Asia, Africa and the Middle East' },
+  ntx: { name: 'NTX Global IP', tier: 1, foot: 0.5, gbps: 1, mo: 650, down: .004, q: 3, regs: ['NA', 'EU', 'AS', 'OC'], desc: 'Japanese tier-1, best paths into Asia-Pacific' },
+  t1: { name: 'Lumina Global', tier: 1, foot: 0.85, gbps: 1, mo: 700, down: .003, q: 4, desc: 'Big US tier-1, rock solid' },
+  he: { name: 'Cyclone Electric', tier: 2, foot: 0.75, gbps: 10, mo: 1000, down: .02, q: -1, desc: 'Cheap 10G and the most peers anywhere, but busy routes at peak hours' },
+  retx: { name: 'RETX Networks', tier: 2, foot: 0.45, gbps: 10, mo: 1100, down: .012, q: 0, regs: ['EU', 'AS'], desc: 'Eurasian tier-2 backbone, good value 10G' },
+  ix: { name: 'IX Peering port', tier: 'IX', foot: 0.9, gbps: 10, mo: 800, down: .008, q: 3, desc: 'Settlement-free peering at the local exchange' },
+  zay: { name: 'Zayra Fiber', tier: 1, foot: 0.55, gbps: 10, mo: 1400, down: .008, q: 2, regs: ['NA', 'EU'], desc: 'Dense fiber across North America and Europe' },
+  arel: { name: 'Arelia Carrier', tier: 1, foot: 0.7, gbps: 10, mo: 2000, down: .002, q: 5, desc: 'The largest tier-1 backbone: premium 10G, fewest outages' },
+  pathx: { name: 'Pathway Networks', tier: 2, foot: 0.3, gbps: 10, mo: 2200, down: .01, q: 1, scrub: 40, regs: ['NA', 'EU'], desc: 'Game-focused transit with 40 Gbps of DDoS filtering per port' },
+  vox: { name: 'Voxilla', tier: 2, foot: 0.3, gbps: 10, mo: 2400, down: .01, q: 0, scrub: 60, regs: ['EU', 'NA'], desc: 'DDoS-filtered transit: 60 Gbps of scrubbing per port' },
+  pni: { name: 'Private interconnect (PNI)', tier: 'PNI', foot: 0.8, gbps: 10, mo: 600, down: .002, q: 6, stage: 3, desc: 'Cross-connect straight into a big ISP: best quality, Datacenter Operator only' },
+  subsea: { name: 'Subsea Express', tier: 2, foot: 0.8, gbps: 1, mo: 1500, down: .01, q: 2, reach: .1, desc: '+10% reach into other regions per unit (max 2)' },
 };
 const ALL_CARRIERS = Object.keys(CARRIERS).filter(k => k !== 'house');
 // carriers a facility type offers, narrowed to the ones sold in that city's region

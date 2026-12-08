@@ -44,12 +44,12 @@ Hits are multiplied by `(1 − backup cut) × (1 − 0.1 × sysadmins)`.
 ## Incidents (daily)
 | Event | Chance | Effect |
 |---|---|---|
-| Facility incident (per location with traffic) | facility risk + city risk (type base per day: budget .0055 ≈ 2/yr, green .0028, hotel .0011 ≈ 0.4/yr, own .0016; × operator; cities .0004-.008). Cause from `INCIDENTS` (business.js): power 40%, cooling 15%, core switch 15%, maintenance 15%, fiber cut 10%, fire 5% | each cause but fire has a guard (`GUARDS`, state.js) that absorbs it with a chance: power/cooling = redundancy cut (0 / .4 / .65 / 1), core switch = dual core switches .9 (`NETCORE`, $300/mo), maintenance = 8% per sysadmin (max 80%), fiber cut = 1 − 0.25^(different paid carriers − 1) (2: .75, 3: .94, 4: .98), capped by the building type's `paths` (budget .8, green .9, hotel and own .98), fire = VESDA early smoke detection .7 (`FIREDET`, $200/mo). Otherwise offline for the cause's hours: rep −(3 + min(8, round(Gbps × 4))) × hurt × (1 − failover) |
-| Carrier down (per carrier, all its units) | carrier `down` (0.0007-0.01/day: ~0.3/yr for top tier-1s, ~3.6/yr for the cheapest) × (1 − 0.15 × net engineers) | down for 0.5-8 hours (`CARRIER_HOURS`); the rest of your transit and cable spare carry the traffic; all down = offline |
+| Facility incident (per location with traffic) | facility risk + city risk (type base per day: budget .02, green .01, hotel .004, own .003; × operator; cities .002-.04). Cause from `INCIDENTS` (business.js): power 40%, cooling 15%, core switch 15%, maintenance 15%, fiber cut 10%, fire 5% | each cause has a guard (`GUARDS`, state.js) that absorbs it with a chance: power/cooling = redundancy cut (0 / .4 / .65 / 1), core switch = dual core switches .97 (`NETCORE`, $300/mo), maintenance = 10% per sysadmin (10 = all), fiber cut = 1 − 0.25^(different paid carriers − 1) (2: .75, 3: .94, 4: .98), capped by the building type's `paths` (budget .95, green .97, hotel and own .99), fire = VESDA early smoke detection .95 (`FIREDET`, $200/mo). Otherwise offline for the cause's hours: rep −(3 + min(8, round(Gbps × 4))) × hurt × (1 − failover) |
+| Carrier down (per carrier, all its units) | carrier `down` (0.002-0.03/day) × (1 − 0.15 × net engineers) | down for 0.5-8 hours (`CARRIER_HOURS`); the rest of your transit and cable spare carry the traffic; all down = offline |
 | Congestion | traffic > what is left while a carrier is down | rep −2 × hurt |
 
-Incidents last hours, mostly near the short end (min + (max − min) × random²). Damage scales with `hurt` = clamp(0.25 + hours / 12, 0.25, 1) (`HURT_MIN`):
-even a 1-hour outage does a third of a full day's damage (players notice and leave), 9 hours or more all of it (`js/core/outages.js`).
+Incidents last hours, mostly near the short end (min + (max − min) × random²). Damage scales with `hurt` = clamp(hours / 12, 0.15, 1) (`HURT_MIN`):
+a short outage does 15% of a full day's damage, 12 hours or more all of it (`js/core/outages.js`).
 Failover: with Offsite replicated backups, `FAILOVER` = 80% × min(1, free RAM at your other locations / RAM used here) of the damage is avoided.
 | Hardware fault (owned or rented server) | 8%/year owned (half with ECC, double if bought used), half that rented | a `FAULTS` type: owned pay parts × hardware index; 0-3 days offline, see below |
 | DDoS (over 5 customers) | min(15%, 2% + customers/2000) | hits one location (weighted by customers), see below |
@@ -64,7 +64,7 @@ also cost the data: rep −8 and 60% of its non-contract customers leave.
 BidBay (Colocation+): 8 listings a week. Working servers cost 45-65% of new and fail twice as often; 3% + 1% per seller rating point under 100 arrive dead.
 Broken ones cost 12-30% of new: the repair costs the fault's parts and works with the listing's hidden odds (shown as a tier), otherwise the server is scrapped for 10% of its price.
 
-Bad connectivity costs customers (`lostAt`, contracts excluded): each non-contract customer at the location leaves with `OUTAGE_LOSS` = 22% × hurt × (1 − failover) on a facility outage or all transit down,
+Bad connectivity costs customers (`lostAt`, contracts excluded): each non-contract customer at the location leaves with `OUTAGE_LOSS` = 10% × hurt × (1 − failover) on a facility outage or all transit down,
 10% on a DDoS knockout, and `LAG_LOSS` = 3% × min(3, traffic/capacity) × hurt while congested.
 A toast warns once when a location passes 85% (`NET_WARN`) and again when it is full; the dashboard keeps the warning up.
 

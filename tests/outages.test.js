@@ -47,7 +47,7 @@ test('dual core switches absorb a core switch failure', () => {
 test('every guard together leaves only fire and the unabsorbed rest; offsite backups fail over to free room elsewhere', () => {
   const { g } = setup('fra', { stage: 1 });
   g('L = S.locs[0]; L.red = 3; L.core = 1; L.tr = { mid: 1, gtx: 1 }; S.staff.sysadmin = 10');
-  const left = 1 - (55 * 1 + 15 * .9 + 15 * .8 + 10 * .75) / 100; // fire (5%) and what each guard misses
+  const left = 1 - (55 * 1 + 15 * .97 + 15 * 1 + 10 * .75) / 100; // fire (5%, no VESDA here) and what each guard misses
   assert.ok(Math.abs(g('outageRisk(L) / baseRisk(L)') - left) < 1e-9);
   g("A.resell(pickResell(32)); A.sel('ams'); A.open(facilitiesIn('ams')[0][0]); S.at = S.locs[1].id; A.resell(pickResell(32))");
   g('S.servers[0].used = 64'); // pretend: twice the free room at Amsterdam is in use at Frankfurt

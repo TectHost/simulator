@@ -19,7 +19,7 @@ addLang('es', 'Español', {
     'Discord partnerships': 'Alianzas en Discord', 'YouTuber sponsors': 'Patrocinios de YouTubers', 'Search ads': 'Anuncios en buscadores',
     'Support agents (remote)': 'Agentes de soporte (remotos)', 'Sysadmins': 'Sysadmins', 'Network engineers': 'Ingenieros de red', 'Sales & community': 'Ventas y comunidad',
     'Raise reputation. Each handles ~500 customers with a ticket system; you handle the first 150 yourself.': 'Suben la reputación. Cada uno atiende ~500 clientes con un sistema de tickets; los primeros 150 los atiendes tú.',
-    'Each cuts reputation loss from outages and failures by 10% and stops 8% of botched maintenance.': 'Cada uno reduce un 10% la reputación perdida por caídas y averías y evita el 8% de los mantenimientos chapuceros.',
+    'Each cuts reputation loss from outages and failures by 10% and stops 10% of botched maintenance.': 'Cada uno reduce un 10% la reputación perdida por caídas y averías y evita el 10% de los mantenimientos chapuceros.',
     'Each cuts carrier outage chance by 15%.': 'Cada uno reduce un 15% la probabilidad de caída de los operadores.', 'Each adds +10% sign-ups.': 'Cada uno añade +10% de altas.',
     // services
     'Basic filtering': 'Filtrado básico', 'Advanced mitigation': 'Mitigación avanzada', 'In-house scrubbing': 'Limpieza propia', 'Local snapshots': 'Snapshots locales',

@@ -4,7 +4,7 @@
 // What gets through is softened by failover: offsite backups restore customers on free room at your other locations.
 
 const hoursOf = ([a, b]) => Math.round((a + (b - a) * Math.random() ** 2) * 2) / 2; // usually short, now and then long
-const hurt = h => clamp(HURT_MIN + h / 12, HURT_MIN, 1); // share of a full day's damage: any outage is noticed, 12 hours or more is the whole thing
+const hurt = h => clamp(h / 12, HURT_MIN, 1); // share of a full day's damage; 12 hours or more is the whole thing
 const hrs = h => `${h}h`;
 // who absorbed an incident, for the log
 const GUARD_WHO = { red: l => REDUNDANCY[l.red ?? 0].name, core: () => 'dual core switches', smoke: () => 'VESDA early smoke detection', staff: () => 'sysadmins', paths: () => 'second carrier on a separate fiber path' };

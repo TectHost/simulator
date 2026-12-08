@@ -21,7 +21,7 @@ const CATS = {
 const CHURN = { base: .009, elastic: 3, fresh: 1.3, loyal: .7 };
 // a price rise hits existing customers at the next bill; leave chance = rise × 0.8 + share above market × 0.4 (max 90%), × tenure and rep like churn
 // share of a location's (non-contract) customers that cancel: per outage day, and per congested day at 100% overload
-const OUTAGE_LOSS = .22, LAG_LOSS = .03, HURT_MIN = .25; // HURT_MIN: share of a full day's damage even a short outage does
+const OUTAGE_LOSS = .1, LAG_LOSS = .03, HURT_MIN = .15; // HURT_MIN: share of a full day's damage even a short outage does
 // each location you already have adds 75% to the move-in of the next one (2nd ×1.75, 3rd ×2.5, 4th ×3.25). Own facilities are exempt.
 const EXPAND = .75;
 const NET_WARN = .85; // network alert threshold
@@ -48,7 +48,7 @@ const MKT = {
 
 const STAFF = {
   support: { name: 'Support agents (remote)', mo: 1500, max: 30, desc: 'Raise reputation. Each handles ~500 customers with a ticket system; you handle the first 150 yourself.' },
-  sysadmin: { name: 'Sysadmins', mo: 6000, max: 10, desc: 'Each cuts reputation loss from outages and failures by 10% and stops 8% of botched maintenance.' },
+  sysadmin: { name: 'Sysadmins', mo: 6000, max: 10, desc: 'Each cuts reputation loss from outages and failures by 10% and stops 10% of botched maintenance.' },
   neteng: { name: 'Network engineers', mo: 8000, max: 5, desc: 'Each cuts carrier outage chance by 15%.' },
   sales: { name: 'Sales & community', mo: 3500, max: 5, desc: 'Each adds +10% sign-ups.' },
 };
@@ -75,16 +75,16 @@ const INCIDENTS = {
 // core network per location: dual switches absorb most core switch failures. mo: per location
 const NETCORE = [
   { name: 'Single core switch', mo: 0, cut: 0, desc: 'One switch stack: if it dies, the location is offline' },
-  { name: 'Dual core switches', mo: 300, cut: .9, desc: 'Two switches with failover links: one can die without downtime' },
+  { name: 'Dual core switches', mo: 300, cut: .97, desc: 'Two switches with failover links: one can die without downtime' },
 ];
 // smoke detection per location: air-sampling detectors (VESDA) catch overheating gear minutes before the ceiling detectors release the gas
 const FIREDET = [
   { name: 'Ceiling smoke detectors', mo: 0, cut: 0, desc: 'By the time they trigger, the room floods with gas and every server stops' },
-  { name: 'VESDA early smoke detection', mo: 200, cut: .7, desc: 'Air-sampling detectors warn while it is still a hot PSU, so staff pull it before the gas goes off' },
+  { name: 'VESDA early smoke detection', mo: 200, cut: .95, desc: 'Air-sampling detectors warn while it is still a hot PSU, so staff pull it before the gas goes off' },
 ];
-// per sysadmin: botched changes caught in review (max 80%); each different paid carrier after the first routes around this share of the fiber cuts left,
+// per sysadmin: botched changes caught in review (10 of them catch all); each different paid carrier after the first routes around this share of the fiber cuts left,
 // up to the building's paths (2 carriers 75%, 3 94%, 4 98%); more units of one carrier share its fiber and add nothing
-const SYSADMIN_CATCH = .08, PATHS_CUT = .75;
+const SYSADMIN_CATCH = .1, PATHS_CUT = .75;
 const FAILOVER = .8; // offsite backups restore this share of a downed location's customers elsewhere (as room allows); the rest notice
 const CARRIER_HOURS = [.5, 8]; // a failed carrier: BGP trouble or a fiber cut, minutes to a working day
 // gbps: attack size the tier absorbs; the rest has to fit in spare transit or the location goes down (ddosAttack in sim.js)
