@@ -5,11 +5,14 @@ function render(enter) {
   renderTut();
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   document.body.classList.toggle('maptab', tab === 'map');
-  const v = $('#view'), scroll = $('.drawer')?.scrollTop;
+  const v = $('#view'), scrolled = SCROLLERS.map(sel => $(sel)?.scrollTop);
   v.innerHTML = VIEWS[tab]();
   v.classList.toggle('enter', !!enter);
-  if (tab === 'map') { applyView(); if (scroll && !enter) $('.drawer').scrollTop = scroll; }
+  if (tab === 'map') applyView();
+  // keep inner lists where the player left them on re-renders (not on tab switches)
+  if (!enter) SCROLLERS.forEach((sel, i) => { const el = $(sel); if (el && scrolled[i]) el.scrollTop = scrolled[i]; });
 }
+const SCROLLERS = ['.drawer', '.maillist', '.fleet'];
 
 function loop() {
   if (speed && !S.over) tick();

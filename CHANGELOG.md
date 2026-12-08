@@ -14,6 +14,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - The game version shows at the bottom of the Settings menu.
 
 ### Fixed
+- The inbox mail list and the server list in the Servers tab no longer jump back to the top every time the game updates (every in-game day or after any click).
 - Servers with a contract client could not be cancelled when no single other server had room for the whole contract. Contract RAM now splits over several servers in the same location, as it does when the contract is signed.
 - Client requests for a specific city now check your location in that city. Before, another location that met more of the other requirements could be shown instead, so the request said you had no location there.
 - "No room to move clients" now opens a message naming the client that doesn't fit and why: a game server needs its RAM on one machine, so the Stock total can be enough while no single server has room.
