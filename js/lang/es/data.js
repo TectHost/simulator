@@ -65,7 +65,7 @@ addLang('es', 'Español', {
     'Set your prices': 'Pon tus precios', 'Players sign up on their own for the plans you sell.': 'Los jugadores se dan de alta solos en los planes que vendes.',
     'sets your price per GB: close to the market price is safe, cheaper brings more players.': 'fija tu precio por GB: cerca del precio de mercado es seguro, más barato atrae a más jugadores.',
     'Keep an eye on things': 'Vigila cómo va todo', 'in the header). Clients send contract offers to your': 'en la cabecera). Los clientes te mandan ofertas de contrato al', ', and': ', y las',
-    'moves prices. Buy more space before servers fill up. Space pauses, 1/2/3 sets the speed.': 'mueven los precios. Compra más espacio antes de que se llenen los servidores. Espacio pausa, 1/2/3 cambia la velocidad.',
+    'moves prices. Buy more space before servers fill up. Space pauses, 1-5 sets the speed.': 'mueven los precios. Compra más espacio antes de que se llenen los servidores. Espacio pausa, 1-5 cambia la velocidad.',
   },
   pat: {
     'cities are cheap: {} or {} are easy starts.': 'verdes son baratas: {0} o {1} son buenos comienzos.', 'Money settles every {} days (': 'El dinero se liquida cada {0} días (',

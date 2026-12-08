@@ -28,8 +28,8 @@ document.addEventListener('click', e => {
   render(tab !== before || ['open', 'sel', 'pin', 'fly', 'read'].includes(act));
 });
 
-// keyboard: Space pauses/resumes, 1/2/3 = 1x/4x/16x. Not while typing or while a dialog is open.
-const SPEED_KEYS = { 1: 1, 2: 4, 3: 16 };
+// keyboard: Space pauses/resumes, 1-5 = 1x/2x/4x/8x/16x. Not while typing or while a dialog is open.
+const SPEED_KEYS = { 1: 1, 2: 2, 3: 4, 4: 8, 5: 16 };
 let resumeSpeed = 1;
 document.addEventListener('keydown', e => {
   if (dlg || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input, select, textarea')) return;

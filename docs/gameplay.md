@@ -1,7 +1,7 @@
 # How to play
 
 You run a Minecraft hosting company. Players buy server plans by the GB of RAM; you find the hardware, the locations and the network to host them,
-and try to stay profitable while you grow. Time runs by itself: 1x = one in-game hour per second (a day takes 24 s), with pause, 4x and 16x.
+and try to stay profitable while you grow. Time runs by itself: 1x = one in-game hour per second (a day takes 24 s), with pause, 2x, 4x, 8x and 16x.
 A month is 30 days. Revenue and costs build up during the month and are paid into your bank account at the end of it, with a statement in your Inbox.
 One-time purchases (hardware, setup fees, upgrades) are paid immediately.
 The Settings button in the header opens a menu: switch music and sound effects on or off, set each volume, and pick the language (English or Español; the page reloads). Audio starts after your first click.

@@ -10,7 +10,7 @@ const TUT = [
     text: 'In <b>Servers</b>, buy a reseller slice. The chips under each node (Budget, Standard...) show which plans it can host. Start small: 8-16 GB.' },
   { title: 'Set your prices', tab: 'plans',
     text: 'Players sign up on their own for the plans you sell. <b>Plans</b> sets your price per GB: close to the market price is safe, cheaper brings more players.' },
-  { title: 'Keep an eye on things', text: 'Money settles every 30 days (<b>Payday</b> in the header). Clients send contract offers to your <b>Inbox</b>, and <b>News</b> moves prices. Buy more space before servers fill up. Space pauses, 1/2/3 sets the speed.' },
+  { title: 'Keep an eye on things', text: 'Money settles every 30 days (<b>Payday</b> in the header). Clients send contract offers to your <b>Inbox</b>, and <b>News</b> moves prices. Buy more space before servers fill up. Space pauses, 1-5 sets the speed.' },
 ];
 let tut = localStorage.getItem(TUT_KEY); // null: never started (returning player), 'done', or a step number
 
