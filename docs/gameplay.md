@@ -20,9 +20,9 @@ Every list with prices (datacenters, transit, servers, parts, plans, staff, mark
 | Stage | Unlock | What opens up |
 |---|---|---|
 | Reseller | start | reseller slices on 2-4 local shared nodes, from an old Xeon E5 to a Ryzen 9 9950X depending on the city |
-| Rented Dedicated | $1,000 + 25 customers | 8 rented machines from Xeon E3 to dual EPYC |
-| Colocation | $10,000 + 150 customers | server builder, racks, power bills |
-| Datacenter Operator | $100,000 + 1,500 customers | own facilities, EPYC 9654, in-house DDoS scrubbing |
+| Rented Dedicated | $1,000 + 100 customers | 8 rented machines from Xeon E3 to dual EPYC |
+| Colocation | $10,000 + 400 customers | server builder, racks, power bills |
+| Datacenter Operator | $100,000 + 3,000 customers | own facilities, EPYC 9654, in-house DDoS scrubbing |
 
 Each stage also raises demand (+50% per stage) and the bank's loan limit.
 

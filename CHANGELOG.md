@@ -13,6 +13,9 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - This changelog, and a workflow that copies each version's notes into its GitHub release.
 - The game version shows at the bottom of the Settings menu.
 
+### Changed
+- Stage upgrades need more customers: Rented Dedicated 100 (was 25), Colocation 400 (was 150), Datacenter Operator 3,000 (was 1,500). Prices are unchanged.
+
 ### Fixed
 - The inbox mail list and the server list in the Servers tab no longer jump back to the top every time the game updates (every in-game day or after any click).
 - Servers with a contract client could not be cancelled when no single other server had room for the whole contract. Contract RAM now splits over several servers in the same location, as it does when the contract is signed.

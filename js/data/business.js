@@ -1,9 +1,9 @@
 // Company progression, products you sell, and everything you can spend money on besides hardware.
 const STAGES = [
   { name: 'Reseller', desc: 'Resell RAM from an upstream host. Thin margins.' },
-  { name: 'Rented Dedicated', cost: 1000, req: 25, desc: 'Register the company, payment processor and contracts. Rent whole dedicated machines. Leave the upstream marketplace: your own domain and website.' },
-  { name: 'Colocation', cost: 10000, req: 150, desc: 'Insurance, colo contracts and spares. Build your own servers, rent racks, pay for power.' },
-  { name: 'Datacenter Operator', cost: 100000, req: 1500, desc: 'Permits and engineering team. Build your own facilities, top-tier CPUs, in-house scrubbing.' },
+  { name: 'Rented Dedicated', cost: 1000, req: 100, desc: 'Register the company, payment processor and contracts. Rent whole dedicated machines. Leave the upstream marketplace: your own domain and website.' },
+  { name: 'Colocation', cost: 10000, req: 400, desc: 'Insurance, colo contracts and spares. Build your own servers, rent racks, pay for power.' },
+  { name: 'Datacenter Operator', cost: 100000, req: 3000, desc: 'Permits and engineering team. Build your own facilities, top-tier CPUs, in-house scrubbing.' },
 ];
 
 // plan categories: what players buy. req(server) decides which hardware can host it.
