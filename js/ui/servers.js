@@ -7,6 +7,9 @@ const foldBtn = (k, title, info = '') => `<button class="foldh" data-act="fold" 
 // Bought tag: a button that forgets the given recent purchases (S.bought); empty if none of the keys was bought
 const boughtTag = keys => { const k = keys.filter(wasBought); return k.length ? ' ' + btn('unbuy', k.join(','), 'Bought ×', true, 'tag bought') : ''; };
 Object.assign(A, { unbuy(arg) { const ks = arg.split(','); S.bought = (S.bought ?? []).filter(k => !ks.includes(k)); } });
+// toggle a category in the filter; empty arg clears it
+Object.assign(A, { catF(k) { catF = !k ? [] : catF.includes(k) ? catF.filter(x => x !== k) : [...catF, k]; } });
+const catBar = () => catF.length ? `<p class="catbar">Showing servers that fit: ${catF.map(k => btn('catF', k, CATS[k].name, true, 'tag on')).join('')} ${btn('catF', '', 'Clear filters')}</p>` : '';
 const foldSec = (k, title, info, body) => `<h2>${foldBtn(k, title, info)}</h2>${fold[k] ? '' : body}`;
 
 // stock = free RAM on servers that fit a plan you sell. t3: can't fit its biggest size, t2: fewer than 3 of them
@@ -45,9 +48,9 @@ VIEWS.servers = function () {
   const c = city(l.city), imp = c.imp ?? 1;
   const pickLoc = S.locs.map(x => btn('at', x.id, city(x.city).name, true, x.id === l.id ? 'on' : '')).join(' ');
   const lm = localMult(c);
-  const nodes = cheapest(resellNodesAt(l), n => n.perGb), offers = S.stage < 1 ? [] : cheapest(rentedAt(l), r => r.mo);
+  const nodes = cheapest(resellNodesAt(l).filter(n => n.sizes.some(catOk)), n => n.perGb), offers = S.stage < 1 ? [] : cheapest(rentedAt(l).filter(catOk), r => r.mo);
   const resell = nodes.map(n => {
-    const sizes = cheapest(n.sizes, r => r.mo);
+    const sizes = cheapest(n.sizes.filter(catOk), r => r.mo);
     return `<div class="card"><h3>${n.cpu} node${boughtTag(sizes.map(r => 'resell:' + r.id))}</h3><span class="muted">via ${n.by} · $${n.perGb.toFixed(2)}/GB</span><br>${n.cores} · shared<br>${n.ramType} · ${STORAGE[n.sto].name} ${STORAGE[n.sto].kind}<br>
       <span class="muted">CPU score ${n.st} · ${n.note}</span><div class="tags">${catTags(sizes[0])}</div>
       <div class="opts">${sizes.map(r => btn('resell', r.id, `${r.ram} GB<small>${money(r.mo)}/mo</small>`, true, wasBought('resell:' + r.id) ? 'bought' : '')).join('')}</div></div>`;
@@ -56,7 +59,7 @@ VIEWS.servers = function () {
     ${specLine(r)}<br><b>${money(r.mo)}/mo</b>${r.up ? ` · ${money(r.up)} setup` : ''}<br>
     <div class="tags">${catTags(r)}</div>${btn('rent', r.id, 'Rent', S.money >= r.up)}</div>`).join('');
   const fleet = S.locs.map(x => {
-    const list = srvAt(x), k = 'loc' + x.id;
+    const list = srvAt(x).filter(catOk), k = 'loc' + x.id;
     if (!list.length) return '';
     const used = list.reduce((n, s) => n + s.used, 0), ram = list.reduce((n, s) => n + s.ram, 0), mo = list.reduce((n, s) => n + srvMo(s), 0);
     return `<section class="fleetloc ${x.id === l.id ? 'cur' : ''}"><button class="flhead" data-act="fold" data-arg="${k}" aria-expanded="${!fold[k]}"><h3><i>${fold[k] ? '+' : '-'}</i>${city(x.city).name}</h3><span class="muted">${FAC[x.fac].name}</span>
@@ -68,7 +71,7 @@ VIEWS.servers = function () {
   const from = (list, f) => list.length ? ` · from ${f(list[0])}` : '';
   return `<div class="srvpage"><div><p class="loc-pick">Location: ${pickLoc}</p>
     <p class="muted">${c.name} is a ${costTier(c)} location: power $${c.kwh.toFixed(2)}/kWh, space ×${c.rent}, transit ×${c.tr}. Rented prices here ×${lm.toFixed(2)}.</p>
-    <p class="muted">Offers are for <b>${FAC[l.fac].name}</b>: each building has its own upstream hosts and dedicated providers, so another datacenter in ${c.name} may sell different hardware.</p>
+    <p class="muted">Offers are for <b>${FAC[l.fac].name}</b>: each building has its own upstream hosts and dedicated providers, so another datacenter in ${c.name} may sell different hardware.</p>${catBar()}
     ${foldSec('resell', `Reseller space in ${FAC[l.fac].name}`, `${nodes.length} node(s)${from(nodes, n => `$${n.perGb.toFixed(2)}/GB`)}`, `<div class="grid">${resell}</div>`)}
     ${foldSec('rented', `Rented dedicated in ${FAC[l.fac].name}`, S.stage < 1 ? 'locked' : `${offers.length} offer(s)${from(offers, r => `${money(r.mo)}/mo`)}`, `<div class="grid">${rented}</div>`)}
     ${foldSec('build', 'Build your own', S.stage < 2 ? 'locked' : `${l.racks} rack(s) here`, S.stage < 2 ? `<div class="grid">${locked('Server builder, racks and power', 2)}</div>` : builder(l, imp))}

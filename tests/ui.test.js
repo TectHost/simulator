@@ -73,3 +73,17 @@ test('the city drawer shows one tab at a time and every tab renders', () => {
   assert.match(g("A.sel('hel'), A.dtab('move'), cityPanel()"), /Pick your first location|Expand to/, 'a tab a city does not have falls back to its first');
   assert.match(g("A.dtab('city'), cityPanel()"), /Hardware import/);
 });
+
+test('servers tab: plan tags filter by every chosen category and clear', () => {
+  const { g } = setup('fra', { stage: 2 });
+  g("A.resell(pickResell(32)); S.servers.push({ id: 901, name: 'Weak', loc: S.locs[0].id, sto: 'sata', st: 1, ram: 1, used: 0, kind: 'rent', cpuName: '', cores: '', ramType: '', disks: '' })");
+  const cats = g("Object.keys(CATS).filter(k => !fits(S.servers.find(s => s.id === 901), k))");
+  assert.match(g('VIEWS.servers()'), /<b>Weak<\/b>/);
+  g(`A.catF('${cats[0]}')`);
+  const v = g('VIEWS.servers()');
+  assert.doesNotMatch(v, /<b>Weak<\/b>/);
+  assert.match(v, /Clear filters/);
+  g("A.catF('')");
+  assert.match(g('VIEWS.servers()'), /<b>Weak<\/b>/);
+  assert.equal(g('catF.length'), 0);
+});

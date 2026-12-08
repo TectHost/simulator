@@ -35,6 +35,7 @@ addLang('es', 'Español', {
     'Only empty servers can be removed; move their clients first. Owned servers sell for 40%.': 'Solo se pueden quitar servidores vacíos; mueve antes a sus clientes. Los propios se venden por el 40%.',
     'No servers yet. Buy one on the left.': 'Aún no hay servidores. Compra uno a la izquierda.', 'Go to map': 'Ir al mapa', 'Open a location on the Map first.': 'Primero abre una ubicación en el Mapa.',
     'shared': 'compartido', 'Rent': 'Alquilar', 'Owned': 'Propio', 'Rented': 'Alquilado', 'Reseller': 'Revendedor', 'Bought ×': 'Comprado ×',
+    'Showing servers that fit:': 'Mostrando servidores aptos para:', 'Clear filters': 'Quitar filtros',
     'Move clients & cancel': 'Mover clientes y cancelar', 'No room to move clients': 'No hay sitio para mover clientes',
     'Build server': 'Montar servidor', 'No rack space/power': 'Sin espacio/potencia en rack', 'Rent rack': 'Alquilar rack', 'Return rack': 'Devolver rack',
     'CPU': 'CPU', 'Storage': 'Almacenamiento', 'Summary': 'Resumen', 'Price': 'Precio', 'Parts': 'Piezas', 'Hardware index': 'Índice de hardware', 'Size': 'Tamaño',

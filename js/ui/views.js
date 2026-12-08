@@ -1,5 +1,7 @@
 // One function per tab; each returns the tab's HTML.
-const catTags = s => Object.keys(CATS).filter(k => fits(s, k)).map(k => tag(CATS[k].name)).join('');
+let catF = []; // Servers tab category filter (view only, not saved): show servers that fit every chosen category
+const catOk = s => catF.every(k => fits(s, k));
+const catTags = s => Object.keys(CATS).filter(k => fits(s, k)).map(k => btn('catF', k, CATS[k].name, true, 'tag' + (catF.includes(k) ? ' on' : ''))).join('');
 const specLine = s => `${s.cpuName} · ${s.cores}<br>${s.ram} GB ${s.ramType} · ${s.disks}<br><span class="muted">CPU score ${s.st}</span>`;
 const chg = v => `<span class="${v >= 1 ? 'good' : 'bad'}">${v >= 1 ? '+' : ''}${Math.round((v - 1) * 100)}%</span>`;
 // saved games with load/delete buttons: Business tab and the boot picker

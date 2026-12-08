@@ -160,6 +160,9 @@ button.flhead { width: calc(100% + 24px); }
 #tut .tut p { margin: 6px 0 0; font-size: 13px; }
 .opts button.bought { outline: 2px solid var(--gold); outline-offset: -2px; }
 button.tag.bought { color: var(--gold); border: 1px solid var(--gold); padding: 1px 6px; font: 11px 'Silkscreen', monospace; vertical-align: middle; }
+button.tag:not(.bought) { font: 11px 'JetBrains Mono', monospace; box-shadow: none; }
+button.tag.on { color: var(--edge); background: var(--grass); border-color: var(--grass); }
+.catbar button.tag { font-size: 12px; padding: 3px 8px; }
 button.tag.bought:hover { color: var(--red); border-color: var(--red); }
 
 /* dashboard charts (js/ui/charts.js): square marks, recessive axes, text in HTML around the SVG */

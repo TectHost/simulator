@@ -8,7 +8,7 @@ function srvStatus(s) {
 
 function bidbay(l, imp) {
   if (S.stage < 2) return `<div class="grid">${locked('BidBay used hardware', 2)}</div>`;
-  const cards = cheapest(S.bidbay?.items ?? [], usedPrice).map(it => {
+  const cards = cheapest((S.bidbay?.items ?? []).filter(it => catOk({ st: CPUS[it.cpu].st, sto: it.sto, ram: it.ram })), usedPrice).map(it => {
     const c = CPUS[it.cpu], sto = STORAGE[it.sto], up = usedPrice(it) * imp, room = rackFits(l, it.cpu, it.ram), [t, odds] = oddsTier(it.fix);
     return `<div class="card"><h3>${c.name} · ${it.ram} GB</h3><span class="muted"><b translate="no">${it.seller}</b> · ${it.rating}% positive</span><br>
       ${c.cores} · ${c.ch}<br>${it.ram} GB ${c.ramType} · ${DRIVES}x ${sto.name} ${sto.kind}<br><span class="muted">CPU score ${c.st}</span>
