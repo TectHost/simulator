@@ -175,7 +175,7 @@ function daily() {
     for (const [k] of trUnits(l)) if (Math.random() < CARRIERS[k].down * (1 - .15 * S.staff.neteng)) down[k] = 1;
     const capNow = bwCap(l, down) + cableSpare(l), names = Object.keys(down).map(k => CARRIERS[k].name).join(', ');
     const big = 3 + Math.min(8, Math.round(use * 4));
-    if (Math.random() < FAC[l.fac].risk + c.risk) { hitRep(big, `${c.name}: facility outage!`); slaBreach(l); lostAt(l, OUTAGE_LOSS, `the outage in ${c.name}`); }
+    if (Math.random() < outageRisk(l)) { hitRep(big, `${c.name}: facility outage!`); slaBreach(l); lostAt(l, OUTAGE_LOSS, `the outage in ${c.name}`); }
     else if (capNow === 0) { hitRep(big, `${c.name}: all transit down (${names})!`); slaBreach(l); lostAt(l, OUTAGE_LOSS, `${c.name} went offline`); }
     else if (use > capNow) {
       hitRep(2, `${c.name}: network congested${names ? ` (${names} down)` : ''}.`); slaBreach(l);

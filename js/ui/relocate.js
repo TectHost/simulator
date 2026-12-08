@@ -40,6 +40,7 @@ Object.assign(A, {
       const from = FAC[l.fac].name;
       S.money -= cost; pop(-cost);
       l.fac = f; l.racks = q.racks;
+      if (F.type === 'own') l.red = 0; // redundancy in your own building has to be built
       for (const k of q.drop) delete l.tr[k];
       log(`<span class="good">Moved ${c.name}</span> from ${from} to ${F.name}${how === 'live' ? ' with no downtime' : ''}.`);
       toast(`Moved <b>${c.name}</b> to ${F.name}`, 'build');

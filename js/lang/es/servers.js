@@ -1,6 +1,13 @@
 // Spanish: map, city drawer, private cables, moving datacenter, Servers tab and builder. Format: see js/core/i18n.js.
 addLang('es', 'Español', {
   exact: {
+    // power redundancy
+    'Power redundancy': 'Redundancia eléctrica', 'Single feed': 'Una sola acometida', 'One power feed, no backup': 'Una acometida eléctrica, sin respaldo',
+    'A+B power feeds': 'Acometidas A+B', 'Two independent feeds to every rack': 'Dos acometidas independientes en cada rack',
+    'N+1 UPS and generators': 'SAI y generadores N+1', 'Battery bridge and a spare diesel generator': 'Baterías puente y un generador diésel de reserva',
+    '2N full redundancy': 'Redundancia 2N completa', 'Every power and cooling path doubled': 'Cada ruta de energía y refrigeración duplicada',
+    'Billed by the datacenter per rack.': 'El datacenter lo cobra por rack.',
+    'Your own building: you pay for the whole plant, so it costs more. Downgrading refunds nothing.': 'Tu propio edificio: pagas toda la instalación, así que cuesta más. Bajar de nivel no devuelve nada.',
     // map
     'Cost level:': 'Nivel de coste:', '$ cheap': '$ barato', '$$$ pricey': '$$$ caro', 'Reset': 'Centrar', 'Drag or WASD to move · wheel to zoom': 'Arrastra o WASD para moverte · rueda para zoom',
     'Cost level': 'Nivel de coste', 'Space cost': 'Coste del espacio', 'Transit price': 'Precio del tránsito', 'Hardware import': 'Importación de hardware',
@@ -38,6 +45,9 @@ addLang('es', 'Español', {
     'No room to move these clients': 'No hay sitio para mover a estos clientes', 'Move and cancel': 'Mover y cancelar', 'Open': 'Abrir',
   },
   pat: {
+    '{}/mo · -{}% outages': '{0}/mes · -{1}% caídas', '{}/mo · build {}': '{0}/mes · construir {1}', '{}/mo · build {} · -{}% outages': '{0}/mes · construir {1} · -{2}% caídas',
+    'Build for {}': 'Construir por {0}', 'Outage chance here: {}%/day': 'Probabilidad de caída aquí: {0}%/día',
+    '{}: power redundancy set to {}.': '{0}: redundancia eléctrica cambiada a {1}.',
     // map
     'Red pin: network over {}%, add IP transit': 'Pin rojo: red por encima del {0}%, añade tránsito IP', '{} location(s) · coverage {}': '{0} ubicación(es) · cobertura {1}',
     'Private cables unlock at {}.': 'Los cables privados se desbloquean en {0}.', '{} (index {})': '{0} (índice {1})', '${}/kWh': '${0}/kWh',

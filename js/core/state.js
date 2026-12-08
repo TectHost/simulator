@@ -51,6 +51,9 @@ const online = s => !s.down && !s.broken; // not under repair or bought broken (
 // ---- money ----
 const kwhPrice = l => city(l.city).kwh * S.market.power[city(l.city).reg] * FAC[l.fac].pue;
 const rentMult = l => city(l.city).rent;
+const isOwn = l => FAC[l.fac].type === 'own';
+const redMo = (l, i = l.red ?? 0) => REDUNDANCY[i].mo * Math.max(1, l.racks) * (isOwn(l) ? OWN_RED : 1);
+const outageRisk = l => (FAC[l.fac].risk + city(l.city).risk) * (1 - REDUNDANCY[l.red ?? 0].cut);
 const expandMult = F => F.type === 'own' ? 1 : 1 + EXPAND * S.locs.length;
 const openCost = (F, c) => F.open * c.rent * expandMult(F);
 const srvW = s => s.kind === 'own' ? CPUS[s.cpu].w + s.ram * .375 + 40 : 0;
@@ -94,7 +97,7 @@ function costs() {
   c.Cables = sum(S.cables, cableMo);
   for (const [k, n] of Object.entries(S.staff)) c.Staff += STAFF[k].mo * n;
   c.Marketing = sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].mo);
-  c.Services = sum(S.locs, l => DDOS[l.ddos].mo) + BACKUPS[S.backups].perGb * usedAll() + PANELS[S.panel].perSrv * S.servers.length;
+  c.Services = sum(S.locs, l => DDOS[l.ddos].mo + redMo(l)) + BACKUPS[S.backups].perGb * usedAll() + PANELS[S.panel].perSrv * S.servers.length;
   return c;
 }
 const monthlyCosts = () => sum(Object.values(costs()), x => x);

@@ -53,6 +53,15 @@ const STAFF = {
   sales: { name: 'Sales & community', mo: 3500, max: 5, desc: 'Each adds +10% sign-ups.' },
 };
 
+// Power redundancy per location. cut: share of outages avoided. Rented datacenters sell it per rack/mo (mo);
+// in your own facility you build the plant yourself (up, one-time) and run it at OWN_RED x the monthly price.
+const REDUNDANCY = [
+  { name: 'Single feed', cut: 0, mo: 0, up: 0, desc: 'One power feed, no backup' },
+  { name: 'A+B power feeds', cut: .4, mo: 120, up: 15000, desc: 'Two independent feeds to every rack' },
+  { name: 'N+1 UPS and generators', cut: .65, mo: 300, up: 60000, desc: 'Battery bridge and a spare diesel generator' },
+  { name: '2N full redundancy', cut: .85, mo: 700, up: 180000, desc: 'Every power and cooling path doubled' },
+];
+const OWN_RED = 2.5;
 // gbps: attack size the tier absorbs; the rest has to fit in spare transit or the location goes down (ddosAttack in sim.js)
 const DDOS = [
   { name: 'None', mo: 0, gbps: 0, rep: 0 },

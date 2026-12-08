@@ -44,7 +44,7 @@ Hits are multiplied by `(1 − backup cut) × (1 − 0.1 × sysadmins)`.
 ## Incidents (daily)
 | Event | Chance | Effect |
 |---|---|---|
-| Facility outage (per location with traffic) | facility risk + city risk | rep −(3 + min(8, round(Gbps × 4))) |
+| Facility outage (per location with traffic) | (facility risk + city risk) × (1 − redundancy cut; `REDUNDANCY` in business.js: 0 / .4 / .65 / .85) | rep −(3 + min(8, round(Gbps × 4))) |
 | Carrier down (per carrier unit) | carrier `down` × (1 − 0.15 × net engineers) | capacity lost that day; all down = outage |
 | Congestion | traffic > remaining capacity | rep −2 |
 | Hardware fault (owned or rented server) | 0.3% owned (half with ECC, double if bought used), 0.15% rented | a `FAULTS` type: owned pay parts × hardware index; 0-3 days offline, see below |
