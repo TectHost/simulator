@@ -73,3 +73,11 @@ test('dashboard trend keeps one point a day for the last 90 days, and old saves 
   assert.equal(g('S.trend.at(-1).d'), g('day()'));
   assert.match(g('VIEWS.dash()'), /Cash, last 90 days/);
 });
+
+test('equally close locations share new customers instead of the first filling up', () => {
+  const { g } = setup('fra', { stage: 1 });
+  g(`A.resell(pickResell(32)); A.sel('ams'); A.open(facilitiesIn('ams')[0][0]); S.at = S.locs[1].id; A.resell(pickResell(32));
+    let x = 0; Math.random = () => (x = (x * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 400 && S.customers.length < 8; i++) newCustomer();`);
+  const [a, b] = g('S.locs.map(l => S.customers.filter(c => c.loc === l.id).length)');
+  assert.ok(a > 0 && b > 0, `fra ${a}, ams ${b}`);
+});

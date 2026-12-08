@@ -33,10 +33,12 @@ function newCustomer() {
   const cat = pickWeighted(cats), reg = pickWeighted(Object.entries(REGIONS).map(([r, [, w]]) => [r, w]));
   const ram = pick(CATS[cat].sizes), name = `${pick(N1)}${pick(N2)} ${pick(N3)}`;
   if (Math.random() > bestChance(reg)) { S.far++; return; } // too much latency, went to a competitor
-  const order = [...S.locs].sort((a, b) => signChance(reg, b) - signChance(reg, a));
-  for (const l of order) {
-    const srv = S.servers.find(s => s.loc === l.id && online(s) && s.ram - s.used >= ram && fits(s, cat));
-    if (!srv) continue;
+  const ok = s => online(s) && s.ram - s.used >= ram && fits(s, cat);
+  const room = S.locs.map(l => [l, signChance(reg, l), sum(S.servers.filter(s => s.loc === l.id && ok(s)), s => s.ram - s.used)]).filter(e => e[2] > 0);
+  // locations about as close as the best one share the customer by free room, so equally good sites fill together
+  const best = Math.max(0, ...room.map(e => e[1])), near = room.filter(e => e[1] >= best * .9);
+  if (near.length) {
+    const l = pickWeighted(near.map(e => [e[0], e[2]])), srv = S.servers.find(s => s.loc === l.id && ok(s));
     srv.used += ram;
     netAlert(l);
     S.customers.push({ id: S.nid++, name, cat, ram, reg, price: S.plans[cat].price, sid: srv.id, loc: l.id, since: day() });

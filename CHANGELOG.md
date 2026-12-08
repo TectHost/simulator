@@ -29,6 +29,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - Stage upgrades need more customers: Rented Dedicated 100 (was 25), Colocation 400 (was 150), Datacenter Operator 3,000 (was 1,500). Prices are unchanged.
 
 ### Fixed
+- New customers no longer all pile into one location: datacenters about as close to a player (within 10% sign-up chance, e.g. Frankfurt and Amsterdam, or Ashburn and Miami) now share them by free room, instead of the first one filling up before the other gets any.
 - The map no longer hides Asia and Oceania behind the city drawer: zoomed out, the whole world (Sydney included) now fits next to the drawer.
 - The inbox mail list and the server list in the Servers tab no longer jump back to the top every time the game updates (every in-game day or after any click).
 - Servers with a contract client could not be cancelled when no single other server had room for the whole contract. Contract RAM now splits over several servers in the same location, as it does when the contract is signed.
