@@ -5,6 +5,13 @@ addLang('es', 'Español', {
     'Hide': 'Ocultar', 'Show': 'Mostrar',
     'Status': 'Estado', 'Transit': 'Tránsito', 'Protect': 'Protección', 'Datacenters': 'Datacenters', 'City': 'Ciudad',
     'Network quality': 'Calidad de red', 'Outage chance': 'Probabilidad de caída',
+    // core network and outage table (js/ui/redundancy.js)
+    'Core network': 'Red troncal', 'Single core switch': 'Un solo switch troncal', 'One switch stack: if it dies, the location is offline': 'Una sola pila de switches: si muere, la ubicación se cae',
+    'Dual core switches': 'Switches troncales duplicados', 'Two switches with failover links: one can die without downtime': 'Dos switches con enlaces de conmutación: uno puede morir sin cortes',
+    'Outages': 'Caídas', 'Cause': 'Causa', 'Share': 'Proporción', 'Lasts': 'Dura', 'Protection here': 'Protección aquí', 'not absorbed': 'sin absorber', 'failover only': 'solo failover',
+    'Failover: with Offsite replicated backups (Business tab), customers of a downed location are restored on free room at your other locations.':
+      'Failover: con copias replicadas fuera del sitio (pestaña Empresa), los clientes de una ubicación caída se restauran en el hueco libre de tus otras ubicaciones.',
+    'sysadmins': 'administradores de sistemas', 'second carrier on a separate fiber path': 'segundo operador por una ruta de fibra separada', 'dual core switches': 'switches troncales duplicados',
     // power redundancy
     'Power redundancy': 'Redundancia eléctrica', 'Single feed': 'Una sola acometida', 'One power feed, no backup': 'Una acometida eléctrica, sin respaldo',
     'A+B power feeds': 'Acometidas A+B', 'Two independent feeds to every rack': 'Dos acometidas independientes en cada rack',
@@ -53,7 +60,13 @@ addLang('es', 'Español', {
     '{}/mo · absorbs {#}% of power and cooling failures': '{0}/mes · absorbe el {1}% de los fallos eléctricos y de refrigeración', '{}/mo · build {}': '{0}/mes · construir {1}',
     '{}/mo · build {} · absorbs {#}% of power and cooling failures': '{0}/mes · construir {1} · absorbe el {2}% de los fallos eléctricos y de refrigeración',
     'If {} fails: network at {#}%. {}': 'Si {0} cae: red al {1}%. {2}', 'If {} fails: offline. {}': 'Si {0} cae: sin conexión. {1}',
-    'Build for {}': 'Construir por {0}', 'Outage chance here: {}%/day': 'Probabilidad de caída aquí: {0}%/día',
+    'Build for {}': 'Construir por {0}',
+    '{}/mo · absorbs {#}% of core switch failures': '{0}/mes · absorbe el {1}% de los fallos del switch troncal', '{#}% absorbed': '{0}% absorbido', '{#}-{#}h': '{0}-{1} h',
+    '{} sysadmin(s), {#}% each (Staff tab)': '{0} administrador(es), {1}% cada uno (pestaña Equipo)', '{} paid carrier(s), 2+ needed (Transit tab)': '{0} operador(es) de pago, hacen falta 2+ (pestaña Tránsito)',
+    'Offline chance here: {#}%/day, about {#} times a year': 'Probabilidad de caída aquí: {0}%/día, unas {1} veces al año',
+    'Failover: offsite backups restore {#}% of the customers here at your other locations while it is down.': 'Failover: las copias fuera del sitio restauran el {0}% de los clientes de aquí en tus otras ubicaciones mientras está caída.',
+    '{}: offsite backups restored {#}% of its customers at your other locations.': '{0}: las copias fuera del sitio restauraron el {1}% de sus clientes en tus otras ubicaciones.',
+    '{}: core network set to {}.': '{0}: red troncal cambiada a {1}.',
     '{}: power redundancy set to {}.': '{0}: redundancia eléctrica cambiada a {1}.',
     // map
     'Red pin: network over {}%, add IP transit': 'Pin rojo: red por encima del {0}%, añade tránsito IP', '{} location(s) · coverage {}': '{0} ubicación(es) · cobertura {1}',

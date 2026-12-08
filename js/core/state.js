@@ -53,11 +53,15 @@ const kwhPrice = l => city(l.city).kwh * S.market.power[city(l.city).reg] * FAC[
 const rentMult = l => city(l.city).rent;
 const isOwn = l => FAC[l.fac].type === 'own';
 const redMo = (l, i = l.red ?? 0) => REDUNDANCY[i].mo * Math.max(1, l.racks) * (isOwn(l) ? OWN_RED : 1);
-// facility incidents a day (any cause), and the share of them that redundancy can absorb
+// facility incidents a day (any cause); each cause has a guard that absorbs a share of it (INCIDENTS, js/core/outages.js)
 const baseRisk = l => FAC[l.fac].risk + city(l.city).risk;
-const RED_SHARE = sum(Object.values(INCIDENTS).filter(x => x.red), x => x.w) / sum(Object.values(INCIDENTS), x => x.w);
+const paidCarriers = l => Object.keys(l.tr).filter(k => l.tr[k] > 0).length;
+const GUARDS = { red: l => REDUNDANCY[l.red ?? 0].cut, core: l => NETCORE[l.core ?? 0].cut,
+  staff: () => Math.min(.8, SYSADMIN_CATCH * S.staff.sysadmin), paths: l => paidCarriers(l) >= 2 ? PATHS_CUT : 0 };
+const guardOf = (l, x) => x.guard ? GUARDS[x.guard](l) : 0;
+const INC_W = sum(Object.values(INCIDENTS), x => x.w), RED_SHARE = sum(Object.values(INCIDENTS).filter(x => x.guard === 'red'), x => x.w) / INC_W;
 // chance a day that the location actually goes offline
-const outageRisk = l => baseRisk(l) * (1 - REDUNDANCY[l.red ?? 0].cut * RED_SHARE);
+const outageRisk = l => baseRisk(l) * (1 - sum(Object.values(INCIDENTS), x => x.w * guardOf(l, x)) / INC_W);
 const expandMult = F => F.type === 'own' ? 1 : 1 + EXPAND * S.locs.length;
 const openCost = (F, c) => F.open * c.rent * expandMult(F);
 const srvW = s => s.kind === 'own' ? CPUS[s.cpu].w + s.ram * .375 + 40 : 0;
@@ -101,7 +105,7 @@ function costs() {
   c.Cables = sum(S.cables, cableMo);
   for (const [k, n] of Object.entries(S.staff)) c.Staff += STAFF[k].mo * n;
   c.Marketing = sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].mo);
-  c.Services = sum(S.locs, l => DDOS[l.ddos].mo + redMo(l)) + BACKUPS[S.backups].perGb * usedAll() + PANELS[S.panel].perSrv * S.servers.length;
+  c.Services = sum(S.locs, l => DDOS[l.ddos].mo + redMo(l) + NETCORE[l.core ?? 0].mo) + BACKUPS[S.backups].perGb * usedAll() + PANELS[S.panel].perSrv * S.servers.length;
   return c;
 }
 const monthlyCosts = () => sum(Object.values(costs()), x => x);

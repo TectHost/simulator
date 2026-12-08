@@ -21,7 +21,7 @@ const CATS = {
 const CHURN = { base: .009, elastic: 3, fresh: 1.3, loyal: .7 };
 // a price rise hits existing customers at the next bill; leave chance = rise × 0.8 + share above market × 0.4 (max 90%), × tenure and rep like churn
 // share of a location's (non-contract) customers that cancel: per outage day, and per congested day at 100% overload
-const OUTAGE_LOSS = .1, LAG_LOSS = .03;
+const OUTAGE_LOSS = .22, LAG_LOSS = .03, HURT_MIN = .25; // HURT_MIN: share of a full day's damage even a short outage does
 // each location you already have adds 75% to the move-in of the next one (2nd ×1.75, 3rd ×2.5, 4th ×3.25). Own facilities are exempt.
 const EXPAND = .75;
 const NET_WARN = .85; // network alert threshold
@@ -48,7 +48,7 @@ const MKT = {
 
 const STAFF = {
   support: { name: 'Support agents (remote)', mo: 1500, max: 30, desc: 'Raise reputation. Each handles ~500 customers with a ticket system; you handle the first 150 yourself.' },
-  sysadmin: { name: 'Sysadmins', mo: 6000, max: 10, desc: 'Each cuts reputation loss from outages and failures by 10%.' },
+  sysadmin: { name: 'Sysadmins', mo: 6000, max: 10, desc: 'Each cuts reputation loss from outages and failures by 10% and stops 8% of botched maintenance.' },
   neteng: { name: 'Network engineers', mo: 8000, max: 5, desc: 'Each cuts carrier outage chance by 15%.' },
   sales: { name: 'Sales & community', mo: 3500, max: 5, desc: 'Each adds +10% sign-ups.' },
 };
@@ -63,15 +63,22 @@ const REDUNDANCY = [
 ];
 const OWN_RED = 2.5;
 // What takes a facility down (js/core/outages.js). w: share of incidents, roughly as in industry outage surveys (power leads, then
-// cooling, network and human error); h: [min, max] hours offline, usually near min; red: power redundancy can absorb it
+// cooling, network and human error); h: [min, max] hours offline, usually near min; guard: what can absorb it (GUARDS in state.js)
 const INCIDENTS = {
-  power: { name: 'power failure', w: 40, h: [1, 8], red: true },
-  cooling: { name: 'cooling failure', w: 15, h: [2, 10], red: true },
-  fabric: { name: 'core switch failure', w: 15, h: [.5, 4] },
-  human: { name: 'botched maintenance', w: 15, h: [.5, 3] },
-  fiber: { name: 'fiber cut outside the building', w: 10, h: [3, 12] },
+  power: { name: 'power failure', w: 40, h: [1, 8], guard: 'red' },
+  cooling: { name: 'cooling failure', w: 15, h: [2, 10], guard: 'red' },
+  fabric: { name: 'core switch failure', w: 15, h: [.5, 4], guard: 'core' },
+  human: { name: 'botched maintenance', w: 15, h: [.5, 3], guard: 'staff' },
+  fiber: { name: 'fiber cut outside the building', w: 10, h: [3, 12], guard: 'paths' },
   fire: { name: 'fire alarm and gas suppression', w: 5, h: [6, 24] },
 };
+// core network per location: dual switches absorb most core switch failures. mo: per location
+const NETCORE = [
+  { name: 'Single core switch', mo: 0, cut: 0, desc: 'One switch stack: if it dies, the location is offline' },
+  { name: 'Dual core switches', mo: 300, cut: .9, desc: 'Two switches with failover links: one can die without downtime' },
+];
+const SYSADMIN_CATCH = .08, PATHS_CUT = .75; // per sysadmin: botched changes caught in review (max 80%); 2+ paid carriers: fiber cuts routed around
+const FAILOVER = .8; // offsite backups restore this share of a downed location's customers elsewhere (as room allows); the rest notice
 const CARRIER_HOURS = [.5, 8]; // a failed carrier: BGP trouble or a fiber cut, minutes to a working day
 // gbps: attack size the tier absorbs; the rest has to fit in spare transit or the location goes down (ddosAttack in sim.js)
 const DDOS = [

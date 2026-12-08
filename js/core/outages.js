@@ -1,31 +1,45 @@
 // Daily incidents at each location: a facility outage with a cause (INCIDENTS), or carriers failing (CARRIERS.down).
-// Each lasts some hours, and the damage (reputation, customers leaving) grows with them: a 1-hour blip costs far less than a blackout.
-// Power redundancy absorbs power and cooling failures; the rest of your transit carries the traffic when a carrier fails, if it has room.
+// Each lasts some hours, and the damage (reputation, customers leaving) grows with them, though even a short one is noticed.
+// Every cause but fire has a guard that can absorb it (GUARDS in state.js): power redundancy, dual core switches, sysadmins, 2+ carriers.
+// What gets through is softened by failover: offsite backups restore customers on free room at your other locations.
 
 const hoursOf = ([a, b]) => Math.round((a + (b - a) * Math.random() ** 2) * 2) / 2; // usually short, now and then long
-const hurt = h => clamp(h / 12, .15, 1); // share of a full day's damage; 12 hours or more is the whole thing
+const hurt = h => clamp(HURT_MIN + h / 12, HURT_MIN, 1); // share of a full day's damage: any outage is noticed, 12 hours or more is the whole thing
 const hrs = h => `${h}h`;
+// who absorbed an incident, for the log
+const GUARD_WHO = { red: l => REDUNDANCY[l.red ?? 0].name, core: () => 'dual core switches', staff: () => 'sysadmins', paths: () => 'second carrier on a separate fiber path' };
+
+// share of a location's customers that offsite backups bring back up at your other locations while it is down
+function failover(l) {
+  const used = sum(srvAt(l), s => s.used);
+  if (S.backups < 2 || !used) return 0;
+  return FAILOVER * Math.min(1, sum(S.servers.filter(s => s.loc !== l.id && online(s)), s => s.ram - s.used) / used); // shortcut: ignores which plan fits where
+}
+
+// a location offline for h hours: reputation, SLA credits and customers lost, less what failover saves
+function offline(l, h, msg, why, big) {
+  const saved = failover(l), k = hurt(h) * (1 - saved);
+  hitRep(Math.max(1, Math.round(big * k)), msg);
+  if (saved) log(`<span class="good">${city(l.city).name}: offsite backups restored ${pct(saved)} of its customers at your other locations.</span>`);
+  slaBreach(l);
+  lostAt(l, OUTAGE_LOSS * k, why);
+}
 
 function incidents(l) {
   const c = city(l.city).name, use = bwUsed(l), big = 3 + Math.min(8, Math.round(use * 4));
   if (Math.random() < baseRisk(l)) {
-    const x = INCIDENTS[pickWeighted(Object.entries(INCIDENTS).map(([k, v]) => [k, v.w]))], red = REDUNDANCY[l.red ?? 0];
-    if (x.red && Math.random() < red.cut) return log(`<span class="good">${c}: ${x.name}, but your ${red.name} kept every server running.</span>`);
+    const x = INCIDENTS[pickWeighted(Object.entries(INCIDENTS).map(([k, v]) => [k, v.w]))];
+    if (x.guard && Math.random() < guardOf(l, x)) return log(`<span class="good">${c}: ${x.name}, but your ${GUARD_WHO[x.guard](l)} kept every server running.</span>`);
     const h = hoursOf(x.h);
-    hitRep(Math.max(1, Math.round(big * hurt(h))), `${c}: ${x.name}, offline for ${hrs(h)}!`);
-    slaBreach(l);
-    return lostAt(l, OUTAGE_LOSS * hurt(h), `the ${x.name} in ${c}`);
+    return offline(l, h, `${c}: ${x.name}, offline for ${hrs(h)}!`, `the ${x.name} in ${c}`, big);
   }
   const down = {};
   for (const [k] of trUnits(l)) if (Math.random() < CARRIERS[k].down * (1 - .15 * S.staff.neteng)) down[k] = 1;
   const names = Object.keys(down).map(k => CARRIERS[k].name).join(', ');
   if (!names) return;
   const h = hoursOf(CARRIER_HOURS), capNow = bwCap(l, down) + cableSpare(l);
-  if (capNow === 0) {
-    hitRep(Math.max(1, Math.round(big * hurt(h))), `${c}: all transit down for ${hrs(h)} (${names})!`);
-    slaBreach(l);
-    lostAt(l, OUTAGE_LOSS * hurt(h), `${c} went offline`);
-  } else if (use > capNow) {
+  if (capNow === 0) offline(l, h, `${c}: all transit down for ${hrs(h)} (${names})!`, `${c} went offline`, big);
+  else if (use > capNow) {
     hitRep(Math.max(1, Math.round(2 * hurt(h))), `${c}: ${names} down for ${hrs(h)}, the rest of your transit ran at ${pct(use / capNow)}.`);
     slaBreach(l);
     lostAt(l, LAG_LOSS * Math.min(3, use / capNow) * hurt(h), `lag in ${c}`); // the more overloaded, the more leave

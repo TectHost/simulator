@@ -34,3 +34,24 @@ test('one carrier failing with room on the others reroutes; the worst carrier is
   g('L.tr = {}');
   assert.equal(g('worstCarrier(L).load'), Infinity); // the shared uplink alone: losing it is offline
 });
+
+test('dual core switches absorb a core switch failure', () => {
+  const { g } = setup('fra');
+  g('L = S.locs[0]; L.core = 1; S.rep = 60');
+  g(seq([0, .6, 0])); // facility incident, third cause (core switch: 40 + 15 < 60 <= 70), absorbed
+  g('incidents(L)');
+  assert.equal(g('S.rep'), 60);
+  assert.match(g('S.log[0]'), /core switch failure, but your dual core switches kept every server running/);
+});
+
+test('every guard together leaves only fire and the unabsorbed rest; offsite backups fail over to free room elsewhere', () => {
+  const { g } = setup('fra', { stage: 1 });
+  g('L = S.locs[0]; L.red = 3; L.core = 1; L.tr = { mid: 1, gtx: 1 }; S.staff.sysadmin = 10');
+  const left = 1 - (55 * 1 + 15 * .9 + 15 * .8 + 10 * .75) / 100; // fire (5%) and what each guard misses
+  assert.ok(Math.abs(g('outageRisk(L) / baseRisk(L)') - left) < 1e-9);
+  g("A.resell(pickResell(32)); A.sel('ams'); A.open(facilitiesIn('ams')[0][0]); S.at = S.locs[1].id; A.resell(pickResell(32))");
+  g('S.servers[0].used = 64'); // pretend: twice the free room at Amsterdam is in use at Frankfurt
+  assert.equal(g('failover(L)'), 0); // no offsite backups yet
+  g('S.backups = 2');
+  assert.ok(Math.abs(g('failover(L)') - g('FAILOVER') * g('(S.servers[1].ram - S.servers[1].used) / 64')) < 1e-9);
+});
