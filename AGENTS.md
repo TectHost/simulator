@@ -58,12 +58,14 @@ Details: [docs/architecture.md](docs/architecture.md). Economy formulas: [docs/e
   written for players (what they will notice, with numbers), not for developers. Refactors and test-only changes need no entry.
 
 ## Releasing a version
-1. In CHANGELOG.md rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add a new empty `## [Unreleased]` above it, and add the version to the link list at the bottom.
-   Set `VERSION` in `js/core/state.js` to the same number: it shows at the bottom of the Settings menu, and `tests/changelog.test.js` fails if they differ.
+1. Make sure everything for the version is under `## [Unreleased]` in CHANGELOG.md, then push.
    Bump the minor version (0.5.0 → 0.6.0) for new features, the patch (0.5.0 → 0.5.1) for fixes only. Major stays 0 until the game is "done".
-2. Commit and push, then create a GitHub release with the tag `vX.Y.Z`. `.github/workflows/release-notes.yml` copies that section into the release description
-   (without one it uses `## [Unreleased]`). To refill an existing release: Actions → "Release notes from changelog" → Run workflow, with the tag.
-   The repository uses SHA-256 commit ids, so workflows can't use `actions/checkout`; read files through `gh api` instead.
+2. Create a GitHub release with the tag `X.Y.Z` (a leading `v` also works). `.github/workflows/release-notes.yml` then:
+   puts the Unreleased notes in the release description, renames them to `## [X.Y.Z] - date` under a new empty Unreleased, adds the link at the bottom,
+   and sets `VERSION` in `js/core/state.js` (shown in the Settings menu; `tests/changelog.test.js` checks it). Pull afterwards: it commits to the default branch.
+   If the changelog already has a `## [X.Y.Z]` section, that is used and nothing is committed.
+   To refill an existing release: Actions → "Release notes from changelog" → Run workflow, with the tag.
+   The repository uses SHA-256 commit ids, so workflows can't use `actions/checkout`; read and write files through `gh api` instead.
 
 ## Adding content
 - City: add a row to `CITIES`, a `[kwh, rent, tr]` entry to `PRICES` in `js/data/world.js` and a code to `METRO` in `js/data/facilities.js`.

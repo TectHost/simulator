@@ -1,5 +1,7 @@
 # When a GitHub release is published, its description becomes that version's section of CHANGELOG.md.
 # Tag v1.2.3 (or 1.2.3) reads the "## [1.2.3]" section, from the changelog as it is at that tag.
+# If there is none, it uses "## [Unreleased]" and then files those notes as "## [1.2.3] - date" on the default branch
+# and sets VERSION in js/core/state.js to 1.2.3 (two commits by github-actions).
 name: Release notes from changelog
 
 on:
@@ -23,6 +25,7 @@ jobs:
       - name: Copy the changelog section into the release
         env:
           GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$TAG" -H "Accept: application/vnd.github.raw" > CHANGELOG.md
@@ -34,10 +37,31 @@ jobs:
           if ! has; then
             # the changelog was not renamed for this release yet: use what is waiting under Unreleased
             section Unreleased > notes.md
-            has && echo "::warning::No '## [$ver]' section in CHANGELOG.md at $TAG: used '## [Unreleased]'. Rename it to '## [$ver]' for the next release."
+            from=Unreleased
           fi
           if ! has; then
             echo "::error::CHANGELOG.md at $TAG has no '## [$ver]' section and Unreleased is empty. Add the notes, then edit or recreate the release."
             exit 1
           fi
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
+
+          # The notes came from Unreleased: move them under the version on the default branch and bump the game's VERSION.
+          [ "${from:-}" = Unreleased ] || exit 0
+          api="repos/$GITHUB_REPOSITORY/contents"
+          get() { mkdir -p "$(dirname "$1")"; gh api "$api/$1?ref=$BRANCH" -H "Accept: application/vnd.github.raw" > "$1"; }
+          put() { # commit the local copy of file $1 to the branch, message $2
+            sha=$(gh api "$api/$1?ref=$BRANCH" --jq .sha)
+            gh api -X PUT "$api/$1" -f message="$2" -f branch="$BRANCH" -f sha="$sha" -f content="$(base64 -w0 "$1")" > /dev/null
+          }
+          get CHANGELOG.md
+          if grep -qF "## [$ver]" CHANGELOG.md; then echo "$BRANCH already has a '## [$ver]' section"; exit 0; fi
+          awk -v v="$ver" -v t="$TAG" -v d="$(date -u +%F)" '
+            $0 == "## [Unreleased]" { print; print ""; print "## [" v "] - " d; next }
+            index($0, "[Unreleased]: ") == 1 { print "[Unreleased]: ../../compare/" t "...HEAD"; print "[" v "]: ../../releases/tag/" t; next }
+            { print }' CHANGELOG.md > moved.md
+          mv moved.md CHANGELOG.md
+          put CHANGELOG.md "docs: changelog for $TAG"
+          get js/core/state.js
+          sed -i "s/^const VERSION = '[^']*'/const VERSION = '$ver'/" js/core/state.js
+          put js/core/state.js "chore: version $ver"
+          echo "Moved Unreleased to '## [$ver]' and set VERSION = '$ver' on $BRANCH"

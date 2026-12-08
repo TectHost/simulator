@@ -3,8 +3,8 @@
 Every change to the game is listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/).
 
-New entries go under **Unreleased**. Publishing a GitHub release tagged `vX.Y.Z` copies the matching `## [X.Y.Z]` section
-into the release description (`.github/workflows/release-notes.yml`).
+New entries go under **Unreleased**. Publishing a GitHub release tagged `X.Y.Z` puts the Unreleased notes in the release description,
+then moves them here under `## [X.Y.Z]` and sets the game version (`.github/workflows/release-notes.yml`).
 
 ## [Unreleased]
 
@@ -69,9 +69,9 @@ into the release description (`.github/workflows/release-notes.yml`).
 ### Added
 - First playable version: run a Minecraft hosting company on a world map.
 
-[Unreleased]: ../../compare/v0.5.0...HEAD
-[0.5.0]: ../../releases/tag/v0.5.0
-[0.4.0]: ../../releases/tag/v0.4.0
-[0.3.0]: ../../releases/tag/v0.3.0
-[0.2.0]: ../../releases/tag/v0.2.0
-[0.1.0]: ../../releases/tag/v0.1.0
+[Unreleased]: ../../compare/0.5.0...HEAD
+[0.5.0]: ../../releases/tag/0.5.0
+[0.4.0]: ../../releases/tag/0.4.0
+[0.3.0]: ../../releases/tag/0.3.0
+[0.2.0]: ../../releases/tag/0.2.0
+[0.1.0]: ../../releases/tag/0.1.0
