@@ -41,7 +41,9 @@ function biome(lon, lat, j) {
 
 // drawn once (LAND_SC px a block) into one pixel buffer and shown as one pixelated image: far lighter than an SVG shape per block.
 // The PNG encodes in the background (toBlob); until it is ready the map shows plain ocean.
-let landURL; // undefined: not started, null: encoding, '': no canvas (headless tests), else the image URL
+// The map is rebuilt from HTML on every render, so the <image> is one node made once and moved into each new map (mountLand):
+// a fresh <image> would make the browser fetch and decode the ~44 MB picture again before it can paint.
+let landURL, landEl; // landURL undefined: not started, null: encoding, '': no canvas (headless tests), else the image URL
 const LAND_SC = 3; // 3 px a block keeps the 1 px seam and the image (about 4300 x 2500) small enough to draw at boot
 // '#rrggbb' to a canvas pixel, k darkens; shortcut: assumes a little-endian CPU (ABGR words), true of every browser platform today
 const px = (h, k = 1) => { const n = parseInt(h.slice(1), 16), ch = s => Math.round((n >> s & 255) * k); return (255 << 24 | ch(0) << 16 | ch(8) << 8 | ch(16)) >>> 0; };
@@ -73,10 +75,17 @@ function land() {
       }
     }
     g.putImageData(img, 0, 0);
-    cv.toBlob(b => { // short blob URL, so re-renders stay cheap
+    cv.toBlob(b => {
       landURL = URL.createObjectURL(b);
-      document.querySelectorAll('image.land').forEach(e => e.setAttribute('href', landURL));
+      landEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+      for (const [k, v] of Object.entries({ href: landURL, width: MW, height: MH, preserveAspectRatio: 'none' })) landEl.setAttribute(k, v);
+      landEl.decode?.().catch(() => {}); // decode now, off the click that opens the map
+      mountLand();
     });
   }
-  return landURL === '' ? '' : `<image class="land" ${landURL ? `href="${landURL}" ` : ''}width="${MW}" height="${MH}" preserveAspectRatio="none"/>`;
+}
+// put the land image under the current map's #world group (the wrap-around <use> copies follow it)
+function mountLand() {
+  const w = landEl && document.getElementById('world');
+  if (w && landEl.parentNode !== w) w.prepend(landEl);
 }

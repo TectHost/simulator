@@ -33,6 +33,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - Stage upgrades need more customers: Rented Dedicated 100 (was 25), Colocation 400 (was 150), Datacenter Operator 3,000 (was 1,500). Prices are unchanged.
 
 ### Fixed
+- Switching to the Map tab no longer lags: the browser used to decode the whole land picture (about 44 MB) again on every switch, every click on the map and every in-game day. It now keeps one decoded copy.
 - The map opens without a pause: the terrain draws about 4x faster (about 0.13s instead of 0.56s) and starts right after the game loads, so it is usually ready before you open the Map tab.
 - Server builder CPU scores now match their clock speeds, so some builds land in the right plan: Ryzen 5 7600X 93 → 95 (Premium with NVMe, like the 7700X), EPYC 9124 74 → 80 (Standard with an SSD, like the EPYC 9654), EPYC 9175F 92 → 96 (Premium with NVMe). Also EPYC 4564P 98 → 100 (same chip as the Ryzen 9 7950X) and Xeon Silver 4510 62 → 72. Servers you already built keep their old score.
 - Arctic land no longer jumps straight from tundra to snow: a new frost band (snow patches over tundra) blends them, and Greenland lost the straight line on its east coast where the ice sheet used to end.

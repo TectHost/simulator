@@ -98,7 +98,7 @@ function mapView() {
   })).join('');
   const regions = Object.entries(REGIONS).map(([r, [n]]) => `<div class="reg"><span>${n}</span>${bar(bestChance(r), false)}</div>`).join('');
   return `<div class="mapwrap">
-    <svg class="map" preserveAspectRatio="xMidYMid meet"><g id="world">${land()}${cableLayer()}</g>${COPIES.filter(Boolean).map(dx => `<use href="#world" x="${dx}"/>`).join('')}${draftLine()}${pins}</svg>
+    <svg class="map" preserveAspectRatio="xMidYMid meet"><g id="world">${cableLayer()}</g>${COPIES.filter(Boolean).map(dx => `<use href="#world" x="${dx}"/>`).join('')}${draftLine()}${pins}</svg>
     <div class="hud card ${hudMin ? 'min' : ''}"><h3>Network ${btn('hud', '', hudMin ? 'Show' : 'Hide', true, 'hudbtn')}</h3><div class="hudbody"><small class="muted">Cost level: <span class="t1">$ cheap</span> · <span class="t2">$$</span> · <span class="t3">$$$ pricey</span><br>Red pin: network over ${NET_WARN * 100}%, add IP transit</small><br>${S.locs.length} location(s) · coverage ${pct(coverage())}${regions}</div>
       <div class="mapctl">${btn('zoom', 1.4, '+')}${btn('zoom', .7, '-')}${btn('zoom', 0, 'Reset')}</div>
       <small class="muted">Drag or WASD to move · wheel to zoom</small>${cableHud()}</div>
