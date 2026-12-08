@@ -59,6 +59,7 @@ Details: [docs/architecture.md](docs/architecture.md). Economy formulas: [docs/e
 
 ## Releasing a version
 1. In CHANGELOG.md rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add a new empty `## [Unreleased]` above it, and add the version to the link list at the bottom.
+   Set `VERSION` in `js/core/state.js` to the same number: it shows at the bottom of the Settings menu, and `tests/changelog.test.js` fails if they differ.
    Bump the minor version (0.5.0 → 0.6.0) for new features, the patch (0.5.0 → 0.5.1) for fixes only. Major stays 0 until the game is "done".
 2. Commit and push, then create a GitHub release with the tag `vX.Y.Z`. `.github/workflows/release-notes.yml` copies that section into the release description
    (the job fails if the section is missing).

@@ -10,6 +10,7 @@ into the release description (`.github/workflows/release-notes.yml`).
 
 ### Added
 - This changelog, and a workflow that copies each version's notes into its GitHub release.
+- The game version shows at the bottom of the Settings menu.
 
 ## [0.5.0] - 2026-12-08
 
