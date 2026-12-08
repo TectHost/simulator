@@ -6,7 +6,7 @@ module.exports = (days, start) => `
 const bestResell = (gb, k) => cheapest(resellAt(loc(S.at)).filter(r => r.ram === gb && grade(r) === k), r => r.mo / r.st)[0]?.id; // best price per CPU score
 const freeFor = k => S.servers.filter(s => fits(s, k)).reduce((n, s) => n + s.ram - s.used, 0);
 const needy = () => cheapest(GRADES, freeFor)[0];
-const BUILD = { pre: { cpu: 'r9x', ram: 192, sto: 'nvme' }, std: { cpu: 'r5x', ram: 128, sto: 'nvme' }, bud: { cpu: 'r5x', ram: 128, sto: 'hdd' } };
+const BUILD = { pre: { cpu: 'r9x', ram: 192, sto: 'nvme' }, std: { cpu: 'r5x', ram: 128, sto: 'sata' }, bud: { cpu: 'r5x', ram: 128, sto: 'hdd' } };
 A.sel(${JSON.stringify(start)}); A.open(goodBudget(${JSON.stringify(start)})); for (const k of GRADES) A.resell(bestResell(16, k));
 A.panel(1);
 // what a player comparing buildings picks: a budget colo with the cheapest non-HDD reseller node, decent carriers breaking ties

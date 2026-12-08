@@ -32,6 +32,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - The world map has 4x the detail: blocks are a quarter degree instead of half, so coastlines, islands and lakes are sharper. You can zoom in to 40x (was 24x).
 
 ### Fixed
+- Server builder CPU scores now match their clock speeds, so some builds land in the right plan: Ryzen 5 7600X 93 → 95 (Premium with NVMe, like the 7700X), EPYC 9124 74 → 80 (Standard with an SSD, like the EPYC 9654), EPYC 9175F 92 → 96 (Premium with NVMe). Also EPYC 4564P 98 → 100 (same chip as the Ryzen 9 7950X) and Xeon Silver 4510 62 → 72. Servers you already built keep their old score.
 - Arctic land no longer jumps straight from tundra to snow: a new frost band (snow patches over tundra) blends them, and Greenland lost the straight line on its east coast where the ice sheet used to end.
 - Zoomed out, the map no longer shows an uneven grid of dark lines over the land: it now scales down smoothly and only shows sharp blocks once you zoom in.
 - New customers no longer all pile into one location: datacenters about as close to a player (within 10% sign-up chance, e.g. Frankfurt and Amsterdam, or Ashburn and Miami) now share them by free room, instead of the first one filling up before the other gets any.

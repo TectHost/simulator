@@ -97,18 +97,18 @@ const RENTED = [
 
 // parts for servers you own (Colocation stage+). ch: chassis, w: CPU watts
 const CPUS = {
-  r5x: { name: 'Ryzen 5 7600X', cores: '6C/12T @ 5.3 GHz', ramType: 'DDR5-5200', st: 93, w: 105, cost: 200, maxRam: 128, ch: '1U' },
+  r5x: { name: 'Ryzen 5 7600X', cores: '6C/12T @ 5.3 GHz', ramType: 'DDR5-5200', st: 95, w: 105, cost: 200, maxRam: 128, ch: '1U' },
   xe24: { name: 'Xeon E-2488', cores: '8C/16T @ 5.6 GHz', ramType: 'DDR5-4800 ECC', st: 96, w: 95, cost: 600, maxRam: 128, ch: '1U', ecc: true },
   r93d: { name: 'Ryzen 9 9950X3D', cores: '16C/32T @ 5.7 GHz', ramType: 'DDR5-5600', st: 112, w: 170, cost: 700, maxRam: 192, ch: '1U' },
   e45: { name: 'EPYC 4584PX', cores: '16C/32T @ 5.7 GHz', ramType: 'DDR5-5600 ECC', st: 104, w: 120, cost: 700, maxRam: 192, ch: '1U', ecc: true },
-  xs4: { name: 'Xeon Silver 4510', cores: '12C/24T @ 4.1 GHz', ramType: 'DDR5-4400 RDIMM', st: 62, w: 150, cost: 900, maxRam: 512, ch: '1U', ecc: true },
-  e91: { name: 'EPYC 9124', cores: '16C/32T @ 3.7 GHz', ramType: 'DDR5-4800 RDIMM', st: 74, w: 200, cost: 1100, maxRam: 768, ch: '1U', ecc: true },
-  e9f: { name: 'EPYC 9175F', cores: '16C/32T @ 5.0 GHz', ramType: 'DDR5-6000 RDIMM', st: 92, w: 320, cost: 4200, maxRam: 1536, ch: '2U', ecc: true },
+  xs4: { name: 'Xeon Silver 4510', cores: '12C/24T @ 4.1 GHz', ramType: 'DDR5-4400 RDIMM', st: 72, w: 150, cost: 900, maxRam: 512, ch: '1U', ecc: true },
+  e91: { name: 'EPYC 9124', cores: '16C/32T @ 3.7 GHz', ramType: 'DDR5-4800 RDIMM', st: 80, w: 200, cost: 1100, maxRam: 768, ch: '1U', ecc: true },
+  e9f: { name: 'EPYC 9175F', cores: '16C/32T @ 5.0 GHz', ramType: 'DDR5-6000 RDIMM', st: 96, w: 320, cost: 4200, maxRam: 1536, ch: '2U', ecc: true },
   x8: { name: 'Xeon Platinum 8580', cores: '60C/120T @ 4.0 GHz', ramType: 'DDR5-5600 RDIMM', st: 72, w: 350, cost: 10000, maxRam: 2048, ch: '2U', ecc: true, stage: 3 },
   r7x: { name: 'Ryzen 7 7700X', cores: '8C/16T @ 5.4 GHz', ramType: 'DDR5-5200', st: 95, w: 105, cost: 250, maxRam: 128, ch: '1U' },
   r9x: { name: 'Ryzen 9 7950X', cores: '16C/32T @ 5.7 GHz', ramType: 'DDR5-5200', st: 100, w: 170, cost: 480, maxRam: 192, ch: '1U' },
   r99x: { name: 'Ryzen 9 9950X', cores: '16C/32T @ 5.7 GHz', ramType: 'DDR5-5600', st: 110, w: 170, cost: 580, maxRam: 192, ch: '1U' },
-  e4: { name: 'EPYC 4564P', cores: '16C/32T @ 5.7 GHz', ramType: 'DDR5-5200 ECC', st: 98, w: 170, cost: 700, maxRam: 192, ch: '1U', ecc: true },
+  e4: { name: 'EPYC 4564P', cores: '16C/32T @ 5.7 GHz', ramType: 'DDR5-5200 ECC', st: 100, w: 170, cost: 700, maxRam: 192, ch: '1U', ecc: true },
   x6: { name: 'Xeon Gold 6430', cores: '32C/64T @ 3.4 GHz', ramType: 'DDR5-4400 RDIMM', st: 70, w: 270, cost: 2100, maxRam: 1024, ch: '2U', ecc: true },
   e9: { name: 'EPYC 9454', cores: '48C/96T @ 3.8 GHz', ramType: 'DDR5-4800 RDIMM', st: 78, w: 290, cost: 4500, maxRam: 1536, ch: '2U', ecc: true },
   e96: { name: 'EPYC 9654', cores: '96C/192T @ 3.7 GHz', ramType: 'DDR5-4800 RDIMM', st: 80, w: 360, cost: 8000, maxRam: 3072, ch: '2U', ecc: true, stage: 3 },
