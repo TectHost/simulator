@@ -48,6 +48,16 @@ document.addEventListener('input', e => {
 });
 // the menu closes on any click outside it
 document.addEventListener('click', e => { if (!e.target.closest('#settings')) $('#settingsMenu')?.classList.remove('on'); });
+// Settings > Mail: hide kinds of email (MAIL_KINDS in mail.js); their effects still apply
+Object.assign(A, {
+  mailPrefs() {
+    modal({
+      title: 'Mailbox', ok: 'Save', body: 'Hidden emails never reach your inbox. SLA credits, renewals and statements still happen.',
+      fields: Object.entries(MAIL_KINDS).map(([name, label]) => ({ name, label, value: mailOff[name] ? 'off' : 'on', options: [['on', 'Show'], ['off', 'Hide']] })),
+      onOk(v) { for (const k in MAIL_KINDS) mailOff[k] = v[k] === 'off'; localStorage.setItem(MAIL_KEY, JSON.stringify(mailOff)); },
+    });
+  },
+});
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, audioInit, { once: true }));
 
 // [midi note, start offset s, length s, wave, volume]

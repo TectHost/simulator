@@ -1,5 +1,11 @@
 // Inbox: client deals with requirements, contracts, SLA penalties and monthly statements.
-function mail(from, subject, body, deal) {
+// emails the player can hide from Settings (kept per browser, like the audio settings)
+const MAIL_KINDS = { deal: 'New hosting requests', contract: 'Contract renewals and endings', sla: 'SLA breach notices', bank: 'Monthly bank statements' };
+const MAIL_KEY = 'mchost-mail-off', mailOff = JSON.parse(localStorage.getItem(MAIL_KEY) || '{}');
+
+// kind: a MAIL_KINDS key, or none for mail that always arrives
+function mail(from, subject, body, deal, kind) {
+  if (mailOff[kind]) return;
   S.mail.unshift({ id: S.nid++, day: day(), from, subject, body, deal, read: false });
   S.mail.length = Math.min(S.mail.length, 60);
   toast(`New email: <b>${subject}</b>`, 'mail');
@@ -34,7 +40,7 @@ function maybeDeal() {
     `Hi ${esc(S.name)} team,\n\nWe're ${client}, ${k.about}. We're looking for a new host and would like:\n` +
     needs.map(n => `- ${n}`).join('\n') +
     `\n\nWe can pay $${deal.price.toFixed(2)}/GB per month (${money(deal.ram * deal.price)}/mo) on a ${deal.months}-month contract.` +
-    ` Please answer by day ${deal.deadline}.\n\nThanks,\n${person}`, deal);
+    ` Please answer by day ${deal.deadline}.\n\nThanks,\n${person}`, deal, 'deal');
 }
 
 // which of your locations can take the deal, and what is missing
@@ -89,10 +95,10 @@ function dailyMail() {
     if (day() < k.until) continue;
     if (Math.random() < clamp(S.rep / 100 + .1, .2, .9)) {
       k.until += k.months * 30;
-      mail(k.client, 'Contract renewed', `We're happy with the service and renewed for another ${k.months} months. Thanks!`);
+      mail(k.client, 'Contract renewed', `We're happy with the service and renewed for another ${k.months} months. Thanks!`, null, 'contract');
     } else {
       endContract(k);
-      mail(k.client, 'Contract ended', `Our contract has ended and we decided to move on. Thanks for hosting us.`);
+      mail(k.client, 'Contract ended', `Our contract has ended and we decided to move on. Thanks for hosting us.`, null, 'contract');
     }
   }
   maybeDeal();
@@ -103,6 +109,6 @@ function slaBreach(l) {
   for (const k of S.contracts.filter(k => k.loc === l.id)) {
     const credit = k.ram * k.price * .1;
     S.ledger.cost += credit;
-    mail(k.client, 'SLA breach: service credit applied', `Our servers in ${city(l.city).name} had problems today. Per our SLA we've applied a ${money(credit)} credit to this month's bill. Please make sure it doesn't happen again.`);
+    mail(k.client, 'SLA breach: service credit applied', `Our servers in ${city(l.city).name} had problems today. Per our SLA we've applied a ${money(credit)} credit to this month's bill. Please make sure it doesn't happen again.`, null, 'sla');
   }
 }

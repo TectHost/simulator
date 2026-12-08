@@ -46,6 +46,10 @@ addLang('es', 'Español', {
     'Import failed': 'No se pudo importar', 'This file is not a game save.': 'Este archivo no es una partida guardada.', 'The file could not be read.': 'No se pudo leer el archivo.',
     'This save contains code that is not allowed.': 'Esta partida contiene código no permitido.', 'The browser has no room left to store this save.': 'El navegador no tiene espacio para guardar esta partida.',
     'Save imported': 'Partida importada',
+    'Mail': 'Correo', 'Choose': 'Elegir', 'Choose which emails reach your inbox': 'Elige qué correos llegan a tu bandeja', 'Mailbox': 'Bandeja de entrada',
+    'Save': 'Guardar', 'Show': 'Mostrar', 'Hide': 'Ocultar', 'New hosting requests': 'Nuevas solicitudes de hosting',
+    'Contract renewals and endings': 'Renovaciones y fin de contratos', 'SLA breach notices': 'Avisos de incumplimiento del SLA', 'Monthly bank statements': 'Extractos bancarios mensuales',
+    'Hidden emails never reach your inbox. SLA credits, renewals and statements still happen.': 'Los correos ocultos no llegan a tu bandeja. Las compensaciones del SLA, las renovaciones y los extractos siguen ocurriendo.',
     'Playing': 'Jugando', 'Load': 'Cargar', 'New game': 'Partida nueva',
     // finance
     'Repay $1,000': 'Devolver $1,000', 'Repay all': 'Devolverlo todo', 'Your first statement arrives at the end of month 1.': 'Tu primer extracto llega a final del mes 1.',

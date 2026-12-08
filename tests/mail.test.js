@@ -99,6 +99,18 @@ test('a deal for a city shows that location, even when another one meets more ch
   assert.equal(g('dealCheck(d).rows[0][1]'), true);
 });
 
+test('Settings > Mail hides a kind of email and remembers it', () => {
+  const { g, store } = setup('dal');
+  g('A.mailPrefs()');
+  g("dlg.onOk({ deal: 'on', contract: 'on', sla: 'off', bank: 'on' })");
+  assert.equal(JSON.parse(store['mchost-mail-off']).sla, true);
+  const n = g('S.mail.length');
+  g("mail('X', 'sla', '', null, 'sla')");
+  assert.equal(g('S.mail.length'), n, 'hidden kind does not arrive');
+  g("mail('X', 'bank', '', null, 'bank'); mail('X', 'plain', '')");
+  assert.equal(g('S.mail.length'), n + 2);
+});
+
 test('inbox: delete one email or clear all read ones; open offers are kept', () => {
   const { g } = setup('dal');
   g(`S.mail = []; mail('A', 'read note', ''); mail('B', 'unread note', ''); mail('C', 'offer', '', ${deal()}); mail('D', 'done offer', '', ${deal(", status: 'declined'")})`);

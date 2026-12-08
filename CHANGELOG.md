@@ -9,6 +9,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ## [Unreleased]
 
 ### Added
+- Settings > Mail: choose which emails reach your inbox. You can hide new hosting requests, contract renewals and endings, SLA breach notices and monthly bank statements. Hidden emails still take effect (credits, renewals, payday), and the choice is remembered in this browser.
 - Scrollbars match the game's look: square, dark track and a bevelled block thumb that turns green on hover.
 - This changelog, and a workflow that copies each version's notes into its GitHub release.
 - The game version shows at the bottom of the Settings menu.

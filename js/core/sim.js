@@ -216,7 +216,7 @@ Profit: ${money(profit)}
 New balance: ${money(S.money)}` +
     (S.money < 0 ? `
 
-Your account is overdrawn. Below ${money(-2500)} we will close it.` : ''));
+Your account is overdrawn. Below ${money(-2500)} we will close it.` : ''), null, 'bank');
   if (S.money < -2500) { S.over = true; speed = 0; log('<span class="bad">Bankrupt.</span> The bank closed your account.'); }
 }
 
