@@ -59,3 +59,12 @@ test('BidBay: a working listing is cheaper than new; a broken one is repaired or
   g(`Object.assign(${s}, { broken: 'cpu', fix: .05 }); delete ${s}.down; A.fix(${s}.id); dlg.onOk({})`);
   assert.equal(g('S.servers.length'), n - 1, 'beyond repair: scrapped');
 });
+
+test('identical servers share one fleet card; offline ones stay single', () => {
+  const { g } = rack();
+  g("S.build = { cpu: 'r5x', ram: 64, sto: 'hdd' }; A.build()");
+  assert.equal(g('srvGroups(srvAt(loc(S.at))).length'), 1, 'three identical servers, one card');
+  assert.match(g('VIEWS.servers()'), /×3/);
+  g("S.servers[2].down = { fault: 'ram', days: 1 }");
+  assert.equal(g('srvGroups(srvAt(loc(S.at))).map(x => x.length).sort().join()'), '1,2');
+});

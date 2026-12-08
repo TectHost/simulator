@@ -21,6 +21,24 @@ function stockTable() {
     <p class="muted">Red: no room for the biggest plan of that category. Gold: room for fewer than 3.</p>`);
 }
 
+// identical servers (same model, kind and monthly cost) share one fleet card; offline ones stay single for their repair button
+const baseName = s => s.name.replace(/ #\d+$/, '');
+const srvGroups = list => Object.values(list.reduce((m, s) => {
+  const key = online(s) ? [baseName(s), s.kind, Math.round(srvMo(s))].join('|') : s.id;
+  (m[key] ||= []).push(s); return m;
+}, {}));
+// the remove button acts on one server of the group: an empty one if any (sell/cancel), else the least used (move its clients)
+function srvCard(g) {
+  const s = g[0], n = g.length, used = sum(g, x => x.used), ram = sum(g, x => x.ram);
+  const x = g.find(x => !x.used) ?? cheapest(g, x => x.used)[0], plan = x.used && migrationPlan(x);
+  return `<div class="srv" title="${s.cpuName} · ${s.cores} · ${s.ramType} · ${s.disks}">
+    <div class="srvtop"><span class="led${online(s) ? '' : ' off'}"></span><b>${n > 1 ? `${baseName(s)} <span class="t2">×${n}</span>` : s.name}</b><span>${money(sum(g, srvMo))}/mo</span></div>
+    <small class="muted">${s.kind === 'own' ? 'Owned' : s.kind === 'rent' ? 'Rented' : 'Reseller'} · CPU score ${s.st} · ${STORAGE[s.sto].kind}</small>
+    ${used}/${ram} GB ${bar(used / ram)}<div class="tags">${catTags(s)}</div>${srvStatus(s)}
+    ${!x.used ? btn('drop', x.id, x.kind === 'own' ? `Sell ${money(x.up * .4)}` : 'Cancel')
+      : btn('migrate', x.id, plan ? 'Move clients & cancel' : 'No room to move clients', !!plan)}</div>`;
+}
+
 VIEWS.servers = function () {
   if (!S.locs.length) return `<p class="card tip">Open a location on the Map first. ${btn('go', 'map', 'Go to map', true, 'primary')}</p>`;
   const l = loc(S.at) || S.locs[0]; S.at = l.id;
@@ -43,12 +61,7 @@ VIEWS.servers = function () {
     const used = list.reduce((n, s) => n + s.used, 0), ram = list.reduce((n, s) => n + s.ram, 0), mo = list.reduce((n, s) => n + srvMo(s), 0);
     return `<section class="fleetloc ${x.id === l.id ? 'cur' : ''}"><button class="flhead" data-act="fold" data-arg="${k}" aria-expanded="${!fold[k]}"><h3><i>${fold[k] ? '+' : '-'}</i>${city(x.city).name}</h3><span class="muted">${FAC[x.fac].name}</span>
       <span>${list.length} server(s) · ${used}/${ram} GB</span><b>${money(mo)}/mo</b></button>${bar(used / ram)}<div class="tags">${stockTags(x)}</div>
-      ${fold[k] ? '' : `<div class="srvs">${list.map(s => `<div class="srv" title="${s.cpuName} · ${s.cores} · ${s.ramType} · ${s.disks}">
-      <div class="srvtop"><span class="led${online(s) ? '' : ' off'}"></span><b>${s.name}</b><span>${money(srvMo(s))}/mo</span></div>
-      <small class="muted">${s.kind === 'own' ? 'Owned' : s.kind === 'rent' ? 'Rented' : 'Reseller'} · CPU score ${s.st} · ${STORAGE[s.sto].kind}</small>
-      ${s.used}/${s.ram} GB ${bar(s.used / s.ram)}<div class="tags">${catTags(s)}</div>${srvStatus(s)}
-      ${s.used === 0 ? btn('drop', s.id, s.kind === 'own' ? `Sell ${money(s.up * .4)}` : 'Cancel')
-        : btn('migrate', s.id, migrationPlan(s) ? 'Move clients & cancel' : 'No room to move clients', !!migrationPlan(s))}</div>`).join('')}</div>`}</section>`;
+      ${fold[k] ? '' : `<div class="srvs">${srvGroups(list).map(srvCard).join('')}</div>`}</section>`;
   }).join('');
   const aside = `<aside class="fleet card">${stockTable()}<h2>Fleet (${S.servers.length})</h2>${fleet || '<p class="muted">No servers yet. Buy one on the left.</p>'}
     <p class="muted">Only empty servers can be removed; move their clients first. Owned servers sell for 40%.</p></aside>`;
