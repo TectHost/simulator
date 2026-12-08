@@ -58,14 +58,25 @@ table.tight button { padding: 1px 7px; }
 
 /* header settings menu (audio, language) and nav badges */
 /* opens centred over a dimmed page like a dialog; clicking the dim area closes it (audio.js) */
-#settingsMenu { display: none; position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 30; width: min(370px, calc(100% - 32px)); padding: 16px; }
+#settingsMenu { display: none; position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 30; width: min(620px, calc(100% - 32px)); padding: 0; }
+/* browser-style tab strip: the active tab joins the panel below it */
+.stabs { display: flex; gap: 4px; padding: 8px 8px 0; background: var(--edge); }
+.stabs button { font-family: 'Silkscreen', monospace; padding: 8px 16px; color: var(--mute); background: var(--panel2); border-bottom: 0; box-shadow: none; }
+.stabs button.on { color: var(--grass); background: var(--panel); }
+.stabs button:active:not(:disabled) { transform: none; box-shadow: none; }
+.stabs .sclose { margin-left: auto; align-self: center; margin-bottom: 8px; padding: 4px 10px; font-family: inherit; }
+.spane { min-height: 300px; padding: 20px 24px; }
+.spane > p:first-child { margin: 0 0 14px; }
+.spane .vol { margin: 10px 0; }
+.srow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.srow button:not(.on) { color: var(--mute); }
 #settingsMenu.on { display: block; }
 header:has(#settingsMenu.on) { z-index: 15; }
 #settings:has(#settingsMenu.on)::before { content: ''; position: fixed; inset: 0; z-index: 29; background: rgba(10,11,9,.7); }
 .vol { display: grid; grid-template-columns: 84px 52px 1fr 30px; gap: 8px; align-items: center; margin: 4px 0; }
 .vol b { font-family: 'Silkscreen', monospace; font-weight: 400; color: var(--grass); }
 .vol button:not(.on) { color: var(--mute); }
-.ver { margin: 8px 0 0; font-size: 11px; text-align: right; }
+.ver { margin: 0; padding: 0 12px 8px; font-size: 11px; text-align: right; }
 .vol .wide { grid-column: 2 / -1; } .vol .wide button { color: var(--text); }
 .vol i { font-style: normal; text-align: right; color: var(--mute); }
 .vol input { accent-color: var(--grass); width: 100%; }

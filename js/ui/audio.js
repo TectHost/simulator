@@ -48,14 +48,18 @@ document.addEventListener('input', e => {
 });
 // the menu closes on any click outside it, including the dimmed backdrop (#settings::before)
 document.addEventListener('click', e => { if (!e.target.closest('#settingsMenu, #settingsBtn')) $('#settingsMenu')?.classList.remove('on'); });
-// Settings > Mail: hide kinds of email (MAIL_KINDS in mail.js); their effects still apply
+// Settings tabs (static markup in index.html); Mail tab: hide kinds of email (MAIL_KINDS in mail.js), their effects still apply
+const mailKinds = () => Object.entries(MAIL_KINDS).map(([k, label]) =>
+  `<div class="srow"><span>${label}</span>${btn('mailKind', k, mailOff[k] ? 'Hidden' : 'Shown', true, mailOff[k] ? '' : 'on')}</div>`).join('');
 Object.assign(A, {
-  mailPrefs() {
-    modal({
-      title: 'Mailbox', ok: 'Save', body: 'Hidden emails never reach your inbox. SLA credits, renewals and statements still happen.',
-      fields: Object.entries(MAIL_KINDS).map(([name, label]) => ({ name, label, value: mailOff[name] ? 'off' : 'on', options: [['on', 'Show'], ['off', 'Hide']] })),
-      onOk(v) { for (const k in MAIL_KINDS) mailOff[k] = v[k] === 'off'; localStorage.setItem(MAIL_KEY, JSON.stringify(mailOff)); },
-    });
+  settingsTab(k) {
+    $$('#settingsMenu [data-pane]').forEach(p => { p.hidden = p.dataset.pane !== k; });
+    $$('.stabs [data-arg]').forEach(b => b.classList.toggle('on', b.dataset.arg === k));
+  },
+  mailKind(k) {
+    mailOff[k] = !mailOff[k];
+    localStorage.setItem(MAIL_KEY, JSON.stringify(mailOff));
+    $('#mailKinds').innerHTML = mailKinds();
   },
 });
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, audioInit, { once: true }));
