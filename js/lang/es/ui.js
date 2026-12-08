@@ -23,6 +23,9 @@ addLang('es', 'Español', {
     '. Without a domain you get 40% fewer sign-ups.': '. Sin dominio consigues un 40% menos de altas.',
     'Start over': 'Empezar de nuevo', 'Game over: you went bankrupt.': 'Fin de la partida: has quebrado.', 'Almost full, buy more servers!': '¡Casi lleno, compra más servidores!',
     'Room to grow.': 'Hay sitio para crecer.', 'You run your own datacenters. Max stage!': 'Tienes tus propios datacenters. ¡Etapa máxima!',
+    // profit per location (js/ui/pops.js)
+    'Profit per location': 'Beneficio por ubicación', 'Money in': 'Entra', 'Money out': 'Sale', 'Company-wide': 'Toda la empresa', 'Total profit': 'Beneficio total',
+    'Not tied to a location: staff, marketing and loan interest.': 'No ligado a una ubicación: equipo, marketing e intereses del préstamo.', 'Nothing yet': 'Nada todavía',
     'Earned': 'Ganado', '· Spent': '· Gastado', 'Paid out at month end:': 'Se paga a fin de mes:', 'Monthly run-rate': 'Ritmo mensual',
     'Lost (capacity/hardware)': 'Perdidos (capacidad/hardware)', 'Lost (too far)': 'Perdidos (demasiado lejos)', 'Next stage': 'Siguiente etapa',
     // plans and customers
@@ -77,6 +80,7 @@ addLang('es', 'Español', {
     'No running costs yet.': 'Aún no hay costes fijos.',
   },
   pat: {
+    '{} · {#} customers · margin {#}%': '{0} · {1} clientes · margen {2}%', '{} · {#} customers · margin -': '{0} · {1} clientes · margen -',
     // dashboard charts
     'Month {}: revenue {}': 'Mes {0}: ingresos {1}', 'Month {}: costs {}': 'Mes {0}: costes {1}', '· high {} · low {}': '· máximo {0} · mínimo {1}',
     'Month {#}': 'Mes {0}', 'Cash, last {#} days': 'Dinero, últimos {0} días', 'Customers, last {#} days': 'Clientes, últimos {0} días',

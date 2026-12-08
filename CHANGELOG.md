@@ -9,6 +9,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ## [Unreleased]
 
 ### Added
+- Dashboard: profit per location. Each location gets a card with its monthly profit and margin, what brings money in (each plan sold there, and contracts) and what takes it out (servers, power, space and racks, transit, protection, its half of each cable, and backups and panels for what it hosts), most profitable first. A last card shows the company-wide costs no location carries (staff, marketing, loan interest) and the total profit.
 - Servers tab: click a plan tag (Standard, Bedrock, Premium...) on any server to show only servers that fit it. Pick several to see only servers that fit all of them; click a chosen tag again or "Clear filters" to remove them. Filters reseller nodes, rented offers, BidBay listings and your fleet.
 - Power redundancy for each location, in the map drawer: A+B power feeds (absorb 40% of power and cooling failures), N+1 UPS and generators (65%) or 2N full redundancy (100%). Rented datacenters bill it per rack: $120, $300 or $700/mo. In your own facility you build it yourself ($15k, $60k or $180k, and upgrading pays only the difference), then run it at 2.5x the monthly price. The drawer shows the outage chance at that location.
 - Dashboard charts under Trends: cash and customers over the last 90 days, revenue against costs for the last 12 months, and what your monthly costs are spent on. Hover a day or bar to see its value. Cash and customer charts start filling from your next in-game day.
