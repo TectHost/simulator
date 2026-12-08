@@ -9,6 +9,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ## [Unreleased]
 
 ### Added
+- Scrollbars match the game's look: square, dark track and a bevelled block thumb that turns green on hover.
 - This changelog, and a workflow that copies each version's notes into its GitHub release.
 - The game version shows at the bottom of the Settings menu.
 

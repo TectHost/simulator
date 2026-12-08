@@ -12,6 +12,15 @@ h2, h3, .brand b, nav button, th { font-family: 'Silkscreen', monospace; font-we
 h2 { margin: 28px 0 12px; font-size: 18px; }
 h3 { margin: 0 0 8px; font-size: 14px; color: var(--grass); }
 
+/* blocky scrollbars: bevelled thumb like a button; Firefox only takes colors */
+::-webkit-scrollbar { width: 14px; height: 14px; }
+::-webkit-scrollbar-track { background: var(--edge); }
+::-webkit-scrollbar-thumb { background: #3a3f36; border: 2px solid var(--edge);
+  box-shadow: inset -2px -3px 0 rgba(0,0,0,.35), inset 2px 2px 0 rgba(255,255,255,.12); }
+::-webkit-scrollbar-thumb:hover { background: var(--grass-d); }
+::-webkit-scrollbar-corner { background: var(--edge); }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-color: #3a3f36 var(--edge); } }
+
 button { font: inherit; background: #3a3f36; color: var(--text); border: 2px solid var(--edge); padding: 5px 12px; cursor: pointer;
   box-shadow: inset -2px -3px 0 rgba(0,0,0,.35), inset 2px 2px 0 rgba(255,255,255,.12); transition: transform .06s, filter .15s; }
 button:hover:not(:disabled) { filter: brightness(1.2); }
