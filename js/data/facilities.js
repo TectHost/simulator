@@ -5,13 +5,14 @@
 // open: setup/deposit, fee: monthly presence (cross-connects, remote hands), rack: per 42U rack/mo,
 // kw: power budget per rack, pue: cooling overhead on every watt (power bill = watts x PUE x city $/kWh)
 const FAC_TYPES = {
-  budget: { label: 'Budget colo', open: 250, fee: 50, rack: 600, kw: 4, pue: 1.8, risk: .0055, sign: 1, net: .55, carriers: ['cheap', 'core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'he'] },
-  green: { label: 'Green campus', open: 1500, fee: 150, rack: 700, kw: 10, pue: 1.15, risk: .0028, sign: .9, net: .6, carriers: ['core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'tatra', 'ntx', 't1', 'retx', 'zay'] },
-  hotel: { label: 'Carrier hotel', open: 3000, fee: 400, rack: 1500, kw: 8, pue: 1.5, risk: .0011, sign: 1.1, net: .95, carriers: 'all' },
-  own: { label: 'Own facility', open: 400000, fee: 4000, rack: 0, kw: 20, pue: 1.2, risk: .0016, sign: 1.1, stage: 3, carriers: 'all' },
+  budget: { label: 'Budget colo', open: 250, fee: 50, rack: 600, kw: 4, pue: 1.8, paths: 0.8, risk: .0055, sign: 1, net: .55, carriers: ['cheap', 'core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'he'] },
+  green: { label: 'Green campus', open: 1500, fee: 150, rack: 700, kw: 10, pue: 1.15, paths: 0.9, risk: .0028, sign: .9, net: .6, carriers: ['core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'tatra', 'ntx', 't1', 'retx', 'zay'] },
+  hotel: { label: 'Carrier hotel', open: 3000, fee: 400, rack: 1500, kw: 8, pue: 1.5, paths: 0.98, risk: .0011, sign: 1.1, net: .95, carriers: 'all' },
+  own: { label: 'Own facility', open: 400000, fee: 4000, rack: 0, kw: 20, pue: 1.2, paths: 0.98, risk: .0016, sign: 1.1, stage: 3, carriers: 'all' },
 };
 
 // Fictional operators, loosely modelled on the kinds of companies that run real facilities.
+// paths: most of the fiber cuts outside the building that separate carriers can route around (how many separate fiber entrances it has)
 // price: multiplies open/fee/rack, risk: multiplies outage risk; pue/kw override the type; fmt 'code' names sites like "DA7"
 const OPERATORS = {
   equilux: { name: 'Equilux', type: 'hotel', price: 1.3, risk: .5, pue: 1.35, fmt: 'code', pro: 'Densest interconnection in the metro, premium brand', con: 'Most expensive racks in town',

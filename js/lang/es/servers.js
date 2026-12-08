@@ -66,7 +66,7 @@ addLang('es', 'Español', {
     'Build for {}': 'Construir por {0}',
     '{}/mo · absorbs {#}% of core switch failures': '{0}/mes · absorbe el {1}% de los fallos del switch troncal', '{#}% absorbed': '{0}% absorbido', '{}/mo · absorbs {#}% of fire alarms': '{0}/mes · absorbe el {1}% de las alarmas de incendio',
     '{}: fire detection set to {}.': '{0}: detección de incendios cambiada a {1}.', '{#}-{#}h': '{0}-{1} h',
-    '{} sysadmin(s), {#}% each (Staff tab)': '{0} administrador(es), {1}% cada uno (pestaña Equipo)', '{} paid carrier(s), 2+ needed (Transit tab)': '{0} operador(es) de pago, hacen falta 2+ (pestaña Tránsito)',
+    '{} sysadmin(s), {#}% each (Staff tab)': '{0} administrador(es), {1}% cada uno (pestaña Equipo)', '{} different paid carrier(s), each one more helps; this building allows up to {#}% (Transit tab)': '{0} operador(es) de pago distintos, cada uno más ayuda; este edificio permite hasta el {1}% (pestaña Tránsito)',
     'Offline chance here: {#}%/day, about {#} times a year': 'Probabilidad de caída aquí: {0}%/día, unas {1} veces al año',
     'Failover: offsite backups restore {#}% of the customers here at your other locations while it is down.': 'Failover: las copias fuera del sitio restauran el {0}% de los clientes de aquí en tus otras ubicaciones mientras está caída.',
     '{}: offsite backups restored {#}% of its customers at your other locations.': '{0}: las copias fuera del sitio restauraron el {1}% de sus clientes en tus otras ubicaciones.',

@@ -67,3 +67,14 @@ test('VESDA early smoke detection absorbs a fire alarm; staff "Let go" still wor
   g('S.staff.sysadmin = 2; A.fire("sysadmin")');
   assert.equal(g('S.staff.sysadmin'), 1); // the staff action of the same name is untouched
 });
+
+test('each different carrier routes around more fiber cuts, up to what the building allows; units of one carrier do not help', () => {
+  const { g } = setup('fra');
+  const paths = tr => g(`L = S.locs[0]; L.tr = ${tr}; GUARDS.paths(L)`);
+  assert.equal(paths('{ mid: 3 }'), 0);
+  assert.equal(paths('{ mid: 1, gtx: 1 }'), .75);
+  g("FAC[L.fac].paths = .98"); // as in a carrier hotel
+  assert.equal(paths('{ mid: 1, gtx: 1, core: 1 }'), 1 - .25 ** 2);
+  g("FAC[L.fac].paths = .8"); // a budget colo's one or two conduits
+  assert.equal(paths('{ mid: 1, gtx: 1, core: 1 }'), .8);
+});

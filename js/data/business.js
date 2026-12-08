@@ -82,7 +82,9 @@ const FIREDET = [
   { name: 'Ceiling smoke detectors', mo: 0, cut: 0, desc: 'By the time they trigger, the room floods with gas and every server stops' },
   { name: 'VESDA early smoke detection', mo: 200, cut: .7, desc: 'Air-sampling detectors warn while it is still a hot PSU, so staff pull it before the gas goes off' },
 ];
-const SYSADMIN_CATCH = .08, PATHS_CUT = .75; // per sysadmin: botched changes caught in review (max 80%); 2+ paid carriers: fiber cuts routed around
+// per sysadmin: botched changes caught in review (max 80%); each different paid carrier after the first routes around this share of the fiber cuts left,
+// up to the building's paths (2 carriers 75%, 3 94%, 4 98%); more units of one carrier share its fiber and add nothing
+const SYSADMIN_CATCH = .08, PATHS_CUT = .75;
 const FAILOVER = .8; // offsite backups restore this share of a downed location's customers elsewhere (as room allows); the rest notice
 const CARRIER_HOURS = [.5, 8]; // a failed carrier: BGP trouble or a fiber cut, minutes to a working day
 // gbps: attack size the tier absorbs; the rest has to fit in spare transit or the location goes down (ddosAttack in sim.js)

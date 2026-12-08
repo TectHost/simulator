@@ -22,7 +22,7 @@ const corePanel = l => addonPanel(l, NETCORE, 'core', 'Core network', 'core swit
 // every cause, how often and how long, and how much of it this location absorbs
 function outageTable(l) {
   const who = { red: REDUNDANCY[l.red ?? 0].name, core: NETCORE[l.core ?? 0].name, smoke: FIREDET[l.smoke ?? 0].name, staff: `${S.staff.sysadmin} sysadmin(s), ${pct(SYSADMIN_CATCH)} each (Staff tab)`,
-    paths: `${paidCarriers(l)} paid carrier(s), 2+ needed (Transit tab)` };
+    paths: `${paidCarriers(l)} different paid carrier(s), each one more helps; this building allows up to ${pct(FAC[l.fac].paths)} (Transit tab)` };
   const rows = Object.values(INCIDENTS).map(x => { const g = guardOf(l, x);
     return `<tr><td>${x.name}</td><td>${pct(x.w / INC_W)}</td><td>${x.h[0]}-${x.h[1]}h</td>
       <td class="${g >= .75 ? 'good' : g > 0 ? 't2' : 'bad'}">${g ? `${pct(g)} absorbed` : 'not absorbed'}<br><small class="muted">${who[x.guard]}</small></td></tr>`; }).join('');

@@ -57,7 +57,7 @@ const redMo = (l, i = l.red ?? 0) => REDUNDANCY[i].mo * Math.max(1, l.racks) * (
 const baseRisk = l => FAC[l.fac].risk + city(l.city).risk;
 const paidCarriers = l => Object.keys(l.tr).filter(k => l.tr[k] > 0).length;
 const GUARDS = { red: l => REDUNDANCY[l.red ?? 0].cut, core: l => NETCORE[l.core ?? 0].cut, smoke: l => FIREDET[l.smoke ?? 0].cut,
-  staff: () => Math.min(.8, SYSADMIN_CATCH * S.staff.sysadmin), paths: l => paidCarriers(l) >= 2 ? PATHS_CUT : 0 };
+  staff: () => Math.min(.8, SYSADMIN_CATCH * S.staff.sysadmin), paths: l => Math.min(FAC[l.fac].paths, 1 - (1 - PATHS_CUT) ** Math.max(0, paidCarriers(l) - 1)) };
 const guardOf = (l, x) => x.guard ? GUARDS[x.guard](l) : 0;
 const INC_W = sum(Object.values(INCIDENTS), x => x.w), RED_SHARE = sum(Object.values(INCIDENTS).filter(x => x.guard === 'red'), x => x.w) / INC_W;
 // chance a day that the location actually goes offline
