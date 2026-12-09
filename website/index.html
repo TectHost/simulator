@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your company website</title>
+<link rel="stylesheet" href="../css/site.css">
+<style>body { margin: 0; background: #f4f4f4; } .browser { min-height: 100vh; box-shadow: none; border: 0; }</style>
+</head>
+<body>
+<div class="browser"><div class="url" id="url"></div><div id="page"></div></div>
+<!-- the same save the game writes, read through the game's own scripts: open this page in the browser you play in -->
+<script src="../js/data/world.js"></script>
+<script src="../js/data/business.js"></script>
+<script src="../js/data/web.js"></script>
+<script src="../js/core/util.js"></script>
+<script src="../js/core/state.js"></script>
+<script>var A = {}; // core/web.js registers game actions; this page has none</script>
+<script src="../js/core/web.js"></script>
+<script src="../js/ui/sitepage.js"></script>
+<script>
+S = load();
+if (!S || !S.name) document.getElementById('page').innerHTML = '<div class="site1"><h1>No company yet</h1><p>Start a game first, in this same browser.</p></div>';
+else {
+  document.getElementById('url').textContent = 'https://' + (S.domain || 'your-domain.com');
+  document.title = S.name;
+  document.getElementById('page').innerHTML = sitePreview();
+}
+</script>
+</body>
+</html>

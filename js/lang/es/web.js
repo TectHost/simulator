@@ -1,7 +1,7 @@
 // Spanish: website builders, add-ons, SEO and the Website tab. Format: see js/core/i18n.js.
 addLang('es', 'Español', {
   exact: {
-    'Your site': 'Tu sitio', 'Your website': 'Tu web', 'Preview': 'Vista previa', 'Who builds it': 'Quién la construye', 'Add-ons': 'Complementos',
+    'Your site': 'Tu sitio', 'Preview website': 'Ver la web', 'Opens your site in a new page, as visitors see it.': 'Abre tu sitio en una página nueva, como lo ven los visitantes.', 'none yet': 'ninguna aún', 'Your website': 'Tu web', 'Preview': 'Vista previa', 'Who builds it': 'Quién la construye', 'Add-ons': 'Complementos',
     'Search engine optimisation': 'Optimización en buscadores (SEO)', 'Search rank': 'Posición en buscadores', 'Design': 'Diseño',
     'Setup': 'Instalación', 'Monthly': 'Cuota mensual', 'Sign-ups': 'Altas', 'Build time': 'Tiempo de desarrollo', 'Best rank': 'Mejor posición',
     'Add': 'Añadir', 'Needs a better builder': 'Necesita un proveedor mejor', 'Redesign': 'Rediseñar', 'Order': 'Encargar', 'Building': 'En desarrollo', 'Live': 'Activa',
@@ -37,6 +37,7 @@ addLang('es', 'Español', {
     'Your site was penalised by search engines': 'Tu sitio ha sido penalizado por los buscadores',
   },
   pat: {
+    '×{} sign-ups': '×{0} altas', '{#} active': '{0} activos',
     '{} days': '{0} días', '{#} days': '{0} días', 'Search rank {#}%': 'Posición en buscadores {0}%', 'Website bills: {}/mo': 'Facturas de la web: {0}/mes',
     'Best with your current SEO and blog: {#}%': 'Máximo con tu SEO y blog actuales: {0}%', 'built {}': 'creó {0}',
     '- Slow and expensive, {#} days to launch': '- Lento y caro, {0} días hasta el lanzamiento', 'Free {#}-hour trial': 'Prueba gratuita de {0} horas',
