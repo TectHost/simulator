@@ -13,7 +13,7 @@ Every list with prices (datacenters, transit, servers, parts, plans, staff, mark
    Every city has its own datacenters. Open a budget colo (the local one, or Hertzberg / LeaseNet / OVA Cloud where they exist): that is all you can afford at the start ($1,000 cash).
 2. **Servers**: rent reseller slices from a local upstream host. What is on sale depends on the city: big hubs (Frankfurt, Ashburn, Singapore) sell the newest Ryzen 9 9950X and 7950X3D nodes,
    small markets (Buenos Aires, Auckland) only older Xeon and Ryzen nodes, and import taxes make Sao Paulo or Buenos Aires slices pricier.
-3. **Business**: register a domain (×0.6 sign-ups without one), then a basic website (×2 sign-ups).
+3. **Business**: register a domain (×0.6 sign-ups without one), then in the Website tab pick who builds your site (from a $0 template builder to an agency), add add-ons such as a shop, status page or live chat, and pay for SEO so your search rank grows over the months.
 4. Watch the **Dashboard**. Buy more capacity before you run out: every sale you can't host is lost.
 
 ## Stages

@@ -1,0 +1,55 @@
+// Spanish: website builders, add-ons, SEO and the Website tab. Format: see js/core/i18n.js.
+addLang('es', 'Español', {
+  exact: {
+    'Your site': 'Tu sitio', 'Your website': 'Tu web', 'Preview': 'Vista previa', 'Who builds it': 'Quién la construye', 'Add-ons': 'Complementos',
+    'Search engine optimisation': 'Optimización en buscadores (SEO)', 'Search rank': 'Posición en buscadores', 'Design': 'Diseño',
+    'Setup': 'Instalación', 'Monthly': 'Cuota mensual', 'Sign-ups': 'Altas', 'Build time': 'Tiempo de desarrollo', 'Best rank': 'Mejor posición',
+    'Add': 'Añadir', 'Needs a better builder': 'Necesita un proveedor mejor', 'Redesign': 'Rediseñar', 'Order': 'Encargar', 'Building': 'En desarrollo', 'Live': 'Activa',
+    'No website yet.': 'Aún no tienes web.', 'No website yet: visitors only find a bare domain.': 'Aún no tienes web: los visitantes solo encuentran un dominio vacío.',
+    'Builders, add-ons and SEO are in the Website tab.': 'Los proveedores, complementos y SEO están en la pestaña Web.',
+    'SEO takes months to work and fades if you stop.': 'El SEO tarda meses en funcionar y se desvanece si lo dejas.',
+    'Register a domain in Business first: builders need it.': 'Primero registra un dominio en Empresa: los proveedores lo necesitan.',
+    'Website live:': 'Web en línea:', 'Your new website is live:': 'Tu nueva web está en línea:', 'Search penalty:': 'Penalización en buscadores:',
+    // builders
+    'Template builder (do it yourself)': 'Creador de plantillas (hazlo tú)', 'Freelance designer': 'Diseñador freelance', 'Small web studio': 'Estudio web pequeño', 'Full-service agency': 'Agencia integral',
+    'No setup fee, live tomorrow': 'Sin cuota de instalación, en línea mañana', 'Every template looks the same, a few add-ons only': 'Todas las plantillas se parecen, pocos complementos',
+    'One-time fee, no monthly bill': 'Pago único, sin cuota mensual', 'Slow to answer, only simple add-ons': 'Tarda en responder, solo complementos sencillos',
+    'Custom design and most add-ons': 'Diseño a medida y casi todos los complementos', 'Monthly maintenance retainer': 'Cuota mensual de mantenimiento',
+    'Brand site, every add-on and the best SEO partners': 'Web de marca, todos los complementos y los mejores socios de SEO',
+    // add-ons
+    'Status page': 'Página de estado', 'Order form and billing': 'Formulario de pedido y facturación', 'Live chat': 'Chat en vivo', 'CDN and speed tuning': 'CDN y optimización de velocidad',
+    'Blog and guides': 'Blog y guías', 'Free 24-hour trial': 'Prueba gratuita de 24 horas', 'in-house development': 'desarrollo propio', 'you, after work': 'tú, tras el trabajo',
+    'Customers see your uptime live: fewer panicked tickets': 'Los clientes ven tu disponibilidad en directo: menos tickets de pánico',
+    'Customers pick a plan and pay on the site instead of emailing you': 'Los clientes eligen plan y pagan en la web en vez de escribirte',
+    'Answer questions while visitors are deciding': 'Responde dudas mientras los visitantes deciden', 'Pages load in under a second, fewer visitors leave': 'Las páginas cargan en menos de un segundo: se van menos visitantes',
+    'Two articles a week; lifts how high SEO can rank you': 'Dos artículos por semana; sube el máximo que el SEO puede posicionarte',
+    'Try before you buy; some abuse it, hence the monthly cost': 'Prueba antes de comprar; algunos abusan, de ahí la cuota mensual',
+    // SEO
+    'No SEO': 'Sin SEO', 'Your rank slowly fades': 'Tu posición se desvanece poco a poco', 'Do it yourself': 'Hazlo tú', 'Cheap link packages': 'Paquetes de enlaces baratos',
+    'SEO consulting': 'Consultoría SEO', 'Search partner': 'Socio de búsqueda', 'Free but slow, caps at a quarter of the possible rank': 'Gratis pero lento, llega a un cuarto de la posición posible',
+    'Technical SEO, PR and content: the best rank, fastest': 'SEO técnico, relaciones públicas y contenido: la mejor posición, la más rápida',
+    // the live preview
+    'Latest guides': 'Últimas guías', 'How to pick a server plan · Lower your lag in 5 steps · Backups explained': 'Cómo elegir un plan · Reduce tu lag en 5 pasos · Las copias de seguridad explicadas',
+    'Try it free for 24 hours': 'Pruébalo gratis 24 horas', 'Order now': 'Pedir ahora', 'Loads in 0.4 s': 'Carga en 0.4 s', 'Chat with us': 'Chatea con nosotros',
+    // mail
+        "We're sorry, a batch of links we bought was flagged as spam and your rank dropped. It will recover over the next months.": 'Lo sentimos, un lote de enlaces que compramos fue marcado como spam y tu posición ha bajado. Se recuperará en los próximos meses.',
+    'If you want a safer approach, ask us about a different package.': 'Si prefieres algo más seguro, pregúntanos por otro paquete.',
+    'Your site was penalised by search engines': 'Tu sitio ha sido penalizado por los buscadores',
+  },
+  pat: {
+    '{} days': '{0} días', '{#} days': '{0} días', 'Search rank {#}%': 'Posición en buscadores {0}%', 'Website bills: {}/mo': 'Facturas de la web: {0}/mes',
+    'Best with your current SEO and blog: {#}%': 'Máximo con tu SEO y blog actuales: {0}%', 'built {}': 'creó {0}',
+    '- Slow and expensive, {#} days to launch': '- Lento y caro, {0} días hasta el lanzamiento', 'Free {#}-hour trial': 'Prueba gratuita de {0} horas',
+    'Fast, but {#}% a month chance of a spam penalty that cuts your rank by {#}%': 'Rápido, pero un {0}% mensual de riesgo de penalización por spam que recorta tu posición un {1}%',
+    'Safe and steady: about {#} months to get most of the way': 'Seguro y constante: unos {0} meses para llegar casi al máximo',
+    '{} is building your new site: {} days left.': '{0} está creando tu nuevo sitio: quedan {1} días.',
+    'Your website is live: {}': 'Tu web está en línea: {0}', "We've launched {}. Add-ons and SEO are managed from the Website tab.": 'Hemos lanzado {0}. Los complementos y el SEO se gestionan desde la pestaña Web.', 'Thanks for choosing {}.': 'Gracias por elegir {0}.',
+    'Ordered a website from {}: {} days.': 'Web encargada a {0}: {1} días.', '{} finished your site.': '{0} ha terminado tu sitio.',
+    'Add-ons it cannot run were cancelled: {}.': 'Se cancelaron los complementos que no puede ejecutar: {0}.',
+    '{} built spammy links. Your search rank fell to {#}%.': '{0} creó enlaces de spam. Tu posición en buscadores cayó al {1}%.',
+    'Cancelled {}.': 'Cancelado: {0}.', 'Added {} ({}).': 'Añadido {0} ({1}).', 'SEO: {} ({}).': 'SEO: {0} ({1}).', 'SEO: {}.': 'SEO: {0}.',
+    'Replace your website?': 'Reemplazar tu web?',
+    '{} builds a new site in {} days for {}. Your current site stays up until then; add-ons it can no longer run are cancelled.': '{0} crea un sitio nuevo en {1} días por {2}. Tu sitio actual sigue en línea hasta entonces; los complementos que ya no pueda ejecutar se cancelan.',
+    'Not enough money: {} costs {}.': 'No tienes dinero suficiente: {0} cuesta {1}.',
+  },
+});

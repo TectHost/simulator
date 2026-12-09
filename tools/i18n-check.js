@@ -49,7 +49,7 @@ g(`for (let i = 0; i < TUT.length; i++) { tut = String(i); __cap(TUT[i].title, T
 // proper names and technical terms stay as they are in every language
 const names = g(`[...CITIES.map(c => c.name), ...Object.values(FAC).map(f => f.name), ...Object.values(OPERATORS).map(o => o.name),
   ...Object.values(CARRIERS).map(c => c.name), ...Object.values(CPUS).map(c => c.name), ...RENTED.map(r => r.cpuName),
-  ...RESELL_NODES.flatMap(r => [r.cpu, r.by]), ...Object.values(STORAGE).map(s => s.name), ...PEOPLE, ...UPSTREAMS, S.name, S.domain]`).filter(Boolean).sort((a, b) => b.length - a.length);
+  ...RESELL_NODES.flatMap(r => [r.cpu, r.by]), ...Object.values(STORAGE).map(s => s.name), ...PEOPLE, ...UPSTREAMS, ...Object.values(BUILDERS).map(b => b.name), ...Object.values(FEATURES).map(f => f.by), ...Object.values(SEO).map(v => v.by || ''), S.name, S.domain]`).filter(Boolean).sort((a, b) => b.length - a.length);
 // generated server and client names: CreeperKingdom, plus the game type after it (EnderPeak Modpack)
 const GEN = new RegExp(`(${g('N1').join('|')})(${g('N2').join('|')})( [A-Z][A-Za-z]+)?`, 'g');
 const unname = (t, by) => { for (const nm of names) t = t.split(nm).join(by); return t.replace(GEN, by); };

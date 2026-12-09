@@ -9,15 +9,16 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ## [Unreleased]
 
 ### Added
+- The website update: the Website tab is now where you build and grow your site. Pick who builds it (BlockSite Builder: free setup and $19/mo, live in 1 day; Pixel Pete the freelancer: $300, 7 days; Brightline Studio: $4,000 + $120/mo, 21 days; Northwind Digital agency: $15,000 + $450/mo, 45 days). Better builders give more sign-ups (×1.6 to ×3.6) and more reputation, and the old site stays up while the new one is built.
+- Website add-ons from different companies, each with a setup price and monthly fee: status page, order form and billing, live chat, CDN, blog and a free 24-hour trial. Cheaper builders can only run the simpler ones. Add-ons are shown on the live preview of your site.
+- SEO: pay no one (free, slow), cheap link packages (fast but a 6% monthly chance of a spam penalty that cuts your rank by 65%), consulting ($1,200/mo, safe) or a search partner ($4,000/mo, best). Your search rank climbs over months, adds up to +1 to the sign-up multiplier and fades if you stop.
+- Website bills (builder retainer, add-ons, SEO) appear as their own line in costs; builders email you when your site is live.
 - Mailbox: hosting requests for "a location in <region>" have a new **Choose location** button. It lists your locations with their free GB, bandwidth used out of total transit (as on the map) and DDoS level, marks the recommended one, and lets you sign the contract at any location that meets the request. **Accept contract** still signs at the recommended one.
 
 ### Changed
+- The three flat website levels are gone. Saves keep their old level as the matching builder (×2, ×3.5 and ×5 become Pixel Pete ×2, Brightline Studio ×3 and Northwind Digital ×3.6), already live; add-ons and SEO can push a site past the old ×5.
 - Map: hovering or selecting a pin shows a pulsing yellow aura around it, and your locations no longer pulse on their own. Your pins are green now, and the one you have selected is bigger, so you can still tell it apart. A pin turns yellow when its IP transit is 75% used and red at 90% (blinking when full); it used to turn red at 85%.
-
-### Changed
 - The game opens faster on a slow connection: the pixel fonts now download at the same time as the page instead of after its styles. Until they arrive the text shows in a plain monospace font.
-
-### Added
 - A "What's new" window opens once when you load the game after an update, with the first changes of that version and links to its release notes on GitHub. New players don't see it, and it shows only once per browser however many profiles you have.
 
 ## [0.6.0] - 2026-12-09

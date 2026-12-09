@@ -8,3 +8,10 @@
 .plan { flex: 1; min-width: 120px; border: 1px solid #ddd; border-radius: 6px; padding: 12px; text-align: center; transition: transform .2s; }
 .plan:hover { transform: translateY(-4px); }
 .site3 .status { padding: 0 30px 20px; }
+.site1.tier1 { background: #f4f4f4; }
+.plan .obtn { display: inline-block; margin-top: 6px; padding: 3px 10px; background: #2e7d32; color: #fff; font-size: 12px; }
+.site3.tier4 .hero { background: linear-gradient(135deg, #0b1f3a, #1b5e20); }
+.trial { display: inline-block; background: #f2c744; color: #222; padding: 3px 10px; font-weight: 700; }
+.blog, .foot { padding: 0 30px 16px; font-size: 13px; }
+.foot { color: #666; }
+.chat { float: right; margin: 0 14px 14px; padding: 6px 12px; background: #0d47a1; color: #fff; font-size: 12px; }

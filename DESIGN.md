@@ -61,6 +61,8 @@ Every list with prices is shown **cheapest first** (ascending), using `cheapest(
 | Builder CPUs and storage | purchase cost |
 | Plans, market table, website plan list | market price per GB (website: your price) |
 | Staff, marketing | $/mo |
+| Website builders and add-ons | setup + 12 months of fees |
+| SEO vendors | $/mo |
 
 Service tiers (game panel, DDoS, backups, website) keep their upgrade order, which is already cheapest first; their buttons use the tier index.
 New priced lists must use `cheapest()` too.

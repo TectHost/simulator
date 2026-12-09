@@ -33,7 +33,7 @@ test('priced lists render cheapest first', () => {
 
 test('user text is escaped in the UI', () => {
   const { g } = loadGame();
-  g('S.name = "<img src=x onerror=alert(1)>"; S.domain = "evil.com"; S.web = 2');
+  g('S.name = "<img src=x onerror=alert(1)>"; S.domain = "evil.com"; S.site.builder = "studio"');
   assert.doesNotMatch(g('VIEWS.site()') + g('VIEWS.business()'), /<img src=x/);
 });
 
@@ -41,9 +41,9 @@ test('domain and website unlock at Rented Dedicated; resellers use the upstream 
   const { g } = loadGame({ 'mchost-name': 'X' });
   assert.match(g('VIEWS.business()'), /Upstream marketplace[\s\S]*Unlocks at/);
   assert.match(g('VIEWS.site()'), /Unlocks at/);
-  g('S.web = 3; S.domain = "old.com"');
+  g('S.site.builder = "agency"; S.domain = "old.com"');
   assert.equal(g('presence()'), g('MARKETPLACE'), 'reseller demand ignores domain and site');
-  g('S.domain = null; S.web = 0; S.stage = 1');
+  g('S.domain = null; S.site.builder = null; S.stage = 1');
   assert.equal(g('presence()'), .6, 'without a domain after leaving the marketplace');
   assert.match(g('VIEWS.business()'), /Register domain/);
 });

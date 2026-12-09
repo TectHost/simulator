@@ -46,7 +46,7 @@ Saves from before profiles (plain `SAVE` key) move to profile `1` on boot.
 | Key | Meaning |
 |---|---|
 | `money`, `debt`, `hour`, `rep`, `stage` | core numbers |
-| `domain`, `web`, `panel`, `ddos`, `backups`, `mkt{}`, `staff{}` | business choices (tier indexes, toggles, counts) |
+| `domain`, `site` (`builder`, `build`, `feat{}`, `seo`, `rank`), `panel`, `ddos`, `backups`, `mkt{}`, `staff{}` | business choices (tier indexes, toggles, counts) |
 | `plans{cat: {on, price}}` | what you sell |
 | `locs[]` | `{id, city, fac, tr{carrier: units}, racks}` |
 | `servers[]` | `{id, loc, kind: resell/rent/own, name, ram, used, st, sto, mo, up, cpu?, cpuName, cores, ramType, disks}` |

@@ -6,7 +6,7 @@ let S, speed = 1, tab = 'map', wiping = false;
 function fresh() {
   return {
     name: 'Unnamed Hosting', money: 1000, debt: 0, hour: 0, rep: 30, stage: 0,
-    domain: null, web: 0, panel: 0, backups: 0, mkt: {},
+    domain: null, site: freshSite(), panel: 0, backups: 0, mkt: {},
     staff: { support: 0, sysadmin: 0, neteng: 0, sales: 0 },
     plans: Object.fromEntries(Object.entries(CATS).map(([k, c]) => [k, { on: !!c.start, price: c.ref }])),
     locs: [], cables: [], servers: [], customers: [], lost: 0, far: 0,
@@ -104,9 +104,9 @@ function locCosts(l) {
     Services: DDOS[l.ddos].mo + redMo(l) + NETCORE[l.core ?? 0].mo + FIREDET[l.smoke ?? 0].mo + BACKUPS[S.backups].perGb * sum(srv, s => s.used) + PANELS[S.panel].perSrv * srv.length };
 }
 // costs not tied to a location
-const companyCosts = () => ({ Staff: sum(Object.entries(S.staff), ([k, n]) => STAFF[k].mo * n), Marketing: sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].mo), Interest: S.debt * LOAN_RATE });
+const companyCosts = () => ({ Staff: sum(Object.entries(S.staff), ([k, n]) => STAFF[k].mo * n), Marketing: sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].mo), Website: webMo(), Interest: S.debt * LOAN_RATE });
 function costs() {
-  const c = { 'Rented hardware': 0, Power: 0, 'Space & racks': 0, 'IP transit': 0, Cables: 0, Staff: 0, Marketing: 0, Services: 0, Interest: 0 };
+  const c = { 'Rented hardware': 0, Power: 0, 'Space & racks': 0, 'IP transit': 0, Cables: 0, Staff: 0, Marketing: 0, Website: 0, Services: 0, Interest: 0 };
   for (const l of S.locs) for (const [k, v] of Object.entries(locCosts(l))) c[k] += v;
   return Object.assign(c, companyCosts());
 }

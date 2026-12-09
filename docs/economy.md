@@ -11,7 +11,8 @@ When you change any of them, run `node tools/simulate.js 730 dal` and `node tool
 ## Demand (`demand()`, per hour)
 ```
 0.2 × presence × (1 + Σ marketing adds) × (0.4 + rep/100) × (1 + 0.5 × stage) × panel sign-up mult × (1 + 0.1 × sales staff) × Σ catRate
-presence = 2 at Reseller (upstream marketplace), else website mult × (domain ? 1 : 0.6); domain and website unlock at Rented Dedicated
+presence = 2 at Reseller (upstream marketplace), else webMult() × (domain ? 1 : 0.6); domain and website unlock at Rented Dedicated
+webMult() = builder design mult + Σ add-on adds + search rank × SEO_GAIN (see Website)
 catRate(k) = share_k × market demand_k × clamp((market price_k / your price_k)², 0.15, 3)   (0 if the plan is off)
 market price_k = base price_k × S.market.cat[k].p
 ```
@@ -32,10 +33,17 @@ The customer goes to the best-reaching location that has a server with free RAM 
 Existing non-contract customers move to the plan's current price at the next bill. On a rise each leaves with chance
 `min(0.9, rise × 0.8 + max(0, new/market − 1) × 0.4) × tenure × (0.5 + (100 − rep)/100)`. Drops never cost customers.
 
+## Website (`js/data/web.js`, `js/core/web.js`)
+| Part | Numbers |
+|---|---|
+| Builders (`BUILDERS`) | DIY template $0 + $19/mo, ×1.6, 1 day; freelancer $300, ×2, 7 days; studio $4,000 + $120/mo, ×3, 21 days; agency $15,000 + $450/mo, ×3.6, 45 days. Reputation 1/3/6/9. The old site stays live while a new one is built; monthly fees start at launch |
+| Add-ons (`FEATURES`) | status page, order form, live chat, CDN, blog, trial: +0.1 to +0.4 sign-ups each, $0-1,500 setup, $12-350/mo; each needs a builder tier. Switching to a weaker builder cancels the ones it cannot run |
+| SEO (`SEO`) | rank 0-1 moves toward the vendor cap (blog adds .2) by `speed` of the gap a day (down at half speed, min .3%); sign-ups + rank × `SEO_GAIN` (1). RankRiot: 6%/month penalty leaves 35% of the rank |
+
 ## Reputation
 Each hour it moves 0.5% of the gap toward:
 ```
-40 + min(25, 5 × support) − clamp((load − 1) × 10, 0, 25) + average DDoS tier rep where customers are hosted + backup tier rep + 3 × website level
+40 + min(25, 5 × support) − clamp((load − 1) × 10, 0, 25) + average DDoS tier rep where customers are hosted + backup tier rep + builder rep (1-9) + add-on rep
    + panel rep + average network quality of your locations
 load = customers / (500 × support + 150)
 ```

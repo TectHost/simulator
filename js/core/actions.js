@@ -185,12 +185,6 @@ ${who}`);
       },
     });
   },
-  web() {
-    const n = WEB[S.web + 1];
-    if (!n || S.stage < 1 || !S.domain || S.money < n.cost) return;
-    S.money -= n.cost; S.web++;
-    log(`Launched website: ${n.name}.`);
-  },
   mkt(k) { S.mkt[k] = !S.mkt[k]; log(`${MKT[k].name} ${S.mkt[k] ? 'started' : 'stopped'}.`); },
   hire(k) { if (S.staff[k] < STAFF[k].max) { S.staff[k]++; log(`Hired: ${STAFF[k].name}.`); } },
   fire(k) { if (S.staff[k] > 0) S.staff[k]--; },

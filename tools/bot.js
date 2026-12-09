@@ -34,7 +34,7 @@ for (let i = 0; i < 24 * ${days}; i++) {
     if (bwUsed(l) > bwCap(l) * .7 && S.money > 500) { S.sel = l.city; A.tr(botCarrier(l) + ',1'); }
   }
   A.stage();
-  if (S.stage >= 1) { S.domain ||= 'sim.com'; if (!S.web) A.web(); }
+  if (S.stage >= 1) { S.domain ||= 'sim.com'; if (!S.site.builder && !S.site.build) A.builder('freelance'); }
   if (S.stage >= 1 && !S.plans.pre.on) ['pre', 'mod', 'bed', 'net'].forEach(k => A.plan(k));
   if (S.locs.length < 2 && S.money > 5000) { A.sel('ash'); A.open(facOfType('ash', 'green')); }
   if (S.staff.support * 500 + 150 < S.customers.length && S.money > 6000) A.hire('support');

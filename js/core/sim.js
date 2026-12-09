@@ -3,7 +3,7 @@ const catRate = k => S.plans[k].on ? CATS[k].w * S.market.cat[k].d * clamp((mark
 const mktMult = () => 1 + sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].add);
 
 // how players find you: the upstream marketplace while reselling, then your own domain (×0.6 without) and website
-const presence = () => S.stage === 0 ? MARKETPLACE : WEB[S.web].mult * (S.domain ? 1 : .6);
+const presence = () => S.stage === 0 ? MARKETPLACE : webMult() * (S.domain ? 1 : .6);
 
 // arrivals per hour, before latency filtering
 function demand() {
@@ -176,6 +176,7 @@ function daily() {
     netAlert(l);
   }
   hwDaily();
+  webDaily(); // js/core/web.js
   usedRefresh();
   if (S.customers.length > 5 && Math.random() < Math.min(.15, .02 + S.customers.length / 2000)) {
     const target = pickWeighted(S.locs.map(l => [l, custAt(l).length]).filter(e => e[1]));
@@ -221,7 +222,7 @@ function repTarget() {
   const load = S.customers.length / (S.staff.support * 500 + 150);
   const q = S.locs.length ? sum(S.locs, quality) / S.locs.length : 0;
   return clamp(40 + Math.min(25, S.staff.support * 5) - clamp((load - 1) * 10, 0, 25) + ddosRep()
-    + BACKUPS[S.backups].rep + (S.stage === 0 ? 3 : S.web * 3) + PANELS[S.panel].rep + q, 0, 100);
+    + BACKUPS[S.backups].rep + (S.stage === 0 ? 3 : webRep()) + PANELS[S.panel].rep + q, 0, 100);
 }
 
 function tick() {

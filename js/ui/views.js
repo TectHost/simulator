@@ -36,7 +36,7 @@ const VIEWS = {
       <div class="card"><h3>Reputation</h3>${S.rep.toFixed(1)} → target ${repTarget().toFixed(0)} ${bar(S.rep / 100, false)}
         <span class="muted">Support load: ${S.customers.length} customers / ${S.staff.support} agents</span></div>
       <div class="card"><h3>Next stage</h3>${n ? `<b>${n.name}</b><br><span class="muted">${n.desc}</span><br>
-        Needs ${money(n.cost)} and ${n.req} customers (${S.customers.length}/${n.req})<br>${S.stage === 0 ? `<span class="bad">Keep ${money(TLD['.com'] + WEB[1].cost)} more for a domain and website: without them sign-ups drop to ×0.6.</span><br>` : ''}<br>
+        Needs ${money(n.cost)} and ${n.req} customers (${S.customers.length}/${n.req})<br>${S.stage === 0 ? `<span class="bad">Keep ${money(TLD['.com'] + BUILDERS.freelance.up)} more for a domain and website: without them sign-ups drop to ×0.6.</span><br>` : ''}<br>
         ${btn('stage', '', 'Upgrade', S.money >= n.cost && S.customers.length >= n.req, 'primary')}` : 'You run your own datacenters. Max stage!'}</div>
     </div>
     ${popCards()}<h2>Trends</h2>${dashCharts()}`;
@@ -68,7 +68,6 @@ const VIEWS = {
   },
 
   business() {
-    const w = WEB[S.web + 1];
     const tiers = (list, act, cur, extra) => list.map((t, i) => {
       const lock = (t.stage ?? 0) > S.stage;
       return `<div class="tier ${i === cur ? 'cur' : ''}"><b>${t.name}</b> <span class="muted">${extra(t)}</span><br>
@@ -79,8 +78,8 @@ const VIEWS = {
       ${S.stage < 1 ? `<div class="card"><h3>Upstream marketplace</h3>Players find you through your upstream's marketplace (×${MARKETPLACE} sign-ups). No domain or website needed yet.</div>
       ${locked('Domain', 1)}${locked('Website', 1)}</div>` : `<div class="card"><h3>Domain</h3>${S.domain ? `<b>${esc(S.domain)}</b> registered` :
         `No domain: players only find you on forums (×0.6 sign-ups).<br><br>${btn('domain', '', 'Register domain', true, 'primary')}`}</div>
-      <div class="card"><h3>Website</h3>Current: <b>${WEB[S.web].name}</b> (×${WEB[S.web].mult} sign-ups)<br>
-        ${w ? `Next: ${w.name}, ${money(w.cost)} (×${w.mult})<br><br>${btn('web', '', S.domain ? 'Build' : 'Needs a domain', !!S.domain && S.money >= w.cost, 'primary')}` : 'Fully built.'}</div></div>`}
+      <div class="card"><h3>Website</h3>${S.site.builder ? `<b>${BUILDERS[S.site.builder].name}</b> (×${webMult().toFixed(2)} sign-ups)` : 'No website yet.'}<br>
+        <span class="muted">Builders, add-ons and SEO are in the Website tab.</span></div></div>`}
       <h2>Marketing</h2><div class="grid">${cheapest(Object.entries(MKT), ([, m]) => m.mo).map(([k, m]) => `<div class="card"><h3>${m.name}</h3>
         ${money(m.mo)}/mo · +${m.add * 100}% sign-ups<br><br>${btn('mkt', k, S.mkt[k] ? 'Running · stop' : 'Start', true, S.mkt[k] ? 'on' : '')}</div>`).join('')}</div>
       <h2>Services</h2><div class="grid">
@@ -105,23 +104,6 @@ const VIEWS = {
       <h2>Monthly statements</h2>${S.history.length ? `<table><tr><th>Month</th><th>Revenue</th><th>Costs</th><th>Profit</th><th>Customers</th></tr>${S.history.map(h =>
         `<tr><td>${h.month}</td><td>${money(h.rev)}</td><td>${money(h.cost)}</td><td class="${h.rev >= h.cost ? 'good' : 'bad'}">${money(h.rev - h.cost)}</td><td>${h.customers}</td></tr>`).join('')}</table>`
         : '<p class="muted">Your first statement arrives at the end of month 1.</p>'}`;
-  },
-
-  site() {
-    if (S.stage < 1) return `<div class="grid">${locked('Your company website', 1)}</div>`;
-    if (!S.domain) return '<p class="muted">Register a domain in Business first.</p>';
-    const name = esc(S.name), url = `<div class="url">https://${esc(S.domain)}</div>`;
-    const plans = cheapest(Object.entries(CATS).filter(([k]) => S.plans[k].on), ([k]) => S.plans[k].price).map(([k, c]) =>
-      `<div class="plan"><b>${c.name}</b><br>from $${(c.sizes[0] * S.plans[k].price).toFixed(2)}/mo</div>`).join('');
-    const where = S.locs.map(l => city(l.city).name).join(' · ');
-    const body = [
-      `<div class="site1"><h1>Under construction</h1><p>${name} coming soon.</p></div>`,
-      `<div class="site1"><h1>${name}</h1><p>Minecraft servers in ${where || 'the cloud'}. Email us to order.</p></div>`,
-      `<div class="site2"><div class="hero"><h1>${name}</h1><p>Instant Minecraft servers. ${where}</p></div><div class="plans">${plans}</div></div>`,
-      `<div class="site3"><div class="hero"><h1>${name}</h1><p>Lag-free Minecraft hosting trusted by ${S.customers.length} servers.</p></div>
-        <div class="plans">${plans}</div><div class="status">${S.locs.map(l => `<span class="led"></span>${city(l.city).name} `).join('')}All systems operational</div></div>`,
-    ][S.web];
-    return `<div class="browser">${url}${body}</div>`;
   },
 
   inbox() {

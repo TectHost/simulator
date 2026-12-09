@@ -30,12 +30,7 @@ const HIKE = { rise: .8, over: .4, max: .9 };
 // Reseller stage: players find you through the upstream's marketplace (same pull as a domain + basic site).
 // From Rented Dedicated on you need your own domain and website.
 const MARKETPLACE = 2;
-const WEB = [
-  { name: 'No website', mult: 1 },
-  { name: 'Basic landing page (freelancer)', cost: 300, mult: 2 },
-  { name: 'Shop + billing system', cost: 3000, mult: 3.5 },
-  { name: 'Full brand site + status page (agency)', cost: 15000, mult: 5 },
-];
+// the website itself (builders, add-ons, SEO) lives in js/data/web.js
 const TLD = { '.com': 12, '.net': 15, '.gg': 70, '.host': 60, '.io': 55 };
 
 const MKT = {
