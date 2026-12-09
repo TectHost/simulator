@@ -8,7 +8,13 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+### Changed
+- Cables now cost realistic prices: a 100 Gbps wave Frankfurt - Amsterdam is about $4,000/mo (it used to be $650/mo). Cables laid in older saves become 100 Gbps leased waves.
+
 ### Added
+- Private cables come in three kinds. A leased wave (from $1,500 + 5 cents/km setup, ~$9/km/mo at 100 Gbps, ready in about 5 weeks) is fast and pricey per Gbps. Dark fiber ($450/km + optics, $4/km/mo, ~4 months) and an own conduit ($30,000/km, $1.50/km/mo, ~7 months) are land only and cheaper to run. Pick one when you lay a cable.
+- Cables have a capacity (10, 100, 400 or 1,600 Gbps) and can be upgraded from the location's Cables tab: a wave in 2 weeks, fibre by buying optics in 1 month. A cable never uses your IP transit, and the Gbps it lets a location borrow from the other end are capped by its capacity.
+- A cable under construction shows as a dashed gold line on the map and costs nothing monthly until it is ready.
 - Each server in the Fleet has a provisioning switch. Turned off, no new customers or contracts are placed on it; the clients already there stay. A server with it off gets its own card.
 
 ## [0.7.0] - 2026-12-09

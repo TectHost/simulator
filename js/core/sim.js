@@ -161,6 +161,7 @@ function ddosAttack(l, gbps) {
 }
 
 function daily() {
+  cableTick();
   S.ledger.rev += monthlyRev() / MONTH;
   S.ledger.cost += monthlyCosts() / MONTH;
   S.customers = S.customers.filter(c => {

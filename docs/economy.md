@@ -130,10 +130,16 @@ Prices follow TeleGeography Q2 2026: 10 GigE ~$0.07-0.08/Mbps in US/EU hubs; 1G 
 | Private interconnect (PNI) | PNI | 10 | 600 | 0.2% | +6 | hotels, own (Datacenter Operator) |
 | Subsea Express (+10% cross-region reach/unit) | 2 | 1 | 1,500 | 1% | +2 | hotels, own |
 
-Private cables (`CABLE` in `js/data/facilities.js`, Datacenter Operator, one end must be your own facility):
-100 Gbps, route = great-circle km × 1.2. Land (same region) $25/km once + $1.5/km/mo; subsea (cross-region) $80/km + $5/km/mo
-(build × hardware index, monthly × transit index). Each end serves the other end's region at 90% of its reach,
-and borrows up to 100 Gbps of the other end's spare transit against outages, congestion and DDoS.
+Private cables (`CABLE` in `js/data/cables.js`, `js/core/cables.js`; Datacenter Operator, one end must be your own facility). Route = great-circle km × 1.2.
+Setup = (fix + up × km) × hardware index, plus optics for a tier on fibre; monthly = rate × km × transit index. Subsea (cross-region): setup ×2, monthly ×2.5, +60 days, waves only.
+| Kind | Setup | Monthly per km | Tiers | Ready in |
+|---|---|---|---|---|
+| Leased wave | $1,500 + $0.5/km | $2.5 / $9 / $22 | 10 / 100 / 400 Gbps | 30 + km/50 days |
+| Dark fiber (land) | $5,000 + $450/km + optics | $4 | 10 / 100 / 400 / 1,600 Gbps | 120 + km/10 days |
+| Own conduit (land) | $20,000 + $30,000/km + optics | $1.5 | same | 180 + km/5 days |
+Optics (both ends, per tier): $6k / $30k / $110k / $380k. Upgrade: wave $1,500 in 14 days; fibre = new optics minus half the old, in 30 days.
+Nothing is paid monthly until the cable is live (`cableTick()`, daily). A cable never uses IP transit units. Each end serves the other end's region at 90% of its reach,
+and borrows up to the cable's capacity of the other end's spare transit against outages, congestion and DDoS.
 
 Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).
 

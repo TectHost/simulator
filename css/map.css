@@ -56,6 +56,7 @@ body.maptab main { flex: 1; min-height: 0; max-width: none; padding: 0; position
 .t2 { color: var(--gold); fill: var(--gold); }
 .t3 { color: var(--red); fill: var(--red); }
 .map .cable { fill: none; stroke: var(--grass); stroke-width: 3; opacity: .9; vector-effect: non-scaling-stroke; }
+.map .cable.wip { stroke: var(--gold); stroke-dasharray: 8 6; opacity: .7; }
 .map .draft { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
 .map .pin.tap .dot { stroke: var(--text); stroke-width: 3; }
 /* owned location needing more IP transit: 75%+ of it used (net1, yellow), 90%+ (net2, red), full (net3, red and blinking) */

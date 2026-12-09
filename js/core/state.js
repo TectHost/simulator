@@ -75,23 +75,10 @@ const trUnits = l => Object.entries({ house: 1, ...l.tr }).filter(([, n]) => n >
 const bwUsed = l => sum(custAt(l), c => c.ram) * GBPS_PER_GB + sum(S.contracts.filter(k => k.loc === l.id), k => k.gbps);
 const bwCap = (l, down = {}) => sum(trUnits(l), ([k, n]) => down[k] ? 0 : CARRIERS[k].gbps * n);
 const quality = l => sum(trUnits(l), ([k, n]) => CARRIERS[k].q * CARRIERS[k].gbps * n) / bwCap(l);
-// ---- private cables ({ a, b, km }: two location ids) ----
+// ---- distance (private cables live in js/core/cables.js) ----
 function kmBetween(p, q) {
   const r = Math.PI / 180, h = Math.sin((q.lat - p.lat) * r / 2) ** 2 + Math.cos(p.lat * r) * Math.cos(q.lat * r) * Math.sin((q.lon - p.lon) * r / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(h));
-}
-const cableKind = k => CABLE[city(loc(k.a).city).reg === city(loc(k.b).city).reg ? 'land' : 'sea'];
-const cableMo = k => cableKind(k).mo * k.km * S.market.tr;
-const cablesAt = l => S.cables.filter(k => k.a === l.id || k.b === l.id);
-const cablePeer = (k, l) => loc(k.a === l.id ? k.b : k.a);
-// bandwidth a location can borrow from the spare transit at the other end of its cables
-const cableSpare = l => sum(cablesAt(l), k => { const p = cablePeer(k, l); return Math.min(CABLE.gbps, Math.max(0, bwCap(p) - bwUsed(p))); });
-function cableQuote(a, b) {
-  const k = { a: a.id, b: b.id, km: Math.round(kmBetween(city(a.city), city(b.city)) * CABLE.route) };
-  const why = S.stage < 3 ? `Needs ${STAGES[3].name}` : a === b ? 'Same location'
-    : FAC[a.fac].type !== 'own' && FAC[b.fac].type !== 'own' ? 'Needs your own facility at one end'
-    : S.cables.some(x => [x.a, x.b].includes(a.id) && [x.a, x.b].includes(b.id)) ? 'Already linked' : '';
-  return { ...k, sea: cableKind(k) === CABLE.sea, up: cableKind(k).up * k.km * S.market.hw, mo: cableMo(k), why };
 }
 
 const monthlyRev = () => sum(S.customers, c => c.ram * c.price);

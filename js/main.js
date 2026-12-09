@@ -89,6 +89,7 @@ if (!S) {
   }
 }
 S.cables ??= []; S.stock ??= []; // saves from before cables / the inventory
+for (const k of S.cables) if (!k.kind) Object.assign(k, { kind: "wave", tier: 1, ready: 0, lit: true }); // cables from before kinds: a 100 Gbps wave
 migrateSite(); // saves from before the website update
 for (const l of S.locs) l.ddos ??= S.ddos ?? 0; // DDoS protection used to be one global tier
 delete S.ddos;

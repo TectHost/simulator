@@ -46,15 +46,21 @@ const A = {
     l.tr[k] = Math.max(0, (l.tr[k] || 0) + +d);
     if (+d > 0) log(`${city(l.city).name}: added ${CARRIERS[k].gbps} Gbps of ${CARRIERS[k].name}.`);
   },
-  cable(id) {
-    const a = locIn(S.sel), b = loc(+id);
-    if (!a || !b) return;
-    const q = cableQuote(a, b);
-    if (q.why || S.money < q.up) return;
-    S.money -= q.up; pop(-q.up);
-    S.cables.push({ a: q.a, b: q.b, km: q.km });
-    log(`<span class="good">Lit a private cable</span> ${city(a.city).name} - ${city(b.city).name} (${q.km.toLocaleString()} km).`);
-    toast(`Cable lit: <b>${city(a.city).name} - ${city(b.city).name}</b>`, 'cable');
+  cable(arg) { // "locationId,kind,tier": order a cable from the open location
+    const [id, kind, t] = arg.split(','), a = locIn(S.sel), b = loc(+id);
+    if (!a || !b || !CABLE.kinds[kind]) return;
+    const q = cableQuote(a, b), p = q.options.find(o => o.kind === kind && o.tier === +t);
+    if (!p || S.money < p.up) return;
+    S.money -= p.up; pop(-p.up);
+    S.cables.push({ a: a.id, b: b.id, km: p.km, kind, tier: p.tier, ready: S.hour + p.days * 24, lit: false });
+    log(`Ordered a ${CABLE.kinds[kind].name.toLowerCase()} ${city(a.city).name} - ${city(b.city).name} (${p.km.toLocaleString()} km, ${CABLE.caps[p.tier]} Gbps): ready in ${p.days} days.`);
+  },
+  cableUp(pair) {
+    const [a, b] = pair.split(',').map(Number), k = S.cables.find(x => x.a === a && x.b === b), u = k && cableUpgrade(k);
+    if (!u || S.money < u.up) return;
+    S.money -= u.up; pop(-u.up);
+    k.next = { tier: u.tier, ready: S.hour + u.days * 24 };
+    log(`Ordered ${CABLE.caps[u.tier]} Gbps for the cable ${city(loc(a).city).name} - ${city(loc(b).city).name}: ready in ${u.days} days.`);
   },
   cutCable(pair) {
     const [a, b] = pair.split(',').map(Number), k = S.cables.find(x => x.a === a && x.b === b);

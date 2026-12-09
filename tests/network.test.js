@@ -15,22 +15,24 @@ test('cables need Datacenter Operator and an own facility at one end', () => {
   assert.match(g('cableQuote(S.locs[0], S.locs[1]).why'), /Datacenter Operator/);
   g('S.stage = 3');
   assert.match(g('cableQuote(S.locs[0], S.locs[1]).why'), /own facility/);
-  g('A.cable(S.locs[1].id)');
+  g("A.cable(S.locs[1].id + ',wave,1')");
   assert.equal(g('S.cables.length'), 0);
 });
 
 test('building a cable charges the quote, adds a monthly cost and shows in the panel', () => {
   const { g } = operator();
-  const q = g('cableQuote(fra, ams)'), before = g('S.money');
+  const q = g('cableQuote(fra, ams)'), before = g('S.money'), p = q.options.find(o => o.kind === 'wave' && o.tier === 1);
   assert.equal(q.why, '');
-  assert.ok(q.km > 300 && q.km < 600 && !q.sea, 'Frankfurt-Amsterdam is a land route of a few hundred km');
-  g('A.cable(ams.id)');
+  assert.ok(p.km > 300 && p.km < 600 && !p.sea, 'Frankfurt-Amsterdam is a land route of a few hundred km');
+  g("A.cable(ams.id + ',wave,1')");
   assert.equal(g('S.cables.length'), 1);
-  assert.equal(g('S.money'), before - q.up);
+  assert.equal(g('S.money'), before - p.up);
+  assert.equal(g('costs().Cables'), 0, 'nothing to pay until it is live');
+  g('S.hour = S.cables[0].ready; cableTick()');
   assert.ok(g('costs().Cables') > 0);
   assert.match(g("dtab = 'cables', cityPanel()"), /Linked to[\s\S]*Amsterdam/);
   assert.match(g('mapView()'), /class="cable"/);
-  g('A.cable(ams.id)');
+  g("A.cable(ams.id + ',wave,1')");
   assert.equal(g('S.cables.length'), 1, 'no second cable on the same pair');
 });
 
@@ -39,7 +41,7 @@ test('a cable lets one end serve the other end\'s region and borrow its spare tr
   g("A.sel('ams'); A.open('ams-own'); A.sel('ams'); A.tr('t1,5'); A.sel('dal')");
   const before = g("signChance('EU', S.locs[0])");
   assert.equal(g('cableSpare(S.locs[0])'), 0);
-  g('A.cable(S.locs[1].id)');
+  g("A.cable(S.locs[1].id + ',wave,1'); S.hour = S.cables[0].ready; cableTick()");
   assert.ok(g("signChance('EU', S.locs[0])") > before);
   assert.ok(g('cableSpare(S.locs[0])') > 5, 'Dallas can borrow Amsterdam\'s spare Gbps');
   g('A.close.call(null)'); // Dallas has no servers in this game: closing it drops the cable

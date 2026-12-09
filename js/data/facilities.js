@@ -162,7 +162,4 @@ for (const c of CITIES) {
 const facilitiesIn = cid => Object.entries(FAC).filter(([, f]) => f.city === cid).sort(([, a], [, b]) => a.fee + a.rack - b.fee - b.rack || a.open - b.open);
 const facOfType = (cid, type) => facilitiesIn(cid).find(([, f]) => f.type === type)?.[0];
 
-// private cables between your locations (Datacenter Operator, one end must be your own facility). Prices per route km;
-// route: real routes run longer than the great circle. reach: how well each end serves the other end's region.
-const CABLE = { gbps: 100, reach: .9, route: 1.2, land: { up: 25, mo: 1.5 }, sea: { up: 80, mo: 5 } };
 

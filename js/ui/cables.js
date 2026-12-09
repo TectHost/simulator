@@ -6,7 +6,7 @@ function cableLayer() {
   const at = l => proj(city(l.city).lon, city(l.city).lat);
   const lit = S.cables.map(k => {
     const [x0, y0] = at(loc(k.a)), [x1, y] = at(loc(k.b)), x = x1 + Math.round((x0 - x1) / MW) * MW; // the short way round the loop
-    return `<path class="cable" d="M${x0} ${y0} Q${(x0 + x) / 2} ${Math.max(y0, y) + 20} ${x} ${y}"/>`;
+    return `<path class="cable${k.lit ? '' : ' wip'}" d="M${x0} ${y0} Q${(x0 + x) / 2} ${Math.max(y0, y) + 20} ${x} ${y}"/>`;
   }).join('');
   return lit;
 }
@@ -30,11 +30,13 @@ Object.assign(A, {
     if (!laying || laying === l.id) { laying = l.id; S.sel = cid; return; }
     const a = loc(laying), q = cableQuote(a, l), route = `${city(a.city).name} - ${city(l.city).name}`;
     if (q.why) return notice(`Can't lay ${route}`, q.why);
-    ask(`Lay cable ${route}?`, `${q.km.toLocaleString()} km ${q.sea ? 'subsea' : 'over land'}: <b>${money(q.up)}</b> to build, then ${money(q.mo)}/mo.
-      ${CABLE.gbps} Gbps between both sites.`, 'Build cable', () => {
-      if (S.money < q.up) return `Not enough money: it costs ${money(q.up)}.`;
-      S.sel = a.city; A.cable(l.id); laying = null;
-    });
+    const label = p => `${CABLE.kinds[p.kind].name} ${CABLE.caps[p.tier]} Gbps · ${money(p.up)} + ${money(p.mo)}/mo · ${p.days} days`;
+    modal({ title: `Lay cable ${route}?`, body: `${q.options[0].km.toLocaleString()} km ${q.options[0].sea ? 'subsea' : 'over land'}. The cable is its own pipe: it never uses your IP transit, and each end can borrow the other's spare transit up to its capacity.`,
+      fields: [{ name: 'plan', label: 'Cable', value: '', options: q.options.map(p => [`${p.kind},${p.tier}`, label(p)]) }], ok: 'Order cable', onOk(v) {
+        const p = q.options.find(o => `${o.kind},${o.tier}` === v.plan) || q.options[0];
+        if (S.money < p.up) return `Not enough money: it costs ${money(p.up)}.`;
+        S.sel = a.city; A.cable(`${l.id},${p.kind},${p.tier}`); laying = null;
+      } });
   },
 });
 
@@ -47,12 +49,17 @@ document.addEventListener('pointermove', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && laying !== null && !dlg) { laying = null; render(); } });
 
-// the drawer lists the cables of the open location
+// the drawer lists the cables of the open location, building ones included
 function cablePanel(l) {
   if (S.stage < 3) return `<h2>Private cables</h2>${locked('Private cables', 3)}`;
-  const mine = cablesAt(l).map(k => `<tr><td>${city(cablePeer(k, l).city).name}</td><td>${k.km.toLocaleString()} km ${cableKind(k) === CABLE.sea ? 'subsea' : 'land'}</td>
-    <td>${money(cableMo(k))}/mo</td><td>${btn('cutCable', k.a + ',' + k.b, 'Cut')}</td></tr>`).join('');
-  return `<h2>Private cables</h2><p class="muted">${CABLE.gbps} Gbps between two of your locations. Each end borrows the other's spare transit when its own fails or is attacked,
-    and serves the other end's region at ${pct(CABLE.reach)} reach. One end must be your own facility. Use <b>Lay cable</b> on the map to draw one.</p>
-    ${mine ? `<table class="tight"><tr><th>Linked to</th><th>Route</th><th>Cost</th><th></th></tr>${mine}</table>` : '<p class="muted">No cables here yet.</p>'}`;
+  const mine = S.cables.filter(k => k.a === l.id || k.b === l.id).map(k => {
+    const u = cableUpgrade(k), p = cablePeer(k, l), left = d => Math.max(1, Math.ceil((d - S.hour) / 24));
+    const state = !k.lit ? `Ready in ${left(k.ready)} days` : k.next ? `${CABLE.caps[k.next.tier]} Gbps in ${left(k.next.ready)} days` : '';
+    return `<tr><td>${city(p.city).name}</td><td>${CABLE.kinds[k.kind].name} ${k.km.toLocaleString()} km ${cableSea(k) ? 'subsea' : 'land'}</td><td>${CABLE.caps[k.tier]} Gbps${state ? `<br><small class="muted">${state}</small>` : ''}</td>
+      <td>${k.lit ? money(cableMo(k)) + '/mo' : '-'}</td><td>${u ? btn('cableUp', k.a + ',' + k.b, `${CABLE.caps[u.tier]} Gbps: ${money(u.up)}`, S.money >= u.up) : ''} ${btn('cutCable', k.a + ',' + k.b, 'Cut')}</td></tr>`;
+  }).join('');
+  return `<h2>Private cables</h2><p class="muted">A cable is its own pipe between two of your locations: it never uses your IP transit. Each end borrows the other's spare transit up to the cable's Gbps
+    when its own fails or is attacked, and serves the other end's region at ${pct(CABLE.reach)} reach. One end must be your own facility. Use <b>Lay cable</b> on the map to order one:
+    ${Object.values(CABLE.kinds).map(K => `<b>${K.name}</b> (${K.note})`).join(', ')}.</p>
+    ${mine ? `<table class="tight"><tr><th>Linked to</th><th>Kind</th><th>Capacity</th><th>Cost</th><th></th></tr>${mine}</table>` : '<p class="muted">No cables here yet.</p>'}`;
 }

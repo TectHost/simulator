@@ -33,6 +33,10 @@ addLang('es', 'Español', {
     ', with downtime': ', con cortes', 'Transit not on site there is cancelled:': 'Se cancela el tránsito que allí no está disponible:',
     'no customers here, so nobody notices': 'aquí no hay clientes, nadie lo nota',
     // cables
+    'Leased wave': 'Longitud de onda alquilada', 'Dark fiber': 'Fibra oscura', 'Own conduit': 'Canalización propia', 'Kind': 'Tipo', 'Capacity': 'Capacidad', 'Order cable': 'Pedir cable', 'Cable': 'Cable',
+    'carrier lights it, fast, price grows with capacity': 'la operadora la ilumina, rápida, el precio sube con la capacidad', 'you light it, cheap per Gbps at scale': 'la iluminas tú, barata por Gbps a gran escala',
+    'you dig it, huge setup, lowest running cost': 'la excavas tú, enorme inversión inicial, coste mensual mínimo', 'land': 'tierra', 'subsea': 'submarino', 'over land': 'por tierra',
+    'on the map to order one:': 'en el mapa para pedir uno:', '.': '.',
     'Private cables': 'Cables privados', 'From': 'De', ': click the other end · Esc cancels': ': haz clic en el otro extremo · Esc cancela',
     'Click the first of your locations': 'Haz clic en la primera de tus ubicaciones', 'Lay cable': 'Tender cable', 'over land': 'por tierra', 'Build cable': 'Construir cable',
     'Cut': 'Cortar', 'Linked to': 'Conectado a', 'Route': 'Ruta', 'Cost': 'Coste', 'No cables here yet.': 'Aún no hay cables aquí.',
@@ -90,6 +94,12 @@ addLang('es', 'Español', {
       '{0} GB de RAM de clientes usan ~{1} Mbps. Aquí el tránsito cuesta ×{2} el precio base. El tier {3} llega a todo internet por sí solo; el tier {4} es más barato o regional. Pasa el ratón por un operador para ver detalles. Con dos operadores sigues en línea si uno falla. La capacidad sobrante también absorbe el tráfico DDoS que tu protección deja pasar.',
     'Filtering here: {} Gbps': 'Filtrado aquí: {0} Gbps', 'Attacks bigger than this spill into your spare transit; if that is full, {} goes offline.': 'Los ataques mayores pasan a tu tránsito sobrante; si está lleno, {0} se cae.',
     // cables
+    '{} {} Gbps · {} + {}/mo · {} days': '{0} {1} Gbps · {2} + {3}/mes · {4} días', 'Ready in {} days': 'Listo en {0} días', '{} Gbps in {} days': '{0} Gbps en {1} días', '{} Gbps: {}': '{0} Gbps: {1}',
+    '{} km {}. The cable is its own pipe: it never uses your IP transit, and each end can borrow the other\'s spare transit up to its capacity.': '{0} km {1}. El cable es una tubería propia: nunca usa tu tránsito IP, y cada extremo puede usar el tránsito sobrante del otro hasta su capacidad.',
+    "A cable is its own pipe between two of your locations: it never uses your IP transit. Each end borrows the other's spare transit up to the cable's Gbps when its own fails or is attacked, and serves the other end's region at {} reach. One end must be your own facility. Use":
+      'Un cable es una tubería propia entre dos de tus ubicaciones: nunca usa tu tránsito IP. Cada extremo usa el tránsito sobrante del otro hasta los Gbps del cable cuando el suyo falla o sufre un ataque, y sirve a la región del otro extremo con un {0} de alcance. Un extremo debe ser tu propio datacenter. Usa',
+    'Ordered a {} {} - {} ({} km, {} Gbps): ready in {} days.': 'Pedido: {0} {1} - {2} ({3} km, {4} Gbps): listo en {5} días.', 'Ordered {} Gbps for the cable {} - {}: ready in {} days.': 'Pedidos {0} Gbps para el cable {1} - {2}: listo en {3} días.',
+    '({}),': '({0}),', '({}).': '({0}).', '{} - {}: {} Gbps.': '{0} - {1}: {2} Gbps.', 'Cable ready': 'Cable listo', 'Cable upgraded': 'Cable ampliado', 'Cable ready:': 'Cable listo:', 'Cable upgraded:': 'Cable ampliado:',
     "Can't lay {}": 'No se puede tender {0}', 'Lay cable {}?': '¿Tender cable {0}?', '{} km {}:': '{0} km {1}:', '{} km {}': '{0} km {1}',
     'to build, then {}/mo. {} Gbps between both sites.': 'de obra, luego {0}/mes. {1} Gbps entre ambos sitios.', 'Not enough money: it costs {}.': 'No te llega el dinero: cuesta {0}.',
     "{} Gbps between two of your locations. Each end borrows the other's spare transit when its own fails or is attacked, and serves the other end's region at {} reach. One end must be your own facility. Use":
