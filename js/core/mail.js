@@ -106,6 +106,13 @@ function dailyMail() {
     }
   }
   maybeDeal();
+  autoSign();
+}
+
+// the account manager signs every open offer that meets all its requirements; the rest stays for the player
+function autoSign() {
+  if (!S.staff.acct) return;
+  for (const m of S.mail) if (m.deal?.status === 'open' && dealCheck(m.deal).ok) signContract(m.deal);
 }
 
 // an incident at a location breaks the SLA of contracts hosted there: 10% monthly credit

@@ -10,6 +10,8 @@ addLang('es', 'Español', {
     'Insurance, colo contracts and spares. Build your own servers, rent racks, pay for power.': 'Seguros, contratos de colo y repuestos. Monta tus propios servidores, alquila racks, paga la electricidad.',
     'Permits and engineering team. Build your own facilities, top-tier CPUs, in-house scrubbing.': 'Permisos y equipo de ingeniería. Construye tus propios datacenters, CPUs de gama alta, limpieza DDoS propia.',
     'Your own network and customers to match. Sell IP transit from your locations to ISPs and other hosts.': 'Tu propia red y clientes a la altura. Vende tránsito IP desde tus ubicaciones a ISPs y otros hosts.',
+    'Account manager': 'Gestor de cuentas', 'Signs every contract offer in your Inbox that meets all its requirements, at the listed price. Offers with anything missing stay there for you.':
+      'Firma todas las ofertas de contrato de tu Buzón que cumplen todos los requisitos, al precio indicado. Las ofertas a las que les falte algo se quedan ahí para ti.',
     // plan categories (Bedrock and Premium read the same in Spanish)
     'Budget': 'Económico', 'Standard': 'Estándar', 'Modded': 'Con mods', 'Networks': 'Redes',
     'HDD, or CPU score under 75': 'HDD, o puntuación CPU por debajo de 75', 'SSD + CPU score 75+, below Premium': 'SSD + puntuación CPU 75+, por debajo de Premium',

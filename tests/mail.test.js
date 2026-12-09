@@ -132,3 +132,15 @@ test('inbox: clear all unread mail; read mail and open offers are kept', () => {
   g("A.clearMail('unread'); dlg.onOk({})");
   assert.equal(g("S.mail.map(m => m.subject).sort().join()"), 'read note,unread offer');
 });
+
+test('the account manager signs offers that meet every requirement and leaves the rest', () => {
+  const { g } = setup('dal', { stage: 2, money: 1e6 });
+  g(`A.rent('r9'); var ok = mail('A', 'Hosting request', 'x', ${deal()}); var bad = mail('B', 'Hosting request', 'x', ${deal(', ddos: 2')})`);
+  g('autoSign()');
+  assert.equal(g('ok.deal.status'), 'open', 'nobody is hired yet');
+  g('A.hire("acct"); A.hire("acct"); autoSign()');
+  assert.equal(g('S.staff.acct'), 1, 'only one can be hired');
+  assert.equal(g('ok.deal.status'), 'won');
+  assert.equal(g('bad.deal.status'), 'open', 'missing DDoS protection: left for the player');
+  assert.equal(g('S.contracts.length'), 1);
+});

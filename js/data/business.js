@@ -46,6 +46,7 @@ const STAFF = {
   support: { name: 'Support agents (remote)', mo: 1500, max: 30, desc: 'Raise reputation. Each handles ~500 customers with a ticket system; you handle the first 150 yourself.' },
   sysadmin: { name: 'Sysadmins', mo: 6000, max: 10, desc: 'Each cuts reputation loss from outages and failures by 10% and stops 10% of botched maintenance.' },
   neteng: { name: 'Network engineers', mo: 8000, max: 5, desc: 'Each cuts carrier outage chance by 15%.' },
+  acct: { name: 'Account manager', mo: 4500, max: 1, desc: 'Signs every contract offer in your Inbox that meets all its requirements, at the listed price. Offers with anything missing stay there for you.' },
   sales: { name: 'Sales & community', mo: 3500, max: 5, desc: 'Each adds +10% sign-ups.' },
 };
 

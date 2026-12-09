@@ -7,7 +7,7 @@ function fresh() {
   return {
     name: 'Unnamed Hosting', money: 1000, debt: 0, hour: 0, rep: 30, stage: 0,
     domain: null, site: freshSite(), panel: 0, backups: 0, mkt: {},
-    staff: { support: 0, sysadmin: 0, neteng: 0, sales: 0 },
+    staff: { support: 0, sysadmin: 0, neteng: 0, sales: 0, acct: 0 },
     plans: Object.fromEntries(Object.entries(CATS).map(([k, c]) => [k, { on: !!c.start, price: c.ref }])),
     locs: [], cables: [], tsales: [], servers: [], stock: [], customers: [], lost: 0, far: 0,
     sel: 'ash', at: null, build: { cpu: 'r7x', ram: 64, sto: 'nvme' }, bought: [],
