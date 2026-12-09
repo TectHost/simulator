@@ -58,16 +58,32 @@ test('shipping scales with distance, adds duty into dearer-import cities, and is
   assert.equal(g('shipQuote(S.servers[0], S.locs[0]).total'), 0, 'already there');
 });
 
-test('shipping is charged on a move and on an install elsewhere, never when reinstalling at the origin', () => {
+test('each location has its own inventory; Move to... ships it there without installing and charges shipping', () => {
   const { g } = own(), id = g('S.servers[0].id');
-  g("A.sel('chi'); A.open('chi-local'); var L2 = S.locs[1]; S.at = L2.id; A.rack(1); S.at = S.locs[0].id");
+  g("A.sel('chi'); A.open('chi-local'); var L2 = S.locs[1], L1 = S.locs[0]; S.at = L1.id");
   g(`A.store(${id})`);
-  let m = g('S.money'); g(`A.install(${id})`);
-  assert.equal(g('S.money'), m, 'back at the origin: free');
-  g(`A.store(${id}); S.at = L2.id`); m = g('S.money'); const q = g(`shipQuote(S.stock[0], L2).total`);
-  g(`A.install(${id})`);
-  assert.equal(g('S.servers[0].loc'), g('L2.id'));
-  assert.equal(m - g('S.money'), q); assert.ok(q > 0);
-  g('S.money = 0; S.at = S.locs[0].id; A.moveTo(S.servers[0].id)');
-  assert.match(g('dlg.onOk({ to: String(S.locs[0].id) })'), /costs/, 'cannot afford the shipping');
+  assert.match(g('VIEWS.inventory()'), /Install in Dallas/);
+  g('S.at = L2.id');
+  assert.match(g('VIEWS.inventory()'), /Empty here[\s\S]*1 more in your other locations/, 'Chicago does not list Dallas servers');
+  g('S.at = L1.id');
+  const m = g('S.money'), q = g('shipQuote(S.stock[0], L2).total');
+  assert.ok(q > 0);
+  g(`A.invMove(${id}); dlg.onOk({ to: String(L2.id) })`);
+  assert.equal(g('S.servers.length'), 0, 'not auto installed');
+  assert.equal(g('S.stock[0].fromLoc'), g('L2.id'));
+  assert.equal(m - g('S.money'), q);
+  assert.doesNotMatch(g('VIEWS.inventory()'), /Install in/, 'it left Dallas');
+  g('S.at = L2.id; A.rack(1)');
+  assert.match(g('VIEWS.inventory()'), /Install in Chicago/);
+  const m2 = g('S.money'); g(`A.install(${id})`);
+  assert.equal(g('S.servers[0].loc'), g('L2.id')); assert.equal(g('S.money'), m2, 'installing where it sits is free');
+});
+
+test('a location with stock in its inventory cannot be closed; broke players cannot ship', () => {
+  const { g } = own(), id = g('S.servers[0].id');
+  g("A.sel('chi'); A.open('chi-local'); var L2 = S.locs[1]; S.at = S.locs[0].id");
+  g(`A.store(${id}); A.sel('dal'); A.close()`);
+  assert.equal(g('S.locs.length'), 2, 'Dallas still holds a stored server');
+  g(`S.money = 0; A.invMove(${id})`);
+  assert.match(g('dlg.onOk({ to: String(L2.id) })'), /costs/);
 });

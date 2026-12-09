@@ -44,6 +44,7 @@ const locIn = cid => S.locs.find(l => l.city === cid);
 const srvAt = l => S.servers.filter(s => s.loc === l.id);
 const custAt = l => S.customers.filter(c => c.loc === l.id);
 const cap = () => sum(S.servers, s => s.ram);
+const stockAt = l => S.stock.filter(s => s.fromLoc === l.id); // inventory of one location
 const usedAll = () => sum(S.servers, s => s.used);
 const fits = (s, cat) => CATS[cat].req(s);
 const online = s => !s.down && !s.broken; // not under repair or bought broken (js/core/repair.js)

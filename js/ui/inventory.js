@@ -1,4 +1,5 @@
-// Inventory: owned servers taken out of a location keep their value here, until you install them in any location or sell them (40% of the price paid).
+// Inventory: each location has its own. An owned server you take out of a location waits in that location's inventory (s.fromLoc, s.from = its city) until you install it there,
+// ship it to another location's inventory (you pay the shipping, it is NOT installed) or sell it (40% of the price paid).
 // Rented and reseller servers are subscriptions, so they can only be cancelled. Servers under repair (s.down) can't be stored: their timer runs in S.servers.
 const stockValue = s => s.up * .4;
 const canStore = s => s.kind === 'own' && !s.used && !s.down;
@@ -15,7 +16,6 @@ function shipQuote(s, l) {
     customs: Math.round(s.up / (fromCity.imp ?? 1) * Math.max(0, (to.imp ?? 1) - (fromCity.imp ?? 1))), insurance: Math.round(s.up * SHIP.insure) };
   return { ...q, total: q.freight + q.handling + q.customs + q.insurance };
 }
-const shipLine = q => q.total ? `${q.km.toLocaleString()} km: freight ${money(q.freight)}, handling ${money(q.handling)}, insurance ${money(q.insurance)}${q.customs ? `, import duty ${money(q.customs)}` : ''}` : 'no shipping: it never left this site';
 
 Object.assign(A, {
   store(id) {
@@ -44,17 +44,32 @@ Object.assign(A, {
         s.loc = l.id;
       } });
   },
-  // installs in the location picked on the Servers tab: that is how a server moves between datacenters
+  // installs in the location whose inventory holds it: no shipping, it is already there
   install(id) {
-    const s = S.stock.find(x => x.id === +id), l = loc(S.at);
-    const q = s && l && shipQuote(s, l);
-    if (!q || !rackFits(l, s.cpu, s.ram) || S.money < q.total) return;
+    const s = S.stock.find(x => x.id === +id), l = s && loc(s.fromLoc);
+    if (!l || !rackFits(l, s.cpu, s.ram)) return;
     S.stock = S.stock.filter(x => x !== s);
-    S.money -= q.total; pop(-q.total);
     const { from, fromLoc, ...rest } = s;
     S.servers.push({ ...rest, loc: l.id });
     sfx('buy');
-    log(`Installed ${s.name} in ${city(l.city).name}${q.total ? ` (shipping ${money(q.total)})` : ''}.`);
+    log(`Installed ${s.name} in ${city(l.city).name}.`);
+  },
+  // ships it to the inventory of another location; nothing is installed
+  invMove(id) {
+    const s = S.stock.find(x => x.id === +id), to = S.locs.filter(l => l.id !== s?.fromLoc);
+    if (!s) return;
+    if (!to.length) return notice('No other location', 'Open a second location on the Map first.');
+    modal({ title: `Move ${s.name}`, body: 'The server goes to the inventory of that location, not into a rack. You pay to ship it: freight by distance, handling, insurance and import duty.', ok: 'Move',
+      fields: [{ name: 'to', label: 'Move to', value: String(to[0].id), options: to.map(l => [String(l.id), `${city(l.city).name} · ${FAC[l.fac].name} · ${money(shipQuote(s, l).total)}`]) }],
+      onOk({ to: lid }) {
+        const l = loc(+lid);
+        if (!l) return 'Pick a location.';
+        const q = shipQuote(s, l);
+        if (S.money < q.total) return `Shipping to ${city(l.city).name} costs ${money(q.total)}: you don't have it.`;
+        S.money -= q.total; pop(-q.total);
+        s.from = l.city; s.fromLoc = l.id;
+        log(`Moved ${s.name} to the inventory of ${city(l.city).name} (shipping ${money(q.total)}).`);
+      } });
   },
   sellStock(id) {
     const s = S.stock.find(x => x.id === +id);
@@ -68,14 +83,15 @@ Object.assign(A, {
 
 VIEWS.inventory = function () {
   if (!S.locs.length) return `<p class="card tip">Open a location on the Map first. ${btn('go', 'map', 'Go to map', true, 'primary')}</p>`;
-  const l = loc(S.at) || S.locs[0];
+  const l = loc(S.at) || S.locs[0], here = stockAt(l), name = city(l.city).name;
   const card = s => {
-    const fit = rackFits(l, s.cpu, s.ram), q = shipQuote(s, l);
+    const fit = rackFits(l, s.cpu, s.ram);
     return `<div class="card"><h3>${s.name}</h3>${specLine(s)}<br><b>${money(stockValue(s))}</b> if sold${s.worn ? ' · used' : ''}${s.broken ? ' · <span class="bad">broken</span>' : ''}
-      <div class="tags">${catTags(s)}</div><p class="muted">Shipping to ${city(l.city).name}: <b>${money(q.total)}</b><br>${shipLine(q)}</p>${btn('install', s.id, fit ? `Install in ${city(l.city).name}${q.total ? ` · ${money(q.total)}` : ''}` : `No rack space in ${city(l.city).name}`, fit && S.money >= q.total, 'primary')} ${btn('sellStock', s.id, `Sell ${money(stockValue(s))}`)}</div>`;
+      <div class="tags">${catTags(s)}</div>${btn('install', s.id, fit ? `Install in ${name}` : `No rack space in ${name}`, fit, 'primary')} ${btn('invMove', s.id, 'Move to...', S.locs.length > 1)} ${btn('sellStock', s.id, `Sell ${money(stockValue(s))}`)}</div>`;
   };
-  const pick = S.locs.map(x => btn('at', x.id, city(x.city).name, true, x.id === l.id ? 'on' : '')).join(' ');
-  return `<h2>Inventory</h2>${S.stock.length ? `<p class="loc-pick">Install in: ${pick}</p>
-    <p class="muted">${S.stock.length} server(s) worth ${money(sum(S.stock, stockValue))} if sold. Pick a location, then install a server there: that is how you move hardware between datacenters. Shipping depends on the distance from where the server came from; putting it back where it came from is free. Nothing is lost while a server waits here.</p>
-    <div class="grid">${S.stock.map(card).join('')}</div>` : '<p class="card tip">Empty. When you remove an owned server (or move its clients and cancel it) it waits here instead of being sold for 40%.</p>'}`;
+  const pick = S.locs.map(x => btn('at', x.id, `${city(x.city).name} (${stockAt(x).length})`, true, x.id === l.id ? 'on' : '')).join(' ');
+  return `<h2>Inventory</h2><p class="loc-pick">Location: ${pick}</p>${here.length ? `
+    <p class="muted">${here.length} server(s) here worth ${money(sum(here, stockValue))} if sold. Install puts a server in a rack of this location. Move to... ships it to the inventory of another location (it is not installed there); shipping depends on the distance. Nothing is lost while a server waits.</p>
+    <div class="grid">${here.map(card).join('')}</div>` : '<p class="card tip">Empty here. When you remove an owned server (or move its clients and cancel it) it waits in this location instead of being sold for 40%.</p>'}
+    ${S.stock.length > here.length ? `<p class="muted">${S.stock.length - here.length} more in your other locations.</p>` : ''}`;
 };

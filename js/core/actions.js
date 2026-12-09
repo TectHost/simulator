@@ -35,7 +35,7 @@ const A = {
   },
   close() {
     const l = locIn(S.sel);
-    if (!l || srvAt(l).length) return;
+    if (!l || srvAt(l).length || stockAt(l).length) return;
     S.locs = S.locs.filter(x => x !== l);
     S.cables = S.cables.filter(k => k.a !== l.id && k.b !== l.id);
     S.tsales = S.tsales.filter(s => s.loc !== l.id);

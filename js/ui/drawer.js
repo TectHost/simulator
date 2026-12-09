@@ -40,7 +40,7 @@ function statusPane(l) {
     Racks ${l.racks} · ${ru.u}/${rc.u} U · ${(ru.w / 1000).toFixed(1)}/${(rc.w / 1000).toFixed(0)} kW ${bar(rc.u ? Math.max(ru.u / rc.u, ru.w / rc.w) : 0)}
     <table class="kv"><tr><td>Network quality</td><td>${quality(l).toFixed(1)}</td></tr><tr><td>DDoS protection</td><td>${DDOS[l.ddos].name} · ${ddosCap(l)} Gbps</td></tr>
     <tr><td>Power</td><td>${REDUNDANCY[l.red ?? 0].name}</td></tr><tr><td>Outage chance</td><td>${pct(outageRisk(l))}/day</td></tr></table><br>
-    ${btn('here', '', 'Manage servers here', true, 'primary')} ${btn('close', '', 'Close location', !srvAt(l).length)}</div>${cityPane(c)}`;
+    ${btn('here', '', 'Manage servers here', true, 'primary')} ${btn('close', '', 'Close location', !srvAt(l).length && !stockAt(l).length)}</div>${cityPane(c)}`;
 }
 
 function transitPane(l) {
