@@ -144,7 +144,6 @@ const A = {
     ask('Clear inbox?', unread ? 'Deletes every unread email. Read mail and offers still waiting for a reply are kept.'
       : 'Deletes every read email. Unread mail and offers still waiting for a reply are kept.', 'Clear', () => { S.mail = S.mail.filter(m => !canClear(m, unread)); });
   },
-  accept(id) { const d = findMail(id)?.deal; if (d?.status === 'open' && dealCheck(d).ok) signContract(d); },
   decline(id) { const d = findMail(id)?.deal; if (d?.status === 'open') d.status = 'declined'; },
   haggle(id) {
     const m = findMail(id), d = m?.deal;

@@ -43,29 +43,33 @@ function maybeDeal() {
     ` Please answer by day ${deal.deadline}.\n\nThanks,\n${person}`, deal, 'deal');
 }
 
-// which of your locations can take the deal, and what is missing
-function dealCheck(d) {
-  let best = null;
-  for (const l of S.locs) {
-    const c = city(l.city), free = sum(srvAt(l).filter(s => online(s) && fits(s, d.cat)), s => s.ram - s.used);
-    const bw = d.gbps + d.ram * GBPS_PER_GB, spare = bwCap(l) - bwUsed(l) + cableSpare(l); // cables count, as in the network warning
-    const rows = [
-      [d.city ? `Location: ${city(d.city).name}` : `Location in ${REGIONS[d.reg][0]}`, d.city ? l.city === d.city : c.reg === d.reg],
-      // only servers of this exact grade count, so say how much that is
-      [`${d.ram} GB free on ${CATS[d.cat].name} servers (${CATS[d.cat].need}): you have ${free} GB`, free >= d.ram],
-      [`${bw.toFixed(2)} Gbps of spare bandwidth: you have ${spare.toFixed(2)}`, spare >= bw],
-    ];
-    if (d.ddos) rows.push([`${DDOS[d.ddos].name} or better`, l.ddos >= d.ddos]);
-    // a location in the right place always beats one elsewhere, then most rows met, then most free RAM of that grade
-    const score = (rows[0][1] ? 100 : 0) + rows.filter(r => r[1]).length;
-    if (!best || score > best.score || score === best.score && free > best.free) best = { loc: l, rows, score, free };
-  }
-  if (!best) return { ok: false, rows: [['Open a location first', false]] };
-  return { ok: best.rows.every(r => r[1]), loc: best.loc, rows: best.rows };
+// what one location offers for the deal: rows of [text, met], a score and its free RAM
+function dealRows(d, l) {
+  const c = city(l.city), free = sum(srvAt(l).filter(s => online(s) && fits(s, d.cat)), s => s.ram - s.used);
+  const bw = d.gbps + d.ram * GBPS_PER_GB, spare = bwCap(l) - bwUsed(l) + cableSpare(l); // cables count, as in the network warning
+  const rows = [
+    [d.city ? `Location: ${city(d.city).name}` : `Location in ${REGIONS[d.reg][0]}`, d.city ? l.city === d.city : c.reg === d.reg],
+    // only servers of this exact grade count, so say how much that is
+    [`${d.ram} GB free on ${CATS[d.cat].name} servers (${CATS[d.cat].need}): you have ${free} GB`, free >= d.ram],
+    [`${bw.toFixed(2)} Gbps of spare bandwidth: you have ${spare.toFixed(2)}`, spare >= bw],
+  ];
+  if (d.ddos) rows.push([`${DDOS[d.ddos].name} or better`, l.ddos >= d.ddos]);
+  // a location in the right place always beats one elsewhere, then most rows met, then most free RAM of that grade
+  return { loc: l, rows, free, ok: rows.every(r => r[1]), score: (rows[0][1] ? 100 : 0) + rows.filter(r => r[1]).length };
 }
 
-function signContract(d) {
-  const l = dealCheck(d).loc, cid = S.nid++;
+// the recommended location (or the one the player picked) and what is missing
+function dealCheck(d, loc) {
+  let best = null;
+  for (const l of loc ? [loc] : S.locs) {
+    const r = dealRows(d, l);
+    if (!best || r.score > best.score || r.score === best.score && r.free > best.free) best = r;
+  }
+  return best || { ok: false, rows: [['Open a location first', false]] };
+}
+
+function signContract(d, loc) {
+  const l = dealCheck(d, loc).loc, cid = S.nid++;
   let left = d.ram;
   for (const s of srvAt(l).filter(s => online(s) && fits(s, d.cat)).sort((a, b) => (b.ram - b.used) - (a.ram - a.used))) {
     const take = Math.min(left, s.ram - s.used);

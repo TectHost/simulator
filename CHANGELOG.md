@@ -8,6 +8,9 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+### Added
+- Mailbox: hosting requests for "a location in <region>" have a new **Choose location** button. It lists your locations with their free GB, bandwidth used out of total transit (as on the map) and DDoS level, marks the recommended one, and lets you sign the contract at any location that meets the request. **Accept contract** still signs at the recommended one.
+
 ### Changed
 - Map: hovering or selecting a pin shows a pulsing yellow aura around it, and your locations no longer pulse on their own. Your pins are green now, and the one you have selected is bigger, so you can still tell it apart. A pin turns yellow when its IP transit is 75% used and red at 90% (blinking when full); it used to turn red at 85%.
 

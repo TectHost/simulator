@@ -66,6 +66,8 @@ addLang('es', 'Español', {
     '{} cancelled after the attack on {}:': '{0} bajas tras el ataque a {1}:',
     '{} cancelled after lag in {}:': '{0} bajas tras el lag en {1}:',
     // contracts
+    'Choose location': 'Elegir ubicación', 'Choose a location': 'Elige una ubicación', 'Recommended': 'Recomendada', 'Free GB': 'GB libres', 'Bandwidth (needs {} Gbps spare)': 'Ancho de banda (necesita {0} Gbps libres)', '{} / {} Gbps used': '{0} / {1} Gbps en uso', 'Select': 'Elegir',
+    'Green: meets the request. Only locations that meet every row can be selected.': 'Verde: cumple lo pedido. Solo se pueden elegir ubicaciones que cumplan todas las filas.',
     'Location: {}': 'Ubicación: {0}', 'Location in {}': 'Ubicación en {0}', '{} GB free on {} servers ({}): you have {} GB': '{0} GB libres en servidores {1} ({2}): tienes {3} GB',
     '{} Gbps of spare bandwidth: you have {}': '{0} Gbps de ancho de banda sobrante: tienes {1}', '{} or better': '{0} o superior',
     '{}, {} GB for {} months.': '{0}, {1} GB durante {2} meses.', '· {}/mo': '· {0}/mes',

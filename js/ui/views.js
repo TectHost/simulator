@@ -168,7 +168,29 @@ function dealBox(m) {
   return `<div class="deal"><h3>Offer: ${money(d.ram * d.price)}/mo for ${d.months} months</h3>
     <table class="kv">${chk.rows.map(([label, ok]) => `<tr><td class="${ok ? 'good' : 'bad'}">${ok ? 'OK' : 'NO'}</td><td>${label}</td></tr>`).join('')}</table>
     ${chk.loc ? `<p class="muted">Best match: ${city(chk.loc.city).name}</p>` : ''}
-    ${open ? `${btn('accept', m.id, 'Accept contract', chk.ok, 'primary')} ${btn('haggle', m.id, 'Ask for +12%', !d.haggled)} ${btn('decline', m.id, 'Decline')}
+    ${open ? `${btn('accept', m.id, 'Accept contract', chk.ok, 'primary')} ${!d.city ? btn('pickLoc', m.id, 'Choose location', S.locs.length > 0) : ''} ${btn('haggle', m.id, 'Ask for +12%', !d.haggled)} ${btn('decline', m.id, 'Decline')}
       <p class="muted">Expires day ${d.deadline}.</p>` : dealChip(d)}</div>`;
 }
 
+
+// arg: mail id, or "mailId:locId" when picked in the location dialog
+Object.assign(A, {
+  accept(arg) {
+    const [id, lid] = String(arg).split(':'), d = findMail(id)?.deal, loc = lid ? S.locs.find(l => l.id === +lid) : undefined;
+    if (d?.status === 'open' && dealCheck(d, loc).ok) { signContract(d, loc); closeModal(); }
+  },
+  pickLoc(id) { const d = findMail(id)?.deal; if (d?.status === 'open') modal({ title: 'Choose a location', body: locPicker(id, d), ok: 'Close', cancel: null }); },
+});
+
+// your locations side by side for a deal: stock, bandwidth, DDoS; the recommended one is what "Accept contract" uses
+function locPicker(id, d) {
+  const best = dealCheck(d).loc, bw = d.gbps + d.ram * GBPS_PER_GB;
+  const rows = S.locs.map(l => dealRows(d, l)).sort((a, b) => b.score - a.score || b.free - a.free).map(r => {
+    const l = r.loc, c = i => r.rows[i][1] ? 'good' : 'bad';
+    return `<tr><td class="${c(0)}">${city(l.city).name}${l === best ? ' ' + tag('Recommended', 't1') : ''}</td><td class="${c(1)}">${r.free} / ${d.ram} GB</td>
+      <td class="${c(2)}">${bwUsed(l).toFixed(2)} / ${bwCap(l).toFixed(1)} Gbps used</td>${d.ddos ? `<td class="${c(3)}">${DDOS[l.ddos].name}</td>` : ''}
+      <td>${btn('accept', id + ':' + l.id, 'Select', r.ok, l === best ? 'primary' : '')}</td></tr>`;
+  }).join('');
+  return `<table class="tight"><tr><th>Location</th><th>Free GB</th><th>Bandwidth (needs ${bw.toFixed(2)} Gbps spare)</th>${d.ddos ? '<th>DDoS</th>' : ''}<th></th></tr>${rows}</table>
+    <p class="muted">Green: meets the request. Only locations that meet every row can be selected.</p>`;
+}
