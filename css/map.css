@@ -9,10 +9,12 @@ body.maptab main { flex: 1; min-height: 0; max-width: none; padding: 0; position
 .map .pin { cursor: pointer; }
 .map .hit { fill: transparent; }
 .map .dot { fill: var(--text); stroke: var(--edge); stroke-width: 2; transform-box: fill-box; transform-origin: center; transition: transform .15s; }
-.map .pin:hover .dot { transform: scale(1.5); }
-.map .pin.own .dot { fill: var(--gold); }
-.map .pin.sel .dot { fill: var(--grass); transform: scale(1.5); }
-.map .ring { fill: none; stroke: var(--gold); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring 1.8s ease-out infinite; }
+/* hover and selected: a pulsing yellow aura (live feedback only for the pin in use) */
+.map .ring { display: none; fill: none; stroke: var(--gold); stroke-width: 2; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: ring 1.1s ease-out infinite; }
+.map .pin:hover .ring, .map .pin.sel .ring { display: block; }
+.map .pin.own .dot { fill: var(--grass); }
+/* selected: bigger (plus the aura below), so it stands out from the other pins */
+.map .pin.sel .dot { transform: scale(1.6); }
 .map text { font: 11px 'Silkscreen', monospace; fill: #e4e8df; paint-order: stroke; stroke: var(--edge); stroke-width: 3px; pointer-events: none;
   opacity: 0; transition: opacity .2s; }
 /* labels only where they help: hovered, owned, selected, or zoomed in */
@@ -55,10 +57,10 @@ body.maptab main { flex: 1; min-height: 0; max-width: none; padding: 0; position
 .t3 { color: var(--red); fill: var(--red); }
 .map .cable { fill: none; stroke: var(--grass); stroke-width: 3; opacity: .9; vector-effect: non-scaling-stroke; }
 .map .draft { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
-.map .pin.tap .dot { fill: var(--grass); }
-/* owned location whose network is over NET_WARN (net1) or full (net2): needs more IP transit */
-.map .pin.net1 .dot, .map .pin.net2 .dot { fill: var(--red); }
-.map .pin.net1 .ring, .map .pin.net2 .ring { stroke: var(--red); }
-.map .pin.net2 .dot { animation: blink .8s steps(2) infinite; }
+.map .pin.tap .dot { stroke: var(--text); stroke-width: 3; }
+/* owned location needing more IP transit: 75%+ of it used (net1, yellow), 90%+ (net2, red), full (net3, red and blinking) */
+.map .pin.net1 .dot { fill: var(--gold); }
+.map .pin.net2 .dot, .map .pin.net3 .dot { fill: var(--red); }
+.map .pin.net3 .dot { animation: blink .8s steps(2) infinite; }
 .map image { image-rendering: pixelated; pointer-events: none; }
 .map.fine image { image-rendering: auto; }

@@ -9,6 +9,9 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ## [Unreleased]
 
 ### Changed
+- Map: hovering or selecting a pin shows a pulsing yellow aura around it, and your locations no longer pulse on their own. Your pins are green now, and the one you have selected is bigger, so you can still tell it apart. A pin turns yellow when its IP transit is 75% used and red at 90% (blinking when full); it used to turn red at 85%.
+
+### Changed
 - The game opens faster on a slow connection: the pixel fonts now download at the same time as the page instead of after its styles. Until they arrive the text shows in a plain monospace font.
 
 ### Added

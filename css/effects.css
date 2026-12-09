@@ -1,7 +1,7 @@
 @keyframes blink { 50% { opacity: .55; } }
+@keyframes ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(3); opacity: 0; } }
 @keyframes glow { 50% { background: var(--grass); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-@keyframes ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(3); opacity: 0; } }
 @keyframes flow { to { stroke-dashoffset: -10; } }
 @keyframes float { to { transform: translateY(-26px); opacity: 0; } }
 @keyframes slide { from { transform: translateX(120%); } }

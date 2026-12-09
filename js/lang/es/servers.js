@@ -73,7 +73,7 @@ addLang('es', 'Español', {
     '{}: core network set to {}.': '{0}: red troncal cambiada a {1}.',
     '{}: power redundancy set to {}.': '{0}: redundancia eléctrica cambiada a {1}.',
     // map
-    'Red pin: network over {}%, add IP transit': 'Pin rojo: red por encima del {0}%, añade tránsito IP', '{} location(s) · coverage {}': '{0} ubicación(es) · cobertura {1}',
+    'Green pin: yours. Yellow: transit over 75%, red: over 90%': 'Pin verde: tuyo. Amarillo: tránsito por encima del 75%, rojo: por encima del 90%', '{} location(s) · coverage {}': '{0} ubicación(es) · cobertura {1}',
     'Private cables unlock at {}.': 'Los cables privados se desbloquean en {0}.', '{} (index {})': '{0} (índice {1})', '${}/kWh': '${0}/kWh',
     '(×{} for location #{})': '(×{0} por ser la ubicación #{1})', 'reseller from ${}/GB ({} nodes), {} dedicated models': 'reventa desde ${0}/GB ({1} nodos), {2} modelos dedicados',
     'reseller from ${}/GB ({} nodes)': 'reventa desde ${0}/GB ({1} nodos)', '{} dedicated models': '{0} modelos dedicados',
