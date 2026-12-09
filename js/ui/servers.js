@@ -98,3 +98,35 @@ function builder(l, imp) {
       Space ${u.u}/${rc.u} U ${bar(rc.u ? u.u / rc.u : 0)}Power ${(u.w / 1000).toFixed(1)}/${(rc.w / 1000).toFixed(0)} kW ${bar(rc.w ? u.w / rc.w : 0)}
       ${btn('rack', 1, 'Rent rack', true, 'primary')} ${btn('rack', -1, 'Return rack', l.racks > 0)}</div></div>`;
 }
+
+function migrateOff(s, plan) {
+  for (const [c, x, ram] of plan) moveCustomer(c, x, ram);
+  log(`Moved ${plan.length} clients off ${s.name}.`);
+  for (const l of new Set(plan.map(([, x]) => loc(x.loc)))) netAlert(l);
+  A.drop(s.id);
+}
+
+Object.assign(A, {
+  migrate(id) {
+    const why = {}, s = S.servers.find(x => x.id === +id), plan = s && migrationPlan(s, why);
+    if (!s) return;
+    if (!plan) return notice('No room to move these clients', stuckText(s, why));
+    const to = {};
+    for (const [, x] of plan) to[x.name] = (to[x.name] || 0) + 1;
+    const body = `${plan.length} clients move to ${Object.entries(to).map(([n, k]) => `<b>${n}</b> (${k})`).join(', ')}.
+      Then the server is ${s.kind === 'own' ? `sold for ${money(s.up * .4)}` : 'cancelled'}.`;
+    const many = srvGroups(S.servers).find(g => g.includes(s)).length > 1;
+    modal({ title: `Move clients off ${s.name}?`, body, ok: 'Move and cancel', onOk: () => migrateOff(s, plan), extra: many ? btn('migrateAll', s.id, 'Move & cancel all') : '' });
+  },
+  // every server of this fleet card, least used first; one with no room for its clients stays
+  migrateAll(id) {
+    const g = srvGroups(S.servers).find(g => g.some(x => x.id === +id)) || [];
+    let n = 0;
+    for (const s of [...g].sort((a, b) => a.used - b.used)) {
+      const plan = s.used ? migrationPlan(s) : [];
+      if (plan) { migrateOff(s, plan); n++; }
+    }
+    closeModal();
+    if (n < g.length) notice('Some servers stay', `${g.length - n} of ${g.length} servers have no room left for their clients.`);
+  },
+});

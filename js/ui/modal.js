@@ -3,7 +3,7 @@
 // onOk(values) runs through A.modalOk; return a string to keep the dialog open and show it as an error.
 let dlg = null;
 
-function modal({ title, body = '', fields = [], ok = 'OK', cancel = 'Cancel', onOk }) {
+function modal({ title, body = '', fields = [], ok = 'OK', cancel = 'Cancel', extra = '', onOk }) {
   dlg = { onOk };
   const field = f => `<label>${f.label}${f.options
     ? `<select name="${f.name}">${f.options.map(([v, l]) => `<option value="${esc(v)}" ${v === f.value ? 'selected' : ''}>${l}</option>`).join('')}</select>`
@@ -11,7 +11,7 @@ function modal({ title, body = '', fields = [], ok = 'OK', cancel = 'Cancel', on
   const box = $('#modal');
   box.innerHTML = `<div class="dlg card" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${title}</h3>${body ? `<div class="dlg-body">${body}</div>` : ''}
     ${fields.map(field).join('')}<p class="bad err"></p>
-    <div class="dlg-btns">${cancel ? btn('modalClose', '', cancel) : ''}${btn('modalOk', '', ok, true, 'primary')}</div></div>`;
+    <div class="dlg-btns">${cancel ? btn('modalClose', '', cancel) : ''}${extra}${btn('modalOk', '', ok, true, 'primary')}</div></div>`;
   box.classList.add('on');
   sfx('pop');
   (box.querySelector('input, select') || box.querySelector('.primary'))?.focus();

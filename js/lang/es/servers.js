@@ -46,7 +46,7 @@ addLang('es', 'Español', {
     'No servers yet. Buy one on the left.': 'Aún no hay servidores. Compra uno a la izquierda.', 'Go to map': 'Ir al mapa', 'Open a location on the Map first.': 'Primero abre una ubicación en el Mapa.',
     'shared': 'compartido', 'Rent': 'Alquilar', 'Owned': 'Propio', 'Rented': 'Alquilado', 'Reseller': 'Revendedor', 'Bought ×': 'Comprado ×',
     'Showing servers that fit:': 'Mostrando servidores aptos para:', 'Clear filters': 'Quitar filtros',
-    'Move clients & cancel': 'Mover clientes y cancelar', 'No room to move clients': 'No hay sitio para mover clientes',
+    'Move clients & cancel': 'Mover clientes y cancelar', 'Move & cancel all': 'Mover y cancelar todos', 'Some servers stay': 'Algunos servidores se quedan', '{} of {} servers have no room left for their clients.': 'A {0} de {1} servidores no les queda sitio para sus clientes.', 'No room to move clients': 'No hay sitio para mover clientes',
     'Build server': 'Montar servidor', 'No rack space/power': 'Sin espacio/potencia en rack', 'Rent rack': 'Alquilar rack', 'Return rack': 'Devolver rack',
     'CPU': 'CPU', 'Storage': 'Almacenamiento', 'Summary': 'Resumen', 'Price': 'Precio', 'Parts': 'Piezas', 'Hardware index': 'Índice de hardware', 'Size': 'Tamaño',
     '1U barebone (Supermicro-class)': 'Barebone 1U (tipo Supermicro)', '2U dual-PSU barebone': 'Barebone 2U con doble fuente',

@@ -9,6 +9,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ## [Unreleased]
 
 ### Added
+- "Move clients & cancel" on a fleet card of identical servers (×2 or more) now has a "Move & cancel all" button in its confirmation window: it empties and cancels every server of the card, least used first. Servers with no room left for their clients stay, and you are told how many.
 - The website update: the Website tab is now where you build and grow your site. Pick who builds it (BlockSite Builder: free setup and $19/mo, live in 1 day; Pixel Pete the freelancer: $300, 7 days; Brightline Studio: $4,000 + $120/mo, 21 days; Northwind Digital agency: $15,000 + $450/mo, 45 days). Better builders give more sign-ups (×1.6 to ×3.6) and more reputation, and the old site stays up while the new one is built.
 - Website add-ons from different companies, each with a setup price and monthly fee: status page, order form and billing, live chat, CDN, blog and a free 24-hour trial. Cheaper builders can only run the simpler ones. Add-ons are shown on the live preview of your site.
 - SEO: pay no one (free, slow), cheap link packages (fast but a 6% monthly chance of a spam penalty that cuts your rank by 65%), consulting ($1,200/mo, safe) or a search partner ($4,000/mo, best). Your search rank climbs over months, adds up to +1 to the sign-up multiplier and fades if you stop.
