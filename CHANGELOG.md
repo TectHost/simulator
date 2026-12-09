@@ -8,6 +8,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-09
+
 ### Added
 - "Move to..." on an empty owned server in the fleet: pick another location (any city) and it is installed there at once, keeping its value, if the racks and power there can take it. You pay shipping by distance (each location shows its price in the list).
 - Inventory (its own tab): an owned server you remove, or one you empty with "Move clients & cancel", now waits in the inventory instead of being sold for 40% at once. From there you can sell it (40% of what you paid) or install it in the location picked on that tab, which is how you move hardware to another datacenter or city for free. Installing it elsewhere costs shipping (freight by distance, $150 handling, 1% insurance and import duty): about $200 in the same city, ~$380 from Dallas to Frankfurt for a $2,300 server; putting it back where it came from is free. Works for BidBay and built servers; rented and reseller servers are still cancelled. Servers under repair can only be sold.
@@ -122,7 +124,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ### Added
 - First playable version: run a Minecraft hosting company on a world map.
 
-[Unreleased]: ../../compare/0.6.0...HEAD
+[Unreleased]: ../../compare/0.7.0...HEAD
+[0.7.0]: ../../releases/tag/0.7.0
 [0.6.0]: ../../releases/tag/0.6.0
 [0.5.0]: ../../releases/tag/0.5.0
 [0.4.0]: ../../releases/tag/0.4.0
