@@ -2,6 +2,7 @@
 <!-- Source of assets/preview.png (the link-preview image). Render at 1200x630:
      chrome --headless=new --force-prefers-reduced-motion --window-size=1200,630 --screenshot=assets/preview.png tools/og-image.html -->
 <html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=JetBrains+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="../css/base.css">
 <style>
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
@@ -9,7 +10,7 @@
     background-image: linear-gradient(var(--line) 2px, transparent 2px), linear-gradient(90deg, var(--line) 2px, transparent 2px);
     background-size: 32px 32px; font-family: 'JetBrains Mono', monospace; color: var(--text); }
   .shot { position: absolute; left: 610px; top: 96px; width: 556px; height: 404px; border: 4px solid var(--edge);
-    box-shadow: 12px 12px 0 var(--edge); background: url(../assets/screenshot.png) -405px -232px / 1560px auto; }
+    box-shadow: 12px 12px 0 var(--edge); background: url(../assets/screenshot.png) -429px -280px / 1560px auto; }
   .shot::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px var(--grass-d); }
   .left { position: absolute; left: 64px; top: 70px; width: 500px; }
   .brand { display: flex; align-items: center; gap: 24px; }
@@ -33,7 +34,7 @@
   <div class="left">
     <div class="brand"><img src="../assets/icon.svg" alt=""><div><h1>BlockHost</h1><div class="sub">Hosting tycoon</div></div></div>
     <p>Run a Minecraft hosting company on a world map.</p>
-    <ul><li>Rent servers, then build your own</li><li>Open datacenters worldwide</li><li>Lay cables, beat outages</li></ul>
+    <ul><li>Rent, build or buy used servers</li><li>Open datacenters worldwide</li><li>Lay cables, beat outages</li><li>Build your site, grow your brand</li></ul>
   </div>
   <div class="play">Play free in your browser</div>
   <div class="ground"></div>
