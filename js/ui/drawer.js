@@ -7,7 +7,7 @@ function cityPanel() {
   const jump = S.locs.length ? `<div class="jump">${S.locs.map(x => btn('fly', x.city, city(x.city).name, true, x.city === c.id ? 'on' : '')).join('')}</div>` : '';
   const head = `${jump}<div class="dhead"><h3>${c.name} <span class="muted">· ${REGIONS[c.reg][0]}</span> <span class="t${costTier(c).length}">${costTier(c)}</span></h3>${procon(c.pro, c.con)}</div>`;
   const tabs = l ? { status: ['Status', () => statusPane(l)], transit: ['Transit', () => transitPane(l)], protect: ['Protect', () => protectPane(l)],
-    cables: ['Cables', () => cablePanel(l)], move: ['Move', () => relocatePanel(l)] }
+    cables: ['Cables', () => cablePanel(l)], sell: ['Sell', () => sellPane(l)], move: ['Move', () => relocatePanel(l)] }
     : { dcs: ['Datacenters', () => dcsPane(c)], city: ['City', () => cityPane(c)] };
   const cur = tabs[dtab] ? dtab : Object.keys(tabs)[0], hot = l && bwUsed(l) >= NET_WARN * (bwCap(l) + cableSpare(l));
   const nav = Object.entries(tabs).map(([k, [name]]) => btn('dtab', k, name, true, `${k === cur ? 'on' : ''} ${k === 'transit' && hot ? 'warn' : ''}`)).join('');

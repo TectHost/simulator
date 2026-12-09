@@ -9,7 +9,7 @@ function fresh() {
     domain: null, site: freshSite(), panel: 0, backups: 0, mkt: {},
     staff: { support: 0, sysadmin: 0, neteng: 0, sales: 0 },
     plans: Object.fromEntries(Object.entries(CATS).map(([k, c]) => [k, { on: !!c.start, price: c.ref }])),
-    locs: [], cables: [], servers: [], stock: [], customers: [], lost: 0, far: 0,
+    locs: [], cables: [], tsales: [], servers: [], stock: [], customers: [], lost: 0, far: 0,
     sel: 'ash', at: null, build: { cpu: 'r7x', ram: 64, sto: 'nvme' }, bought: [],
     log: [], nid: 1, over: false,
     market: freshMarket(), nextNews: 10, news: [], mail: [], contracts: [], openMail: null,
@@ -72,7 +72,7 @@ const rackCap = l => ({ u: l.racks * 42, w: l.racks * FAC[l.fac].kw * 1000 });
 const trMo = (l, k) => CARRIERS[k].mo * city(l.city).tr * S.market.tr;
 const trUnits = l => Object.entries({ house: 1, ...l.tr }).filter(([, n]) => n > 0);
 // customer traffic plus bandwidth reserved by contracts
-const bwUsed = l => sum(custAt(l), c => c.ram) * GBPS_PER_GB + sum(S.contracts.filter(k => k.loc === l.id), k => k.gbps);
+const bwUsed = l => sum(custAt(l), c => c.ram) * GBPS_PER_GB + sum(S.contracts.filter(k => k.loc === l.id), k => k.gbps) + tsSold(l);
 const bwCap = (l, down = {}) => sum(trUnits(l), ([k, n]) => down[k] ? 0 : CARRIERS[k].gbps * n);
 const quality = l => sum(trUnits(l), ([k, n]) => CARRIERS[k].q * CARRIERS[k].gbps * n) / bwCap(l);
 // ---- distance (private cables live in js/core/cables.js) ----
@@ -81,9 +81,9 @@ function kmBetween(p, q) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
-const monthlyRev = () => sum(S.customers, c => c.ram * c.price);
+const monthlyRev = () => sum(S.customers, c => c.ram * c.price) + sum(S.locs, tsRev);
 
-const revAt = l => sum(custAt(l), c => c.ram * c.price);
+const revAt = l => sum(custAt(l), c => c.ram * c.price) + tsRev(l);
 // what one location costs a month: its servers, building, transit, protection, half of each of its cables, and backups and panels for what it hosts
 function locCosts(l) {
   const srv = srvAt(l), own = srv.filter(s => s.kind === 'own');

@@ -38,6 +38,7 @@ const A = {
     if (!l || srvAt(l).length) return;
     S.locs = S.locs.filter(x => x !== l);
     S.cables = S.cables.filter(k => k.a !== l.id && k.b !== l.id);
+    S.tsales = S.tsales.filter(s => s.loc !== l.id);
     log(`Closed ${city(l.city).name}.`);
   },
   tr(arg) {

@@ -37,7 +37,7 @@ const VIEWS = {
         <span class="muted">Support load: ${S.customers.length} customers / ${S.staff.support} agents</span></div>
       <div class="card"><h3>Next stage</h3>${n ? `<b>${n.name}</b><br><span class="muted">${n.desc}</span><br>
         Needs ${money(n.cost)} and ${n.req} customers (${S.customers.length}/${n.req})<br>${S.stage === 0 ? `<span class="bad">Keep ${money(TLD['.com'] + BUILDERS.freelance.up)} more for a domain and website: without them sign-ups drop to ×0.6.</span><br>` : ''}<br>
-        ${btn('stage', '', 'Upgrade', S.money >= n.cost && S.customers.length >= n.req, 'primary')}` : 'You run your own datacenters. Max stage!'}</div>
+        ${btn('stage', '', 'Upgrade', S.money >= n.cost && S.customers.length >= n.req, 'primary')}` : 'You are a Tier 2 carrier. Max stage!'}</div>
     </div>
     ${popCards()}<h2>Trends</h2>${dashCharts()}`;
   },

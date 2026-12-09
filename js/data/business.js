@@ -4,6 +4,7 @@ const STAGES = [
   { name: 'Rented Dedicated', cost: 1000, req: 100, desc: 'Register the company, payment processor and contracts. Rent whole dedicated machines. Leave the upstream marketplace: your own domain and website.' },
   { name: 'Colocation', cost: 10000, req: 400, desc: 'Insurance, colo contracts and spares. Build your own servers, rent racks, pay for power.' },
   { name: 'Datacenter Operator', cost: 100000, req: 3000, desc: 'Permits and engineering team. Build your own facilities, top-tier CPUs, in-house scrubbing.' },
+  { name: 'Tier 2 Carrier', cost: 750000, req: 5000, desc: 'Your own network and customers to match. Sell IP transit from your locations to ISPs and other hosts.' },
 ];
 
 // plan categories: what players buy. req(server) decides which hardware can host it.
@@ -90,7 +91,7 @@ const DDOS = [
   { name: 'In-house scrubbing', mo: 9000, gbps: 500, rep: 10, stage: 3 },
 ];
 // smallest attack by stage; each attack is 1x to 16x this (bigger hosts draw bigger attacks)
-const ATTACK_GBPS = [.5, 1, 3, 10];
+const ATTACK_GBPS = [.5, 1, 3, 10, 30];
 const BACKUPS = [
   { name: 'None', perGb: 0, cut: 0, rep: 0 },
   { name: 'Local snapshots', perGb: .03, cut: .5, rep: 5 },
@@ -103,7 +104,7 @@ const PANELS = [
 ];
 
 const LOAN_RATE = .008; // monthly interest (~10% APR)
-const LOAN_LIMIT = [5000, 50000, 500000, 3000000]; // by stage
+const LOAN_LIMIT = [5000, 50000, 500000, 3000000, 10000000]; // by stage
 
 const HOST_SUFFIX = ['Host', 'Nodes', 'Servers', 'Cloud', 'Hosting', 'Racks'];
 const N1 = ['Creeper', 'Diamond', 'Block', 'Ender', 'Nether', 'Pixel', 'Craft', 'Redstone', 'Sky', 'Obsidian', 'Lava', 'Cube', 'Emerald', 'Iron', 'Frost'];

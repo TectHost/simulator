@@ -141,6 +141,11 @@ Optics (both ends, per tier): $6k / $30k / $110k / $380k. Upgrade: wave $1,500 i
 Nothing is paid monthly until the cable is live (`cableTick()`, daily). A cable never uses IP transit units. Each end serves the other end's region at 90% of its reach,
 and borrows up to the cable's capacity of the other end's spare transit against outages, congestion and DDoS.
 
+## Selling transit (stage 4, `js/core/transit.js`)
+Tier 2 Carrier costs $750,000 and 5,000 customers. Each location has `l.ts = { cap, price }`: the most Gbps to sell and the price in $/Mbps/month (market `tsMarket` = $0.25 × transit index, max 3, × market transit multiplier).
+Daily, if cap and spare transit allow, a buyer of 1/2/5/10/20 Gbps signs with chance `0.25 × (price/market)^-2 (0.05-2) × (1 + quality/10) × facility sign`. Buyers pay `Gbps × 1000 × price` a month and leave each day with chance `1% × (price/market)^3`.
+Sold Gbps count in `bwUsed`, so they use your transit and can cause congestion. Loan limit $10M, DDoS 30 Gbps base.
+
 Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).
 
 ## Hardware (`js/data/hardware.js`)

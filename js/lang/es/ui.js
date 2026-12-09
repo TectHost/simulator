@@ -22,7 +22,7 @@ addLang('es', 'Español', {
     'Buy a reseller pack in': 'Compra un paquete de reventa en', '. While you resell, players find you on the upstream marketplace.': '. Mientras revendes, los jugadores te encuentran en el marketplace del proveedor.',
     '. Without a domain you get 40% fewer sign-ups.': '. Sin dominio consigues un 40% menos de altas.',
     'Start over': 'Empezar de nuevo', 'Game over: you went bankrupt.': 'Fin de la partida: has quebrado.', 'Almost full, buy more servers!': '¡Casi lleno, compra más servidores!',
-    'Room to grow.': 'Hay sitio para crecer.', 'You run your own datacenters. Max stage!': 'Tienes tus propios datacenters. ¡Etapa máxima!',
+    'Room to grow.': 'Hay sitio para crecer.', 'You are a Tier 2 carrier. Max stage!': 'Eres un carrier de Tier 2. ¡Etapa máxima!',
     // profit per location (js/ui/pops.js)
     'Profit per location': 'Beneficio por ubicación', 'Money in': 'Entra', 'Money out': 'Sale', 'Company-wide': 'Toda la empresa', 'Total profit': 'Beneficio total',
     'Not tied to a location: staff, marketing and loan interest.': 'No ligado a una ubicación: equipo, marketing e intereses del préstamo.', 'Nothing yet': 'Nada todavía',

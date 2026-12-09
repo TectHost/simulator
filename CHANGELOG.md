@@ -14,6 +14,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - Cables now cost realistic prices: a 100 Gbps wave Frankfurt - Amsterdam is about $4,000/mo (it used to be $650/mo). Cables laid in older saves become 100 Gbps leased waves.
 
 ### Added
+- New stage after Datacenter Operator: **Tier 2 Carrier** ($750,000 and 5,000 customers). Each of your locations gets a Sell tab: set how many Gbps you sell and your price per Mbps (market is about $0.25/Mbps at transit index 1). ISPs and hosts buy 1-20 Gbps commits, pay monthly, and leave if you charge above the market. Sold Gbps use your own transit, so they compete with your servers. Loan limit $10M, DDoS attacks up to 30 Gbps.
 - Private cables come in three kinds. A leased wave (from $1,500 + 5 cents/km setup, ~$9/km/mo at 100 Gbps, ready in about 5 weeks) is fast and pricey per Gbps. Dark fiber ($450/km + optics, $4/km/mo, ~4 months) and an own conduit ($30,000/km, $1.50/km/mo, ~7 months) are land only and cheaper to run. Pick one when you lay a cable.
 - Cables have a capacity (10, 100, 400 or 1,600 Gbps) and can be upgraded from the location's Cables tab: a wave in 2 weeks, fibre by buying optics in 1 month. A cable never uses your IP transit, and the Gbps it lets a location borrow from the other end are capped by its capacity.
 - A cable under construction shows as a dashed gold line on the map and costs nothing monthly until it is ready.
