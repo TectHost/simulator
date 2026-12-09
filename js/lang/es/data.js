@@ -57,19 +57,8 @@ addLang('es', 'Español', {
     'an esports organisation running Minecraft tournaments': 'una organización de esports que monta torneos de Minecraft', 'a school district using Minecraft in classrooms': 'un distrito escolar que usa Minecraft en clase',
     'a group of streamers starting a new SMP season': 'un grupo de streamers que empieza una nueva temporada de SMP', 'a console-first community on Bedrock': 'una comunidad de consola en Bedrock',
     'an agency building branded Minecraft maps for big companies': 'una agencia que crea mapas de Minecraft para grandes marcas',
-    // tutorial
-    'You run a Minecraft hosting company: rent server space, sell RAM to players as plans, and grow into your own datacenters. This short tour covers the basics.':
-      'Diriges una empresa de hosting de Minecraft: alquilas espacio en servidores, vendes RAM a los jugadores en planes y creces hasta tener tus propios datacenters. Este breve recorrido cubre lo básico.',
-    'Open your first location': 'Abre tu primera ubicación', 'Click a city on the Map, then pick a datacenter in the drawer on the right and press': 'Haz clic en una ciudad del Mapa, elige un datacenter en el panel de la derecha y pulsa',
-    '. Green': '. Las ciudades', 'Get server space': 'Consigue espacio en servidores', 'In': 'En',
-    ', buy a reseller slice. The chips under each node (Budget, Standard...) show which plans it can host. Start small: 8-16 GB.': ', compra una porción de reventa. Las etiquetas de cada nodo (Económico, Estándar...) muestran qué planes puede alojar. Empieza con poco: 8-16 GB.',
-    'Set your prices': 'Pon tus precios', 'Players sign up on their own for the plans you sell.': 'Los jugadores se dan de alta solos en los planes que vendes.',
-    'sets your price per GB: close to the market price is safe, cheaper brings more players.': 'fija tu precio por GB: cerca del precio de mercado es seguro, más barato atrae a más jugadores.',
-    'Keep an eye on things': 'Vigila cómo va todo', 'in the header). Clients send contract offers to your': 'en la cabecera). Los clientes te mandan ofertas de contrato al', ', and': ', y las',
-    'moves prices. Buy more space before servers fill up. Space pauses, 1-5 sets the speed.': 'mueven los precios. Compra más espacio antes de que se llenen los servidores. Espacio pausa, 1-5 cambia la velocidad.',
   },
   pat: {
-    'cities are cheap: {} or {} are easy starts.': 'verdes son baratas: {0} o {1} son buenos comienzos.', 'Money settles every {} days (': 'El dinero se liquida cada {0} días (',
     '{} demand {}%': 'Demanda {0} {1}%',
     'NVMe server with {} GB+': 'Servidor NVMe con {0} GB+', 'SSD + CPU score {}+, below Premium': 'SSD + puntuación CPU {0}+, por debajo de Premium', 'SSD + CPU score {}+': 'SSD + puntuación CPU {0}+',
     'NVMe + CPU score {}+': 'NVMe + puntuación CPU {0}+', 'HDD, or CPU score under {}': 'HDD, o puntuación CPU por debajo de {0}',

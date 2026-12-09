@@ -6,13 +6,13 @@ const box = g => g("$('#tut').innerHTML");
 test('a first visit starts the tutorial; steps advance as the player plays', () => {
   const { g, store } = loadGame();
   g('dlg.onOk({ name: "Tut Co" }); closeModal(); render()');
-  assert.match(box(g), /Tutorial 1\/5[\s\S]*Welcome/);
+  assert.match(box(g), /Tutorial 1\/9[\s\S]*Welcome/);
   g('A.tutNext(); render()');
   assert.match(box(g), /Open your first location/);
   g("A.sel('dal'); A.open('dal-local'); render()");
   assert.match(box(g), /Get server space[\s\S]*Go to Servers/, 'opening a location finishes that step');
   assert.equal(store['mchost-tut'], '2', 'progress survives a reload');
-  g('A.tutNext(); A.tutNext(); A.tutNext(); render()');
+  g('for (let i = 0; i < TUT.length; i++) A.tutNext(); render()');
   assert.equal(box(g), '');
   assert.equal(store['mchost-tut'], 'done');
 });

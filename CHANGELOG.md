@@ -8,6 +8,9 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+### Changed
+- The first-visit tutorial grows from 5 to 9 steps: it now waits for your first customer, and covers network transit, payday and loans, the Inbox and News, and the stages ahead (including Tier 2 Carrier).
+
 ## [0.8.0] - 2026-12-09
 
 ### Changed
