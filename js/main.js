@@ -6,10 +6,10 @@ function render(enter) {
   document.title = S.name ? `${S.name} | BlockHost` : 'BlockHost'; // plain text, no escaping needed
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   document.body.classList.toggle('maptab', tab === 'map');
-  const v = $('#view'), scrolled = SCROLLERS.map(sel => $(sel)?.scrollTop);
+  const v = $('#view'), scrolled = SCROLLERS.map(sel => $(sel)?.scrollTop), tabsX = $('.dtabs')?.scrollLeft || 0;
   v.innerHTML = VIEWS[tab]();
   v.classList.toggle('enter', !!enter);
-  if (tab === 'map') { mountLand(); applyView(); }
+  if (tab === 'map') { mountLand(); applyView(); keepTabs(enter ? 0 : tabsX); }
   // keep inner lists where the player left them on re-renders (not on tab switches)
   if (!enter) SCROLLERS.forEach((sel, i) => { const el = $(sel); if (el && scrolled[i]) el.scrollTop = scrolled[i]; });
 }

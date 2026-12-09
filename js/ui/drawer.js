@@ -1,6 +1,13 @@
 // City drawer on the right of the map: a short city header, then tabs so only one topic shows at a time.
 // Your location: Status, Transit, Protect, Cables, Move. Any other city: Datacenters, City.
 let dtab = 'status';
+// the tab strip scrolls by itself when the tabs do not fit: keep its position across renders and the open tab in view
+function keepTabs(left) {
+  const s = $('.dtabs'), on = s?.querySelector('.on');
+  if (!s) return;
+  s.scrollLeft = left;
+  if (on && (on.offsetLeft < s.scrollLeft || on.offsetLeft + on.offsetWidth > s.scrollLeft + s.clientWidth)) s.scrollLeft = on.offsetLeft - 24;
+}
 
 function cityPanel() {
   const c = city(S.sel), l = locIn(c.id);

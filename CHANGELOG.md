@@ -8,6 +8,9 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+### Fixed
+- In the map drawer the tab strip (Status, Transit, Protect, Cables, Sell, Move) scrolls by itself when the tabs don't fit, instead of the whole drawer scrolling sideways. The open tab stays in view.
+
 ### Changed
 - Inventory is now per location: the tab lists only the servers waiting in the location you pick (each button shows its count). **Install** puts a server in a rack there for free; the new **Move to...** ships it to another location's inventory and charges the shipping, without installing it. A location with servers in its inventory can't be closed.
 - The first-visit tutorial grows from 5 to 9 steps: it now waits for your first customer, and covers network transit, payday and loans, the Inbox and News, and the stages ahead (including Tier 2 Carrier).
