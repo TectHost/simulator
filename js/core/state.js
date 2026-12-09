@@ -9,7 +9,7 @@ function fresh() {
     domain: null, site: freshSite(), panel: 0, backups: 0, mkt: {},
     staff: { support: 0, sysadmin: 0, neteng: 0, sales: 0 },
     plans: Object.fromEntries(Object.entries(CATS).map(([k, c]) => [k, { on: !!c.start, price: c.ref }])),
-    locs: [], cables: [], servers: [], customers: [], lost: 0, far: 0,
+    locs: [], cables: [], servers: [], stock: [], customers: [], lost: 0, far: 0,
     sel: 'ash', at: null, build: { cpu: 'r7x', ram: 64, sto: 'nvme' }, bought: [],
     log: [], nid: 1, over: false,
     market: freshMarket(), nextNews: 10, news: [], mail: [], contracts: [], openMail: null,

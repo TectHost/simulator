@@ -38,7 +38,7 @@ function srvCard(g) {
     <div class="srvtop"><span class="led${online(s) ? '' : ' off'}"></span><b>${n > 1 ? `${baseName(s)} <span class="t2">×${n}</span>` : s.name}</b><span>${money(sum(g, srvMo))}/mo</span></div>
     <small class="muted">${s.kind === 'own' ? 'Owned' : s.kind === 'rent' ? 'Rented' : 'Reseller'} · CPU score ${s.st} · ${STORAGE[s.sto].kind}</small>
     ${used}/${ram} GB ${bar(used / ram)}<div class="tags">${catTags(s)}</div>${srvStatus(s)}
-    ${!x.used ? btn('drop', x.id, x.kind === 'own' ? `Sell ${money(x.up * .4)}` : 'Cancel')
+    ${!x.used ? (canStore(x) ? `${btn('store', x.id, 'To inventory', true, 'primary')} ${btn('moveTo', x.id, 'Move to...', S.locs.length > 1)} ${btn('drop', x.id, `Sell ${money(stockValue(x))}`)}` : btn('drop', x.id, x.kind === 'own' ? `Sell ${money(stockValue(x))}` : 'Cancel'))
       : btn('migrate', x.id, plan ? 'Move clients & cancel' : 'No room to move clients', true, plan ? '' : 'off')}</div>`;
 }
 
@@ -67,7 +67,7 @@ VIEWS.servers = function () {
       ${fold[k] ? '' : `<div class="srvs">${srvGroups(list).map(srvCard).join('')}</div>`}</section>`;
   }).join('');
   const aside = `<aside class="fleet card">${stockTable()}<h2>Fleet (${S.servers.length})</h2>${fleet || '<p class="muted">No servers yet. Buy one on the left.</p>'}
-    <p class="muted">Only empty servers can be removed; move their clients first. Owned servers sell for 40%.</p></aside>`;
+    <p class="muted">Only empty servers can be removed; move their clients first. Owned servers go to the Inventory, where they sell for 40% or install in any location.</p></aside>`;
   const from = (list, f) => list.length ? ` · from ${f(list[0])}` : '';
   return `<div class="srvpage"><div><p class="loc-pick">Location: ${pickLoc}</p>
     <p class="muted">${c.name} is a ${costTier(c)} location: power $${c.kwh.toFixed(2)}/kWh, space ×${c.rent}, transit ×${c.tr}. Rented prices here ×${lm.toFixed(2)}.</p>
@@ -103,7 +103,7 @@ function migrateOff(s, plan) {
   for (const [c, x, ram] of plan) moveCustomer(c, x, ram);
   log(`Moved ${plan.length} clients off ${s.name}.`);
   for (const l of new Set(plan.map(([, x]) => loc(x.loc)))) netAlert(l);
-  A.drop(s.id);
+  retire(s);
 }
 
 Object.assign(A, {
@@ -114,7 +114,7 @@ Object.assign(A, {
     const to = {};
     for (const [, x] of plan) to[x.name] = (to[x.name] || 0) + 1;
     const body = `${plan.length} clients move to ${Object.entries(to).map(([n, k]) => `<b>${n}</b> (${k})`).join(', ')}.
-      Then the server is ${s.kind === 'own' ? `sold for ${money(s.up * .4)}` : 'cancelled'}.`;
+      Then the server is ${s.kind === 'own' ? 'moved to your inventory' : 'cancelled'}.`;
     const many = srvGroups(S.servers).find(g => g.includes(s)).length > 1;
     modal({ title: `Move clients off ${s.name}?`, body, ok: 'Move and cancel', onOk: () => migrateOff(s, plan), extra: many ? btn('migrateAll', s.id, 'Move & cancel all') : '' });
   },

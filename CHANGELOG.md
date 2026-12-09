@@ -9,6 +9,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ## [Unreleased]
 
 ### Added
+- "Move to..." on an empty owned server in the fleet: pick another location (any city) and it is installed there at once, keeping its value, if the racks and power there can take it. You pay shipping by distance (each location shows its price in the list).
+- Inventory (its own tab): an owned server you remove, or one you empty with "Move clients & cancel", now waits in the inventory instead of being sold for 40% at once. From there you can sell it (40% of what you paid) or install it in the location picked on that tab, which is how you move hardware to another datacenter or city for free. Installing it elsewhere costs shipping (freight by distance, $150 handling, 1% insurance and import duty): about $200 in the same city, ~$380 from Dallas to Frankfurt for a $2,300 server; putting it back where it came from is free. Works for BidBay and built servers; rented and reseller servers are still cancelled. Servers under repair can only be sold.
 - Website tab: the preview of your site moved to its own page. The new "Preview website" button opens it in a new tab at `/website/`, full screen like a visitor sees it (it reads your latest save, so open it in the browser you play in).
 - Website tab: every section (Your site, Who builds it, Add-ons, SEO) folds like the ones in Servers, with a one-line summary in the title.
 - "Move clients & cancel" on a fleet card of identical servers (×2 or more) now has a "Move & cancel all" button in its confirmation window: it empties and cancels every server of the card, least used first. Servers with no room left for their clients stay, and you are told how many.

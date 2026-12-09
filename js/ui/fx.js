@@ -6,6 +6,7 @@ function renderStats() {
   const unread = S.mail.filter(m => !m.read).length, fresh = S.news.filter(n => !n.read).length;
   $('#mailN').textContent = unread || '';
   $('#newsN').textContent = fresh || '';
+  $('#invN').textContent = S.stock?.length || '';
   const due = S.ledger.rev - S.ledger.cost;
   $('#pending').textContent = `${due >= 0 ? '+' : ''}${money(due)} in ${MONTH - dayOfMonth() + 1}d`;
   $('#pending').className = due >= 0 ? 'good' : 'bad';

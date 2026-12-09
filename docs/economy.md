@@ -145,6 +145,7 @@ Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).
 - Rented: Xeon E3 32 GB $45 → dual EPYC 512 GB $557 per month (list price + shortage surcharge), plus setup fees.
 - Builder: CPU $250–8,000, barebone 1U $900 / 2U $3,000, RAM $15/GB ($45 ECC RDIMM: the 2026 DRAM shortage, 64 GB RDIMM $1,500 contract / ~$3,000 spot), 2 drives ($140 HDD, $800 SATA, $1,000 NVMe, $2,300 Gen5: enterprise SSDs ~$0.55/GB after the NAND shortage).
 - Shortage pass-through: rented servers add $0.15/GB/mo (DDR4) or $0.30 (DDR5) to their list price; reseller nodes cost ×1.1 (DDR4) or ×1.2 (DDR5).
+- Moving an owned server to another location (inventory install or "Move to...") costs shipping (`SHIP` in `js/data/hardware.js`): freight $2/kg + $0.0011/kg/km (great-circle × 1.2; 1U ~16 kg, 2U ~28 kg), $150 handling (remote hands at both sites), 1% insurance, plus the import-duty gap (`imp`) on the server's value when the destination is dearer. Putting a stored server back in the location it came from is free. Examples for a 1U server worth $2,300: same city ~$205, Dallas to Frankfurt ~$380, to Sao Paulo ~$380 + $1,400 duty.
 - Selling an owned server returns 40% of its price. "Move clients & cancel" first moves every client to other servers that fit their plan (same location first; contract clients must stay in their location), then cancels or sells it.
 
 ## Products (`CATS` in `js/data/business.js`)

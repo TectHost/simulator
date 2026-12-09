@@ -115,6 +115,9 @@ const CPUS = {
 };
 // barebone: chassis + motherboard + PSUs
 const CHASSIS = { '1U': { name: '1U barebone (Supermicro-class)', cost: 900, u: 1 }, '2U': { name: '2U dual-PSU barebone', cost: 3000, u: 2 } };
+// Moving an owned server between locations (js/ui/inventory.js). Air/express freight for a boxed server (1U ~16 kg, 2U ~28 kg): about $2/kg in town, +$1.1 per kg per 1,000 km.
+// handling = crating plus remote hands at both sites (~30 min each at $150/h). insure = share of the server's price. route = real path over great-circle distance.
+const SHIP = { handling: 150, perKg: 2, perKgKm: .0011, insure: .01, route: 1.2, kgBase: 4, kgPerU: 12 };
 const RAM_STEPS = [32, 64, 128, 192, 256, 384, 512, 768, 1024, 1536, 2048, 3072];
 // $ per GB, Dec 2026 DRAM shortage: cheapest DDR5 kits ~$13.5/GB; 64 GB DDR5 RDIMM $1,500 on contract, ~$3,000 spot (Sep 2026)
 const RAM_PRICE = 15, ECC_PRICE = 45;
