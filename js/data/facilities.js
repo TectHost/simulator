@@ -32,9 +32,9 @@ const OPERATORS = {
   nippon: { name: 'Nippon DataWorks', type: 'hotel', price: 1.2, risk: .5, fmt: 'code', pro: 'Rock-solid engineering, earthquake isolation', con: 'Expensive, formal procurement',
     where: ['tyo', 'hkg', 'sin', 'sel', 'bom', 'jkt', 'lax'] },
   colognix: { name: 'Colognix', type: 'hotel', price: .9, risk: .8, fmt: 'code', pro: 'Neutral and affordable carrier hotels', con: 'Smaller sites, 6 kW racks', kw: 6,
-    where: ['mtl', 'dal', 'chi', 'ash'] },
+    where: ['mtl', 'dal', 'kc', 'chi', 'ash'] },
   qtx: { name: 'QTX Data Centers', type: 'green', price: .95, risk: .7, pro: 'Huge efficient campus, room to grow', con: 'Outside the city, fewer carriers',
-    where: ['dal', 'chi', 'ash', 'ams'] },
+    where: ['dal', 'kc', 'chi', 'ash', 'ams'] },
   hydrobay: { name: 'HydroBay DC', type: 'green', price: .85, pue: 1.1, risk: .8, pro: 'Hydro power, free-air cooling (PUE 1.1)', con: 'Remote site, -10% sign-ups',
     where: ['mtl', 'sea'] },
   vernal: { name: 'Vernal Global', type: 'green', price: .85, pue: 1.08, kw: 15, pro: 'Built for dense compute, PUE 1.08, 15 kW racks', con: 'Far from users, only 2 carriers',
@@ -74,7 +74,7 @@ const OPERATORS = {
 };
 
 // two-letter metro codes for site names ("Equilux DA7")
-const METRO = { sea: 'SE', lax: 'LA', dal: 'DA', chi: 'CH', ash: 'DC', mtl: 'MT', mia: 'MI', mex: 'MX', sao: 'SP', scl: 'SC', bue: 'BA', lon: 'LD', ams: 'AM',
+const METRO = { sea: 'SE', lax: 'LA', dal: 'DA', kc: 'KC', chi: 'CH', ash: 'DC', mtl: 'MT', mia: 'MI', mex: 'MX', sao: 'SP', scl: 'SC', bue: 'BA', lon: 'LD', ams: 'AM',
   fra: 'FR', par: 'PA', mad: 'MD', hel: 'HE', waw: 'WA', ist: 'IS', cai: 'CA', los: 'LG', jnb: 'JN', dxb: 'DX', bom: 'MB', sin: 'SG', jkt: 'JK', hkg: 'HK',
   sel: 'SL', tyo: 'TY', syd: 'SY', akl: 'AK' };
 const LOCAL_SUFFIX = ['Colo', 'Rackhouse', 'Netcenter', 'DataPark', 'Server Hall'];

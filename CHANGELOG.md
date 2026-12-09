@@ -9,6 +9,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ## [Unreleased]
 
 ### Added
+- Kansas City is a new location in North America: cheap power ($0.07/kWh) and space, transit a bit pricier than Dallas, 0.5% daily disaster chance (tornadoes). It has a budget colo, Colognix and QTX.
 - Dashboard: profit per location. Each location gets a card with its monthly profit and margin, what brings money in (each plan sold there, and contracts) and what takes it out (servers, power, space and racks, transit, protection, its half of each cable, and backups and panels for what it hosts), most profitable first. A last card shows the company-wide costs no location carries (staff, marketing, loan interest) and the total profit.
 - Servers tab: click a plan tag (Standard, Bedrock, Premium...) on any server to show only servers that fit it. Pick several to see only servers that fit all of them; click a chosen tag again or "Clear filters" to remove them. Filters reseller nodes, rented offers, BidBay listings and your fleet.
 - Power redundancy for each location, in the map drawer: A+B power feeds (absorb 40% of power and cooling failures), N+1 UPS and generators (65%) or 2N full redundancy (100%). Rented datacenters bill it per rack: $120, $300 or $700/mo. In your own facility you build it yourself ($15k, $60k or $180k, and upgrading pays only the difference), then run it at 2.5x the monthly price. The drawer shows the outage chance at that location.

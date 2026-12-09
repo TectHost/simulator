@@ -10,6 +10,7 @@ const CITIES = [
   { id: 'sea', name: 'Seattle', lon: -122.3, lat: 47.6, reg: 'NA', risk: .004, bridge: { AS: .25 }, pro: 'Cheap hydro power, Pacific cables', con: 'Earthquake zone' },
   { id: 'lax', name: 'Los Angeles', lon: -118.2, lat: 34, reg: 'NA', risk: .006, bridge: { AS: .3, OC: .25 }, lbl: 'left', pro: 'Huge West Coast player base, Pacific gateway', con: 'Pricey power, earthquakes' },
   { id: 'dal', name: 'Dallas', lon: -96.8, lat: 32.8, reg: 'NA', risk: .006, lbl: 'down', pro: 'Cheap power, central US', con: 'Storms and grid strain' },
+  { id: 'kc', name: 'Kansas City', lon: -94.6, lat: 39.1, reg: 'NA', risk: .005, lbl: 'left', pro: 'Cheap power, centre of the US fiber map', con: 'Tornadoes, fewer carriers' },
   { id: 'chi', name: 'Chicago', lon: -87.6, lat: 41.9, reg: 'NA', risk: .003, pro: 'Central hub, good transit', con: 'Cold winters, average prices' },
   { id: 'ash', name: 'Ashburn', lon: -77.5, lat: 39, reg: 'NA', risk: .002, bridge: { EU: .5 }, pro: 'Biggest DC hub on earth, transatlantic cables', con: 'Crowded, average power price' },
   { id: 'mtl', name: 'Montreal', lon: -73.6, lat: 45.5, reg: 'NA', risk: .003, sign: .9, lbl: 'up', pro: 'Cheap hydro power, free cooling', con: 'Smaller market, -10% sign-ups' },
@@ -44,7 +45,7 @@ const CITIES = [
 // Cheap hubs: Dallas, Montreal, Helsinki, Buenos Aires, Cairo. Pricey: London, Tokyo, Singapore, Lagos, Sydney.
 // transit index: TeleGeography Q2 2026, US/EU hubs ~$0.08/Mbps; Singapore, Hong Kong, Tokyo ~3x; Seoul ~10x (regulated peering); Mumbai ~12x
 const PRICES = {
-  sea: [.06, .9, 1], lax: [.18, 1.3, .9], dal: [.07, .7, .9], chi: [.09, .9, .8], ash: [.09, 1, .7], mtl: [.05, .8, 1], mia: [.11, 1, 1.1], mex: [.12, .7, 2],
+  sea: [.06, .9, 1], lax: [.18, 1.3, .9], dal: [.07, .7, .9], kc: [.07, .6, 1.1], chi: [.09, .9, .8], ash: [.09, 1, .7], mtl: [.05, .8, 1], mia: [.11, 1, 1.1], mex: [.12, .7, 2],
   sao: [.14, 1.2, 2.5], scl: [.15, 1, 3], bue: [.08, .6, 3.5],
   lon: [.30, 1.6, .8], ams: [.22, 1.3, .65], fra: [.25, 1.3, .6], par: [.17, 1.2, .9], mad: [.16, 1, 1.2], hel: [.08, .7, 1.2], waw: [.18, .7, 1.1], ist: [.12, .9, 2],
   cai: [.05, .5, 4], los: [.20, 1.2, 6], jnb: [.10, .8, 4],
