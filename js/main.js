@@ -3,6 +3,7 @@
 function render(enter) {
   renderStats();
   renderTut();
+  document.title = S.name ? `${S.name} | BlockHost` : 'BlockHost'; // plain text, no escaping needed
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   document.body.classList.toggle('maptab', tab === 'map');
   const v = $('#view'), scrolled = SCROLLERS.map(sel => $(sel)?.scrollTop);
