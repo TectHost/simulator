@@ -47,6 +47,7 @@ const cap = () => sum(S.servers, s => s.ram);
 const usedAll = () => sum(S.servers, s => s.used);
 const fits = (s, cat) => CATS[cat].req(s);
 const online = s => !s.down && !s.broken; // not under repair or bought broken (js/core/repair.js)
+const intake = s => online(s) && !s.closed; // closed: provisioning off, no new clients (existing stay)
 
 // ---- money ----
 const kwhPrice = l => city(l.city).kwh * S.market.power[city(l.city).reg] * FAC[l.fac].pue;

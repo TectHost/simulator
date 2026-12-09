@@ -14,7 +14,7 @@ const foldSec = (k, title, info, body) => `<h2>${foldBtn(k, title, info)}</h2>${
 
 // stock = free RAM on servers that fit a plan you sell. t3: can't fit its biggest size, t2: fewer than 3 of them
 const liveCats = () => Object.keys(CATS).filter(k => S.plans[k].on);
-const stockFree = (l, k) => sum(srvAt(l).filter(s => online(s) && fits(s, k)), s => s.ram - s.used);
+const stockFree = (l, k) => sum(srvAt(l).filter(s => intake(s) && fits(s, k)), s => s.ram - s.used);
 const stockTier = (k, free) => { const big = Math.max(...CATS[k].sizes); return free < big ? 't3' : free < 3 * big ? 't2' : 't1'; };
 const stockTags = l => liveCats().map(k => { const f = stockFree(l, k); return `<span class="tag ${stockTier(k, f)}">${CATS[k].name} ${f} GB</span>`; }).join('');
 function stockTable() {
@@ -27,7 +27,7 @@ function stockTable() {
 // identical servers (same model, kind and monthly cost) share one fleet card; offline ones stay single for their repair button
 const baseName = s => s.name.replace(/ #\d+$/, '');
 const srvGroups = list => Object.values(list.reduce((m, s) => {
-  const key = online(s) ? [baseName(s), s.kind, Math.round(srvMo(s))].join('|') : s.id;
+  const key = online(s) ? [baseName(s), s.kind, !!s.closed, Math.round(srvMo(s))].join('|') : s.id;
   (m[key] ||= []).push(s); return m;
 }, {}));
 // the remove button acts on one server of the group: an empty one if any (sell/cancel), else the least used (move its clients)
@@ -38,6 +38,7 @@ function srvCard(g) {
     <div class="srvtop"><span class="led${online(s) ? '' : ' off'}"></span><b>${n > 1 ? `${baseName(s)} <span class="t2">×${n}</span>` : s.name}</b><span>${money(sum(g, srvMo))}/mo</span></div>
     <small class="muted">${s.kind === 'own' ? 'Owned' : s.kind === 'rent' ? 'Rented' : 'Reseller'} · CPU score ${s.st} · ${STORAGE[s.sto].kind}</small>
     ${used}/${ram} GB ${bar(used / ram)}<div class="tags">${catTags(s)}</div>${srvStatus(s)}
+    ${online(s) ? btn('intake', s.id, s.closed ? 'Provisioning off: turn on' : 'Provisioning on: turn off', true, s.closed ? 'off' : '') : ''}
     ${!x.used ? (canStore(x) ? `${btn('store', x.id, 'To inventory', true, 'primary')} ${btn('moveTo', x.id, 'Move to...', S.locs.length > 1)} ${btn('drop', x.id, `Sell ${money(stockValue(x))}`)}` : btn('drop', x.id, x.kind === 'own' ? `Sell ${money(stockValue(x))}` : 'Cancel'))
       : btn('migrate', x.id, plan ? 'Move clients & cancel' : 'No room to move clients', true, plan ? '' : 'off')}</div>`;
 }

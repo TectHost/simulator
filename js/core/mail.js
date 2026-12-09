@@ -45,7 +45,7 @@ function maybeDeal() {
 
 // what one location offers for the deal: rows of [text, met], a score and its free RAM
 function dealRows(d, l) {
-  const c = city(l.city), free = sum(srvAt(l).filter(s => online(s) && fits(s, d.cat)), s => s.ram - s.used);
+  const c = city(l.city), free = sum(srvAt(l).filter(s => intake(s) && fits(s, d.cat)), s => s.ram - s.used);
   const bw = d.gbps + d.ram * GBPS_PER_GB, spare = bwCap(l) - bwUsed(l) + cableSpare(l); // cables count, as in the network warning
   const rows = [
     [d.city ? `Location: ${city(d.city).name}` : `Location in ${REGIONS[d.reg][0]}`, d.city ? l.city === d.city : c.reg === d.reg],
@@ -71,7 +71,7 @@ function dealCheck(d, loc) {
 function signContract(d, loc) {
   const l = dealCheck(d, loc).loc, cid = S.nid++;
   let left = d.ram;
-  for (const s of srvAt(l).filter(s => online(s) && fits(s, d.cat)).sort((a, b) => (b.ram - b.used) - (a.ram - a.used))) {
+  for (const s of srvAt(l).filter(s => intake(s) && fits(s, d.cat)).sort((a, b) => (b.ram - b.used) - (a.ram - a.used))) {
     const take = Math.min(left, s.ram - s.used);
     if (take <= 0) continue;
     s.used += take; left -= take; // contract RAM is split over servers as several customer rows

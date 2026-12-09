@@ -8,6 +8,9 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+### Added
+- Each server in the Fleet has a provisioning switch. Turned off, no new customers or contracts are placed on it; the clients already there stay. A server with it off gets its own card.
+
 ## [0.7.0] - 2026-12-09
 
 ### Added

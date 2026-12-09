@@ -33,7 +33,7 @@ function newCustomer() {
   const cat = pickWeighted(cats), reg = pickWeighted(Object.entries(REGIONS).map(([r, [, w]]) => [r, w]));
   const ram = pick(CATS[cat].sizes), name = `${pick(N1)}${pick(N2)} ${pick(N3)}`;
   if (Math.random() > bestChance(reg)) { S.far++; return; } // too much latency, went to a competitor
-  const ok = s => online(s) && s.ram - s.used >= ram && fits(s, cat);
+  const ok = s => intake(s) && s.ram - s.used >= ram && fits(s, cat);
   const room = S.locs.map(l => [l, signChance(reg, l), sum(S.servers.filter(s => s.loc === l.id && ok(s)), s => s.ram - s.used)]).filter(e => e[2] > 0);
   // locations about as close as the best one share the customer by free room, so equally good sites fill together
   const best = Math.max(0, ...room.map(e => e[1])), near = room.filter(e => e[1] >= best * .9);
@@ -87,7 +87,7 @@ function moveCustomer(c, to, ram = c.ram) {
 // that meet the plan, same location first (contracts must stay there), then the location that reaches the client's region best;
 // biggest clients first. A game server moves whole; contract RAM may be split over several servers. why.c: the client that didn't fit
 function migrationPlan(s, why = {}) {
-  const free = new Map(S.servers.filter(x => x !== s && online(x)).map(x => [x, x.ram - x.used])), moves = [];
+  const free = new Map(S.servers.filter(x => x !== s && intake(x)).map(x => [x, x.ram - x.used])), moves = [];
   for (const c of S.customers.filter(c => c.sid === s.id).sort((a, b) => b.ram - a.ram)) {
     const ok = [...free.keys()].filter(x => free.get(x) > 0 && fits(x, c.cat) && (x.loc === s.loc || !c.contract))
       .sort((a, b) => (b.loc === s.loc) - (a.loc === s.loc) || signChance(c.reg, loc(b.loc)) - signChance(c.reg, loc(a.loc)));

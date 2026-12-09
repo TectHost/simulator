@@ -99,6 +99,7 @@ const A = {
     addServer(l, { kind: 'own', name: `${b.cpu.name} ${b.ram} GB`, cpu: S.build.cpu, ram: b.ram, st: b.cpu.st, sto: S.build.sto,
       cpuName: b.cpu.name, cores: b.cpu.cores, ramType: b.cpu.ramType, disks: `${DRIVES}x ${sto.name} ${sto.kind}` }, up, buildKey(b.ram));
   },
+  intake(id) { const s = S.servers.find(x => x.id === +id); if (s) s.closed = !s.closed; },
   drop(id) {
     const s = S.servers.find(x => x.id === +id);
     if (s.used > 0) return;
