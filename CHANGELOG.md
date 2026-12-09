@@ -8,6 +8,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-09
+
 ### Added
 - Kansas City is a new location in North America: cheap power ($0.07/kWh) and space, transit a bit pricier than Dallas, 0.5% daily disaster chance (tornadoes). It has a budget colo, Colognix and QTX.
 - Dashboard: profit per location. Each location gets a card with its monthly profit and margin, what brings money in (each plan sold there, and contracts) and what takes it out (servers, power, space and racks, transit, protection, its half of each cable, and backups and panels for what it hosts), most profitable first. A last card shows the company-wide costs no location carries (staff, marketing, loan interest) and the total profit.
@@ -100,7 +102,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ### Added
 - First playable version: run a Minecraft hosting company on a world map.
 
-[Unreleased]: ../../compare/0.5.0...HEAD
+[Unreleased]: ../../compare/0.6.0...HEAD
+[0.6.0]: ../../releases/tag/0.6.0
 [0.5.0]: ../../releases/tag/0.5.0
 [0.4.0]: ../../releases/tag/0.4.0
 [0.3.0]: ../../releases/tag/0.3.0
