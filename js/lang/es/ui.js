@@ -11,7 +11,7 @@ addLang('es', 'Español', {
     'Map': 'Mapa', 'Dashboard': 'Resumen', 'Inbox': 'Correo', 'News': 'Noticias', 'Servers': 'Servidores', 'Plans': 'Planes', 'Staff': 'Equipo',
     'Business': 'Empresa', 'Finance': 'Finanzas', 'Website': 'Web', 'Log': 'Registro', 'no domain yet': 'sin dominio aún',
     // common words
-    'Cancel': 'Cancelar', 'OK': 'OK', 'Start': 'Empezar', 'Delete': 'Borrar', 'Rename': 'Renombrar', 'Upgrade': 'Mejorar', 'Build': 'Construir',
+    'Play': 'Jugar', 'Added': 'Añadido', 'Changed': 'Cambiado', 'Fixed': 'Corregido', 'Removed': 'Eliminado', 'Release notes on GitHub': 'Notas de la versión en GitHub', 'Source on GitHub': 'Código en GitHub', 'Cancel': 'Cancelar', 'OK': 'OK', 'Start': 'Empezar', 'Delete': 'Borrar', 'Rename': 'Renombrar', 'Upgrade': 'Mejorar', 'Build': 'Construir',
     'Hire': 'Contratar', 'Let go': 'Despedir', 'Switch': 'Cambiar', 'Active': 'Activo', 'None': 'Ninguna', 'Match': 'Igualar', 'locked': 'bloqueado',
     'Day': 'Día', 'Month': 'Mes', 'Total': 'Total', 'Revenue': 'Ingresos', 'Costs': 'Costes', 'Profit': 'Beneficio', 'Income': 'Ingresos',
     'Company': 'Empresa', 'Demand': 'Demanda', 'demand': 'demanda', 'Capacity': 'Capacidad', 'Network': 'Red', 'Location': 'Ubicación',
@@ -80,6 +80,7 @@ addLang('es', 'Español', {
     'No running costs yet.': 'Aún no hay costes fijos.',
   },
   pat: {
+    "What's new in v{}": 'Novedades de la v{0}',
     '{} · {#} customers · margin {#}%': '{0} · {1} clientes · margen {2}%', '{} · {#} customers · margin -': '{0} · {1} clientes · margen -',
     // dashboard charts
     'Month {}: revenue {}': 'Mes {0}: ingresos {1}', 'Month {}: costs {}': 'Mes {0}: costes {1}', '· high {} · low {}': '· máximo {0} · mínimo {1}',

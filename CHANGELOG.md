@@ -8,6 +8,9 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+### Added
+- A "What's new" window opens once when you load the game after an update, with the first changes of that version and links to its release notes on GitHub. New players don't see it, and it shows only once per browser however many profiles you have.
+
 ## [0.6.0] - 2026-12-09
 
 ### Added

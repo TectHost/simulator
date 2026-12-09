@@ -91,10 +91,11 @@ S.cables ??= []; // saves from before cables
 for (const l of S.locs) l.ddos ??= S.ddos ?? 0; // DDoS protection used to be one global tier
 delete S.ddos;
 if (S.over) speed = 0;
+const was = speed;
 if (returning) { // pick a profile before the clock runs
-  const was = speed; speed = 0;
-  modal({ title: 'Profiles', body: profileTable(), ok: `Continue ${esc(S.name)}`, cancel: null, onOk() { speed = was; } });
-}
+  speed = 0;
+  modal({ title: 'Profiles', body: profileTable(), ok: `Continue ${esc(S.name)}`, cancel: null, onOk() { whatsNew(true, () => { speed = was; }); } });
+} else whatsNew(false, () => {});
 if (S.locs.length) tab = 'dash';
 render(true);
 applyAudio();
