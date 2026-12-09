@@ -8,6 +8,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-09
+
 ### Changed
 - Cables now cost realistic prices: a 100 Gbps wave Frankfurt - Amsterdam is about $4,000/mo (it used to be $650/mo). Cables laid in older saves become 100 Gbps leased waves.
 
@@ -133,7 +135,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ### Added
 - First playable version: run a Minecraft hosting company on a world map.
 
-[Unreleased]: ../../compare/0.7.0...HEAD
+[Unreleased]: ../../compare/0.8.0...HEAD
+[0.8.0]: ../../releases/tag/0.8.0
 [0.7.0]: ../../releases/tag/0.7.0
 [0.6.0]: ../../releases/tag/0.6.0
 [0.5.0]: ../../releases/tag/0.5.0
