@@ -12,14 +12,15 @@ const SECTIONS = [
 // page name and the stage it appears at
 const PAGES = { map: ['Map'], dash: ['Dashboard'], news: ['News'], log: ['Log'], inbox: ['Inbox'], servers: ['Servers'], inventory: ['Inventory', 2],
   plans: ['Plans'], customers: ['Customers'], transit: ['Transit', 4], staff: ['Staff'], business: ['Business'], site: ['Website', 1], finance: ['Finance'], adv: ['Advancements'] };
-const lastPage = {}; // view setting: the page each section opened last
+// view setting, kept per browser so a reload keeps it too: the page each section opened last
+const PAGES_KEY = 'mchost-pages', lastPage = (() => { try { return JSON.parse(localStorage.getItem(PAGES_KEY)) || {}; } catch { return {}; } })();
 const pageOn = t => S.stage >= (PAGES[t][1] ?? 0) || t === 'inventory' && S.stock?.length > 0;
 const secOf = t => SECTIONS.find(s => s.tabs.includes(t));
 const isNew = t => PAGES[t][1] !== undefined && pageOn(t) && S.seen?.[t] !== 1;
 
 function renderNav() {
   const cur = secOf(tab);
-  if (cur) lastPage[cur.id] = tab;
+  if (cur && lastPage[cur.id] !== tab) { lastPage[cur.id] = tab; localStorage.setItem(PAGES_KEY, JSON.stringify(lastPage)); }
   if (S.seen) S.seen[tab] = 1;
   const newTag = '<i class="badge new">New</i>';
   $('#nav').innerHTML = SECTIONS.map(s => {
