@@ -83,6 +83,7 @@ table.tight button { padding: 1px 7px; }
 .spane .vol { margin: 10px 0; }
 .srow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .srow button:not(.on) { color: var(--mute); }
+.spane h4 { margin: 18px 0 4px; }
 #settings.on #settingsMenu { display: block; }
 header:has(#settings.on) { z-index: 15; }
 /* a class, not :has(), so editing the menu never re-creates (and re-fades) the backdrop */

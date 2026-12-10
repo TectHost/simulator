@@ -36,6 +36,7 @@ function renderNav() {
 // counts on pages (unread mail, unread news, servers waiting in inventory), summed up on their section; called hourly by renderStats
 function navBadges() {
   const n = { inbox: S.mail.filter(m => !m.read).length, news: S.news.filter(x => !x.read).length, inventory: S.stock?.length || 0 };
+  for (const t in n) if (!badgeOn(t)) n[t] = 0; // turned off in Settings > Header (js/ui/header.js)
   for (const s of SECTIONS) { const el = $(`#nb-${s.id}`); if (el) el.textContent = sum(s.tabs.filter(t => t !== tab || s.tabs.length > 1), t => n[t] || 0) || ''; }
   for (const t in n) { const el = $(`#pb-${t}`); if (el) el.textContent = n[t] || ''; }
   $('#advN').textContent = `${Object.keys(S.adv ?? {}).length}/${ADVANCEMENTS.length}`;
