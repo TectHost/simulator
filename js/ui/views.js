@@ -14,6 +14,9 @@ const VIEWS = {
   map: mapView,
 
   dash() {
+    // revenue by source, once there is more than one
+    const src = Object.entries(revenues()).filter(([, v]) => v > 0);
+    const revLines = () => src.length > 1 ? src.map(([k, v]) => `<span class="muted">${k}</span> ${money(v)}<br>`).join('') : '';
     const rev = monthlyRev(), cost = monthlyCosts(), n = STAGES[S.stage + 1], p = cap() ? usedAll() / cap() : 0;
     const tip = !S.locs.length ? 'Open the <b>Map</b>, pick a city and open your first location.'
       : !S.servers.length ? 'Buy a reseller pack in <b>Servers</b>. While you resell, players find you on the upstream marketplace.'
@@ -26,7 +29,7 @@ const VIEWS = {
         Earned <b class="good">${money(S.ledger.rev)}</b> · Spent <b class="bad">${money(S.ledger.cost)}</b><br>
         Paid out at month end: <b class="${S.ledger.rev - S.ledger.cost >= 0 ? 'good' : 'bad'}">${money(S.ledger.rev - S.ledger.cost)}</b></div>
       <div class="card"><h3>Monthly run-rate</h3>
-        Revenue <b class="good">${money(rev)}</b><br>Costs <b class="bad">${money(cost)}</b><br>
+        Revenue <b class="good">${money(rev)}</b><br>${revLines()}Costs <b class="bad">${money(cost)}</b><br>
         Profit <b class="${rev - cost >= 0 ? 'good' : 'bad'}">${money(rev - cost)}</b><br>
         <span class="muted">Debt ${money(S.debt)} · ${S.contracts.length} contracts</span></div>
       <div class="card"><h3>Demand</h3>~${(demand() * 24 * coverage()).toFixed(1)} sign-ups/day<br>
@@ -95,7 +98,8 @@ const VIEWS = {
     return `<div class="grid"><div class="card"><h3>Monthly costs</h3><table class="kv">${Object.entries(c).map(([k, v]) =>
       `<tr><td>${k}</td><td>${money(v)}</td><td>${bar(total ? v / total : 0, false)}</td></tr>`).join('')}
       <tr><td><b>Total</b></td><td><b>${money(total)}</b></td><td></td></tr></table></div>
-      <div class="card"><h3>Income</h3>Revenue ${money(rev)}/mo<br>Profit <b class="${rev - total >= 0 ? 'good' : 'bad'}">${money(rev - total)}</b>/mo<br>
+      <div class="card"><h3>Income</h3><table class="kv">${Object.entries(revenues()).filter(([, v]) => v > 0).map(([k, v]) =>
+      `<tr><td>${k}</td><td>${money(v)}</td><td>${bar(v / rev, false)}</td></tr>`).join('')}</table>Revenue ${money(rev)}/mo<br>Profit <b class="${rev - total >= 0 ? 'good' : 'bad'}">${money(rev - total)}</b>/mo<br>
         Margin ${rev ? pct((rev - total) / rev) : '-'}<br><br>This month so far: ${money(S.ledger.rev - S.ledger.cost)} (paid on day ${MONTH})</div>
       <div class="card"><h3>Bank loan</h3>Debt <b>${money(S.debt)}</b> / limit ${money(lim)}<br>Interest ${pct(LOAN_RATE)} per month ${bar(S.debt / lim)}
         ${[1000, 5000, 25000].filter(n => n <= lim).map(n => btn('borrow', n, `Borrow ${money(n)}`, S.debt + n <= lim)).join(' ')}<br><br>

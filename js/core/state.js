@@ -92,7 +92,10 @@ function kmBetween(p, q) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
-const monthlyRev = () => sum(S.customers, c => c.ram * c.price) + sum(S.locs, tsRev) + ipRev();
+// where the money comes from, by source (keys are shown as labels); tsRev = transit + IP space sold with it
+const revenues = () => ({ 'Hosting plans': sum(S.customers, c => c.ram * c.price), 'Transit sales': sum(S.locs, l => sum(tsBuyers(l), tsBill)),
+  'IPs sold with transit': sum(S.locs, l => sum(tsBuyers(l), tsIpBill)), 'Dedicated IPs': sum(S.customers, ipBill) + sum(S.contracts, kIps), 'IP leasing': ipLeaseRev() });
+const monthlyRev = () => sum(Object.values(revenues()), x => x);
 
 const revAt = l => sum(custAt(l), c => c.ram * c.price) + tsRev(l) + ipRevAt(l);
 // what one location costs a month: its servers, building, transit, protection, half of each of its cables, and backups and panels for what it hosts

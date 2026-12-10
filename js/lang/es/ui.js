@@ -59,7 +59,7 @@ addLang('es', 'Español', {
     'Repay $1,000': 'Devolver $1,000', 'Repay all': 'Devolverlo todo', 'Your first statement arrives at the end of month 1.': 'Tu primer extracto llega a final del mes 1.',
     'Monthly costs': 'Costes mensuales', 'Bank loan': 'Préstamo', 'Debt': 'Deuda', 'Monthly statements': 'Extractos mensuales',
     'If your balance is below -$2,500 after a month is settled, you go bankrupt.': 'Si tu saldo queda por debajo de -$2,500 al cerrar un mes, quiebras.',
-    'Rented hardware': 'Hardware alquilado', 'Space & racks': 'Espacio y racks', 'IP transit': 'Tránsito IP', 'Power': 'Electricidad', 'Cables': 'Cables', 'Interest': 'Intereses',
+    'Rented hardware': 'Hardware alquilado', 'Space & racks': 'Espacio y racks', 'IP transit': 'Tránsito IP', 'Hosting plans': 'Planes de hosting', 'Transit sales': 'Ventas de tránsito', 'IPs sold with transit': 'IP vendidas con tránsito', 'Dedicated IPs': 'IP dedicadas', 'IP leasing': 'Arriendo de IP', 'Power': 'Electricidad', 'Cables': 'Cables', 'Interest': 'Intereses',
     // website
     'Your company website': 'La web de tu empresa', 'Register a domain in Business first.': 'Primero registra un dominio en Empresa.',
     'Under construction': 'En construcción', 'the cloud': 'la nube', 'All systems operational': 'Todos los sistemas operativos',

@@ -23,6 +23,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - Two new market events move IPv4 prices: a cloud giant buying /16s (+15%) and a registry recovering space (-10%).
 
 ### Changed
+- The Dashboard's Monthly run-rate card lists revenue by source once you earn from more than one: hosting plans, transit sales, IPs sold with transit, dedicated IPs and IP leasing. The Finance tab's Income card always shows the same breakdown. Transit income was already counted in the total, but it never had its own line.
 - Selling IP transit at the market price no longer loses money on big buyers. The local market never prices transit below what the cheapest carrier in that building costs plus 15%, so a 100 Gbps CDN in a Dallas carrier hotel now pays about $20,700/mo instead of $5,400 (it used to cost you about $7,900/mo). The 3× cap on a city's transit index is gone, so Seoul (×6) and Mumbai (×5) prices follow their expensive transit.
 - The Sell tab shows the estimated **profit per buyer** at 1, 10, 40 and 100 Gbps (green or red), after transit and the router port, and every transit offer in the Inbox shows its estimated profit.
 - New transit setting: the **biggest commit that signs by itself** (1-100 Gbps). Bigger buyers ask in the Inbox instead, so you can check the profit before you accept.
