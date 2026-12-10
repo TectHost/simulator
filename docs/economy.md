@@ -199,7 +199,25 @@ Over capacity (`ipReconcile`, daily): newest add-ons are taken back, Networks cu
 Justification (`IP_JUSTIFY`): a provider assigns a new block only when 80% of the location's usable IPv4 is in use.
 Registries: join once (ARIN 0, RIPE $1,100, APNIC $350, AFRINIC $1,000) and pay the yearly fee monthly (`IP registries`): RIPE $1,700, APNIC $1,300, LACNIC $1,250, AFRINIC $1,400,
 ARIN by IPv4 held there ($250 to /24, $500 /22, $1,000 /20, $2,000 /18, $4,000 /16, $8,000 above). Membership includes an IPv6 /32; one ASN for the company (3-10 days).
-Selling: `size × $/IP × index × (1 − 8%)`, ×0.8 if blocklisted. Leasing out: 75% of the lease rate; a tenant blocklists it with 0.04% a day.
+Selling: `size × $/IP × index × (1 − 8%)`, ×0.8 if blocklisted.
+
+### Selling IP space (`js/data/ipsales.js`, `js/core/ipdesk.js`)
+**Leasing desk** (Colocation+, `S.ipdesk = { on, pct }`): own blocks marked for lease (`b.rent`), live and not announced, draw a tenant with chance
+`0.03 × sqrt(size/256) × clamp((pct/100)^-price, 0.02, 3)` a day (×0.4 if blocklisted). Market `$0.45/IP × index` (×0.95 /23, ×0.9 /22 and up, ×0.65 blocklisted).
+Below a /22 with the desk on they sign at your list price; a /22+ (or any block with the desk off) sends an Inbox offer (big: 85-100% of the market × pay). Haggle +8%.
+| Tenant | Share | Abuse/day | Stay | Price exponent | Pays |
+|---|---|---|---|---|---|
+| VPS / cloud host | 35% | 0.05% | 0.8 | 2 | 1 |
+| Regional ISP | 25% | 0.01% | 0.9 | 1.5 | 1 |
+| SaaS / email platform | 20% | 0.1% | 0.85 | 1.2 | 1 |
+| VPN / proxy provider | 20% | 0.3% | 0.6 | 3 | 1.15 |
+Renewal: `min(0.97, stay × clamp((list/market)^-price, 0, 1.15) × (0.7 if blocklisted))`, at the current list price; never if you stopped offering it. Abuse blocklists the block; then you may evict.
+
+**IP space with transit** (Tier 2, `S.tsip = { v4, v6 }`): buyer kinds ask with chance ISP 60%, host 50%, enterprise 40%, CDN 15% (×1.5 for big Inbox buyers):
+IPv4 ISP /26-/24 (big /24-/22), host /28-/26, enterprise /29-/27, CDN /27; IPv6 ISP /40 or /36, host /44 or /40, enterprise /48, CDN /44.
+IPv4 needs BGP at the PoP and own or leased usable space there not yet given out (`ownFree4`); buyers take it with chance `clamp((market/price)², 0, 1)`, market `$0.80/IP × index`.
+IPv6 comes from the pool `65,536 /48s × Σ v6n` (v6n doubles per extension, max 16, once 75% is assigned); taken with chance `1/(1 + fee/20)`.
+Billed with transit (`tsRev`), fixed for the term, repriced to the policy at renewal. In Inbox requests the IP space is optional.
 Blocklisted blocks in use: rep −1.5 each (max −6); delisting $250, 30-60 days, 80% success. Listings: 5 to buy and 5 to lease every 7 days; brokers and lessors list 5-45% blocklisted ranges.
 Add-on: market `$3 × IPv4 index`; a new customer on own hardware with a free IPv4 buys it with chance `ADDON_TAKE[cat] × clamp((market/price)², 0.1, 2)`: Budget/Bedrock 4%, Standard 10%, Modded 15%, Premium 30%.
 IPv6 (`l.v6`, free): datacenter /56 = 256 /64s, carrier /48 or your own /48 = 65,536; one /64 per server and customer. Rep + 2 × share of customers covered.

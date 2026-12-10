@@ -5,7 +5,7 @@ function rirCard() {
     const R = RIRS[k], r = S.rir[k];
     const wait = !r ? '-' : r.wait ? `Day ${r.wait}` : waitOk(k) ? btn('ipWait', k, `Join for a ${pfxOf(R.waitSize)}`) : '<span class="muted">Not eligible</span>';
     return `<tr><td><b>${R.name}</b></td><td>${R.regs.map(x => REGIONS[x][0]).join('<br>')}</td><td>${money(R.join)}</td><td>${money(rirYr(k))}/yr</td>
-      <td>${r ? `<span class="good">Member</span> · <span translate="no">${r.v6}</span>${ipHeld(k) ? ` · <span>${ipHeld(k).toLocaleString()} IPv4</span>` : ''}` : '<span class="muted">Not a member</span>'}</td><td>${wait}</td>
+      <td>${r ? `<span class="good">Member</span> · <span translate="no">${v6Of(r)}</span>${ipHeld(k) ? ` · <span>${ipHeld(k).toLocaleString()} IPv4</span>` : ''}` : '<span class="muted">Not a member</span>'}</td><td>${wait}</td>
       <td>${r ? btn('rirLeave', k, 'Leave', !ipHeld(k) && S.asn?.rir !== k && !r.wait) : btn('rirJoin', k, 'Join', S.money >= R.join, 'primary')}</td></tr>`;
   }).join('');
   const asn = S.asn ? `<b>AS${S.asn.n}</b> from ${RIRS[S.asn.rir].name}${asnReady() ? '' : `, ready on day ${S.asn.ready}`}`

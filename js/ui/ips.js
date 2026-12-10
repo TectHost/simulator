@@ -9,7 +9,7 @@ VIEWS.ips = function () {
   if (!S.locs.length) return '<p class="muted">Open a location first.</p>';
   return `<p class="muted">Your own servers need an IPv4 address each, and so do dedicated IPs and contract clients. IPv4 ran out years ago: rent it from a provider,
     lease it, or join a registry and buy it on the transfer market. IPv6 is plentiful but still comes in blocks.</p>
-    <div class="grid">${ipLocCard()}${addonCard()}</div>${ipOrderCard(ipAtLoc())}${blocksCard()}${rirCard()}${ipMarketCards()}`;
+    <div class="grid">${ipLocCard()}${addonCard()}</div>${ipOrderCard(ipAtLoc())}${blocksCard()}${ipdCard()}${rirCard()}${ipMarketCards()}`;
 };
 
 function ipLocCard() {
@@ -56,7 +56,8 @@ function addonCard() {
 function blockState(b) {
   const l = loc(b.loc), out = [];
   if (!ipLive(b)) out.push(`Transfer lands day ${b.ready}`);
-  if (b.out) out.push(`<span class="good">Leased out +${money(b.out.mo)}/mo</span>`);
+  if (b.out) out.push(`<span class="good">Leased to ${b.out.name} +${money(b.out.mo)}/mo</span>`);
+  else if (b.rent) out.push(ipLive(b) ? 'Offered for lease' : 'Offered for lease once it lands');
   else if (l) out.push(ipRouted(b, l) ? `Announced at ${city(l.city).name}` : `<span class="bad">Not routed at ${city(l.city).name}: no BGP</span>`);
   else if (ipLive(b)) out.push('<span class="muted">Not announced</span>');
   if (b.dirty) out.push(`<span class="bad">On spam blocklists${b.delist ? `, delisting by day ${b.delist}` : ''}</span>`);
@@ -70,7 +71,7 @@ function blockActs(b) {
   else a.push(btn('ipMove', b.id, 'Announce...', !b.out));
   if (b.src === 'lease') a.push(btn('ipRelease', b.id, 'End lease', day() >= b.until && canPull(b)));
   if (b.src === 'own') {
-    a.push(btn('ipLeaseOut', b.id, b.out ? 'Stop leasing' : 'Lease out', ipLive(b) && (b.out || b.loc == null)));
+    a.push(btn('ipRent', b.id, b.rent ? (b.out ? 'Don\'t renew' : 'Stop offering') : 'Offer for lease', ipLive(b) && b.loc == null));
     a.push(btn('ipSell', b.id, `Sell ~${money(sellValue(b))}`, !sellWhy(b)));
     if (b.size >= 512) a.push(btn('ipSplit', b.id, 'Split', ipLive(b) && !b.out));
   }

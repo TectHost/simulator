@@ -156,6 +156,7 @@ const dealChip = d => {
 
 function dealBox(m) {
   if (m.deal.tr) return tsDealBox(m); // IP transit request (js/ui/transit.js)
+  if (m.deal.ipl) return ipdDealBox(m); // IPv4 lease request (js/ui/ipdesk.js)
   const d = m.deal, chk = dealCheck(d), open = d.status === 'open';
   return `<div class="deal"><h3>Offer: ${money(d.ram * d.price)}/mo for ${d.months} months</h3>
     <table class="kv">${chk.rows.map(([label, ok]) => `<tr><td class="${ok ? 'good' : 'bad'}">${ok ? 'OK' : 'NO'}</td><td>${label}</td></tr>`).join('')}</table>

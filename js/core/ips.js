@@ -19,6 +19,7 @@ function ipUsedBy() {
   for (const s of S.servers) if (s.kind === 'own') add(s.loc, 1);
   for (const c of S.customers) if (c.ip) add(c.loc, 1);
   for (const k of S.contracts) if (k.ips) add(k.loc, k.ips);
+  for (const s of S.tsales) if (s.v4) add(s.loc, s.v4); // IPv4 given to transit buyers (js/core/ipdesk.js)
   return m;
 }
 const ipUsed = l => ipUsedBy().get(l.id) || 0;
@@ -101,9 +102,9 @@ function ipDaily() {
       if (Math.random() < IP_DIRTY.ok) { b.dirty = false; log(`<span class="good">${b.pfx} delisted:</span> it is off the spam blocklists.`); }
       else log(`<span class="bad">${b.pfx} still blocklisted:</span> one list refused to remove it. Try again.`);
     }
-    if (b.out && !b.dirty && Math.random() < IP_LEASE_OUT.abuse) { b.dirty = true; log(`<span class="bad">${b.pfx} blocklisted:</span> the tenant leasing it sent spam.`); }
   }
   ipOffersTick();
+  ipdDaily(); // leasing desk (js/core/ipdesk.js)
   for (const l of S.locs) ipReconcile(l);
 }
 
@@ -128,6 +129,8 @@ function ipReconcile(l) {
 // saves from before IP addresses: locations with own servers get the datacenter IPs they would have needed
 function ipMigrate() {
   S.market.ip ??= 1; S.rir ??= {}; S.asn ??= null; S.ipAddon ??= { on: false, price: ADDON_REF };
+  // anonymous tenants from before the leasing desk become named month-to-month leases
+  for (const b of S.ipb ?? []) if (b.out && !b.out.name) { b.rent = true; b.out = { name: 'Marketplace tenant', kind: 'host', per: +(b.out.mo / b.size).toFixed(3), mo: b.out.mo, months: 1, until: day() + 30 }; }
   if (S.ipb) return;
   S.ipb = [];
   for (const l of S.locs) {

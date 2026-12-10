@@ -24,6 +24,7 @@ function tsalesView() {
     <table class="tight"><tr><th>PoP</th><th>Buyer interest</th><th>Transit used</th><th>Committed</th><th>Revenue</th><th>Selling</th><th>Add transit</th></tr>${rows}</table>${pops.bar}
     <p>${btn('trBestAll', '', 'Add transit at every PoP')}</p></div>
 
+    ${tsipCard()}
     <h2>Buyers</h2><div class="card">${tsBuyerRows('tsbuy', all)}</div>`;
 }
 

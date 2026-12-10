@@ -143,6 +143,7 @@ const A = {
     const m = findMail(id), d = m?.deal;
     if (d?.status !== 'open' || d.haggled) return;
     if (d.tr) return tsHaggle(m);
+    if (d.ipl) return ipdHaggle(m);
     d.haggled = true;
     const who = m.from.split(' · ')[0];
     if (Math.random() < .35 + S.rep / 250) {

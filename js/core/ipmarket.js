@@ -32,7 +32,6 @@ function ipOffersTick(force) {
 }
 const buyCost = o => o.size * o.price * (1 + BROKERS[o.broker].fee) + RIRS[o.rir].fee;
 const sellValue = b => b.size * IP_PRICE[PL(b.size)] * S.market.ip * (b.dirty ? IP_DIRTY.buy : 1) * (1 - IP_SELL_FEE);
-const leaseOutMo = b => b.size * IP_LEASE * S.market.ip * IP_LEASE_OUT.keep * (b.dirty ? IP_DIRTY.lease : 1);
 // why a block can't be sold yet, or ''
 const sellWhy = b => b.src !== 'own' ? 'not yours' : !ipLive(b) ? 'transfer pending' : day() < (b.hold ?? 0) ? `registry hold until day ${b.hold}` : b.loc != null ? 'announced: withdraw it first' : b.out ? 'leased out' : '';
 // a block can leave its location only if what is left still covers what is used there
@@ -81,7 +80,7 @@ Object.assign(A, {
     if (!canPull(b)) return notice('Block in use', `${b.pfx} carries IPs in use at ${city(loc(b.loc).city).name}. Free them first, or announce another block there.`);
     modal({ title: `Announce ${b.pfx}`, ok: 'Save', fields: [{ name: 'to', label: 'Location', value: String(b.loc ?? ''),
       options: [['', 'Not announced'], ...S.locs.map(l => [String(l.id), `${city(l.city).name}${bgp(l) ? '' : ' (no BGP yet)'}`])] }],
-      onOk({ to }) { b.loc = to ? +to : null; log(`${b.pfx} ${to ? `announced at ${city(loc(+to).city).name}` : 'withdrawn'}.`); } });
+      onOk({ to }) { b.loc = to ? +to : null; if (to) b.rent = false; log(`${b.pfx} ${to ? `announced at ${city(loc(+to).city).name}` : 'withdrawn'}.`); } });
   },
   ipSell(id) {
     const b = findBlock(id);
@@ -91,13 +90,6 @@ Object.assign(A, {
       S.ipb = S.ipb.filter(x => x !== b); S.money += v; pop(v); sfx('sell');
       log(`<span class="good">Sold ${b.pfx} for ${money(v)}.</span>`);
     });
-  },
-  ipLeaseOut(id) {
-    const b = findBlock(id);
-    if (!b || b.src !== 'own' || !ipLive(b) || b.loc != null && !b.out) return;
-    if (b.out) { delete b.out; log(`${b.pfx}: lease to a tenant ended.`); return; }
-    b.out = { mo: +leaseOutMo(b).toFixed(2) };
-    log(`${b.pfx} leased out for ${money(b.out.mo)}/mo.`);
   },
   ipSplit(id) { // own blocks of /23 or bigger split into two halves, to announce at two places
     const b = findBlock(id);

@@ -12,9 +12,9 @@ const tsSettings = (l, c, arg) => `<table class="kv"><tr><td>Selling</td><td>${c
     ${btn('tsSet', arg + 'on', c.on ? 'Stop selling' : 'Sell here', true, c.on ? '' : 'primary')}</td></tr>
   <tr><td>Keep free for your servers</td><td>${c.keep}% of transit ${btn('tsSet', arg + 'keep:-5', '-', c.keep > 0)}${btn('tsSet', arg + 'keep:5', '+', c.keep < 90)}</td></tr>
   <tr><td>Price</td><td>${c.pct}% of the local market ${btn('tsSet', arg + 'pct:-5', '-', c.pct > 50)}${btn('tsSet', arg + 'pct:5', '+', c.pct < 200)}${btn('tsSet', arg + 'pct:market', 'Market')}</td></tr></table>`;
-const tsBuyerRows = (key, all, per = 25) => { const { items: list, bar: pg } = paged(key, all, per); return list.length ? `${pg}<table class="tight"><tr><th>Buyer</th><th>Type</th><th>Commit</th><th>95th pct</th><th>$/Mbps</th><th>Bill</th><th>Ends</th><th>Breaches</th></tr>
-  ${list.map(s => `<tr><td>${s.name}</td><td>${TS_KINDS[s.kind].name}</td><td>${s.gbps} Gbps</td><td class="${s.use > 1 ? 'good' : ''}">${pct(s.use)}</td><td>${tsKw(s.price)}</td>
-    <td class="good">${money(tsBill(s))}/mo</td><td>day ${s.until}</td><td class="${s.hits ? 'bad' : ''}">${s.hits} / ${TS_CHRONIC}</td></tr>`).join('')}</table>${pg}` : '<p class="muted">No buyers here yet.</p>'; };
+const tsBuyerRows = (key, all, per = 25) => { const { items: list, bar: pg } = paged(key, all, per); return list.length ? `${pg}<table class="tight"><tr><th>Buyer</th><th>Type</th><th>Commit</th><th>95th pct</th><th>$/Mbps</th><th>IP space</th><th>Bill</th><th>Ends</th><th>Breaches</th></tr>
+  ${list.map(s => `<tr><td>${s.name}</td><td>${TS_KINDS[s.kind].name}</td><td>${s.gbps} Gbps</td><td class="${s.use > 1 ? 'good' : ''}">${pct(s.use)}</td><td>${tsKw(s.price)}</td><td>${tsIpText(s)}</td>
+    <td class="good">${money(tsBill(s) + tsIpBill(s))}/mo</td><td>day ${s.until}</td><td class="${s.hits ? 'bad' : ''}">${s.hits} / ${TS_CHRONIC}</td></tr>`).join('')}</table>${pg}` : '<p class="muted">No buyers here yet.</p>'; };
 
 function sellPane(l) {
   if (S.stage < 4) return `<h2>Sell IP transit</h2>${locked('Selling IP transit', 4)}`;
@@ -36,8 +36,8 @@ function sellPane(l) {
 function tsDealBox(m) {
   const d = m.deal, chk = tsDealCheck(d), open = d.status === 'open';
   return `<div class="deal"><h3>Offer: ${money(d.gbps * 1000 * d.price)}/mo for ${d.months} months</h3>
-    <table class="kv">${chk.rows.map(([label, ok]) => `<tr><td class="${ok ? 'good' : 'bad'}">${ok ? 'OK' : 'NO'}</td><td>${label}</td></tr>`).join('')}</table>
-    <p class="muted">${d.gbps} Gbps at ${tsKw(d.price)}, market ${chk.loc ? tsKw(tsMarket(chk.loc, d.gbps)) : '-'} for this size.</p>
+    <table class="kv">${chk.rows.map(([label, ok, opt]) => `<tr><td class="${ok ? 'good' : opt ? 'muted' : 'bad'}">${ok ? 'OK' : opt ? '-' : 'NO'}</td><td>${label}</td></tr>`).join('')}</table>
+    <p class="muted">${d.gbps} Gbps at ${tsKw(d.price)}, market ${chk.loc ? tsKw(tsMarket(chk.loc, d.gbps)) : '-'} for this size.${d.v4 ? ` IP space, if you provide it: up to ${money(d.v4 * d.v4p + d.v6p)}/mo more.` : ''}</p>
     ${open ? `${btn('accept', m.id, 'Accept contract', chk.ok, 'primary')} ${btn('haggle', m.id, 'Ask for +8%', !d.haggled)} ${btn('decline', m.id, 'Decline')}
       <p class="muted">Expires day ${d.deadline}.</p>` : dealChip(d)}</div>`;
 }

@@ -13,7 +13,7 @@ const tsBuyers = l => S.tsales.filter(s => s.loc === l.id);
 const tsSold = l => sum(tsBuyers(l), s => s.gbps);
 const tsUse = l => sum(tsBuyers(l), s => s.gbps * s.use);
 const tsBill = s => Math.max(1, s.use) * s.gbps * 1000 * s.price; // 95th percentile above the commit is billed too
-const tsRev = l => sum(tsBuyers(l), tsBill);
+const tsRev = l => sum(tsBuyers(l), s => tsBill(s) + tsIpBill(s)); // IP space bought with transit: js/core/ipdesk.js
 // carrier costs at a PoP: edge routers once it sells (selling on, or any buyer left), and a port per buyer
 const tsCostMo = l => (tsCfg(l).on || tsBuyers(l).length ? TS_POP_MO : 0) + sum(tsBuyers(l), s => TS_PORT[s.gbps] ?? 120 * s.gbps / 10);
 const tsBrand = () => .4 + .6 * Math.min(1, (day() - (S.tsFrom ?? day())) / TS_BRAND);
@@ -59,15 +59,16 @@ function tsRenew(s) {
   const up = gbps > s.gbps ? ` and moved up from ${s.gbps} to ${gbps} Gbps: our traffic outgrew the old commit` : '';
   if (up) { s.base *= s.gbps / gbps; s.use *= s.gbps / gbps; }
   Object.assign(s, { gbps, price, until: day() + s.months * 30, hits: 0 });
+  tsipRenew(s);
   mail(s.name, 'Transit contract renewed', `We renewed our transit in ${city(l.city).name} for ${s.months} months at $${price.toFixed(3)}/Mbps${up}.`, null, 'transit');
 }
 
 function tsNewBuyer(l, kind, gbps) {
   const K = TS_KINDS[kind];
   if (!tsCfg(l).on) return tsDealMail(l, kind, gbps, tsOffer(l, gbps));
-  const s = tsAdd(l, kind, tsName(K), gbps, tsOffer(l, gbps), pick(K.months), K.use[0] + Math.random() * (K.use[1] - K.use[0]));
-  log(`<span class="good">Transit sold:</span> ${s.name} buys ${gbps} Gbps in ${city(l.city).name} for ${s.months} months.`);
-  mail(s.name, `New transit customer: ${gbps} Gbps in ${city(l.city).name}`, `We signed up for ${gbps} Gbps of IP transit in ${city(l.city).name} at $${s.price.toFixed(3)}/Mbps (${money(tsBill(s))}/mo) for ${s.months} months, billed at the 95th percentile.\n\nLooking forward to working with you.`, null, 'transit');
+  const s = tsAdd(l, kind, tsName(K), gbps, tsOffer(l, gbps), pick(K.months), K.use[0] + Math.random() * (K.use[1] - K.use[0])), ips = tsipGive(s, tsipWant(kind, false));
+  log(`<span class="good">Transit sold:</span> ${s.name} buys ${gbps} Gbps in ${city(l.city).name} for ${s.months} months${ips}.`);
+  mail(s.name, `New transit customer: ${gbps} Gbps in ${city(l.city).name}`, `We signed up for ${gbps} Gbps of IP transit in ${city(l.city).name} at $${s.price.toFixed(3)}/Mbps (${money(tsBill(s))}/mo) for ${s.months} months, billed at the 95th percentile${ips}${s.v4 || s.v6 ? ` (IP space ${money(tsIpBill(s))}/mo)` : ''}.\n\nLooking forward to working with you.`, null, 'transit');
 }
 
 function tsDaily() {
@@ -103,9 +104,12 @@ function tsDealMail(l, kind, gbps, price) {
   const K = TS_KINDS[kind], person = pick(PEOPLE), client = tsName(K), c = city(l.city);
   const d = { tr: true, kind, client, city: l.city, gbps, use: +midUse(K).toFixed(2), price: +price.toFixed(3),
     months: pick(K.months), homed: kind === 'cdn' || gbps >= 40 ? 3 : gbps >= 10 ? 2 : 1, deadline: day() + DEAL_DAYS, status: 'open', haggled: false };
+  const w = tsipWant(kind, gbps >= 10); // IP space they want with it, at your IPv4 price (big buyers bid 85-100% of the market) and IPv6 fee
+  if (w) Object.assign(d, { v4: w.v4, v4p: +(gbps >= 10 ? tsipMarket() * (.85 + Math.random() * .15) : tsipPolicy().v4).toFixed(2), v6: w.v6, v6p: tsipPolicy().v6 });
   mail(`${person} · ${client}`, `Transit request: ${gbps} Gbps in ${c.name}`,
     `Hi ${esc(S.name)} team,\n\nWe're ${client} (${K.name}). We need ${gbps} Gbps of IP transit in ${c.name}, billed at the 95th percentile.` +
-    ` We expect to use about ${pct(d.use)} of it at first, growing with our traffic.\n- At least ${d.homed} upstream carriers at your PoP\n\n` +
+    ` We expect to use about ${pct(d.use)} of it at first, growing with our traffic.\n- At least ${d.homed} upstream carriers at your PoP\n` +
+    (d.v4 ? `- A /${PL(d.v4)} of IPv4 from your own space, at $${d.v4p.toFixed(2)} per IP a month\n- An IPv6 /${v6Len(d.v6)}${d.v6p ? ` at ${money(d.v6p)}/mo` : ''}\n` : '') + `\n` +
     `We can pay $${d.price.toFixed(3)}/Mbps (${money(gbps * 1000 * d.price)}/mo at our commit) on a ${d.months}-month contract. Please answer by day ${d.deadline}.\n\nThanks,\n${person}`, d, 'transit');
 }
 function tsDealCheck(d) {
@@ -114,11 +118,16 @@ function tsDealCheck(d) {
   const spare = bwCap(l) - bwUsed(l), n = paidCarriers(l);
   const rows = [[`A PoP in ${c}`, true], [`${need.toFixed(1)} Gbps of spare transit for their traffic: you have ${spare.toFixed(1)}`, spare >= need],
     [`${d.homed} paid upstream carriers: you have ${n}`, n >= d.homed]];
-  return { loc: l, rows, ok: rows.every(r => r[1]) };
+  // the IP space they ask for is optional: what you can give is included, the rest they get elsewhere
+  if (d.v4) rows.push([`Optional: a /${PL(d.v4)} of your own IPv4 announced here (needs BGP): ${Math.max(0, ownFree4(l))} free`, bgp(l) && ownFree4(l) >= d.v4, true],
+    [`Optional: an IPv6 /${v6Len(d.v6)} from your registry space: ${v6Free().toLocaleString()} /48s free`, v6Free() >= d.v6, true]);
+  return { loc: l, rows, ok: rows.every(r => r[1] || r[2]) };
 }
 function tsSign(d) {
   const l = locIn(d.city);
-  tsAdd(l, d.kind, d.client, d.gbps, d.price, d.months, d.use);
+  const s = tsAdd(l, d.kind, d.client, d.gbps, d.price, d.months, d.use);
+  if (d.v4 && bgp(l) && ownFree4(l) >= d.v4) Object.assign(s, { v4: d.v4, v4p: d.v4p });
+  if (d.v6 && v6Free() >= d.v6) Object.assign(s, { v6: d.v6, v6p: d.v6p });
   d.status = 'won';
   log(`<span class="good">Transit contract signed:</span> ${d.client}, ${d.gbps} Gbps in ${city(l.city).name} for ${d.months} months.`);
   toast(`Transit contract with <b>${d.client}</b> · ${money(d.gbps * 1000 * d.price)}/mo`, 'coin');

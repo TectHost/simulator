@@ -19,8 +19,6 @@ const PA_SIZES = [8, 16, 32, 64, 128, 256], PA_MAX = 256;
 const IP_PRICE = { 24: 26, 23: 25.5, 22: 25, 21: 24, 20: 23, 19: 22.5, 18: 22, 17: 21.5, 16: 21 };
 const IP_LEASE = .45; // $/IP/mo for a clean leased /24 (a /24 ~$115/mo); bigger leases a bit cheaper per IP
 const IP_DIRTY = { buy: .8, lease: .65, rep: 1.5, repMax: 6, delist: 250, days: [30, 60], ok: .8 }; // blocks on spam blocklists
-// owned space leased out through a marketplace: you keep this share of the lease rate; a tenant may get it blocklisted (chance a day)
-const IP_LEASE_OUT = { keep: .75, abuse: .0004 };
 const IP_SELL_FEE = .08; // broker commission when you sell a block
 
 // Dedicated IPv4 add-on for game servers on your own hardware: market price $/mo (times S.market.ip) and the share of new customers

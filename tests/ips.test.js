@@ -92,7 +92,7 @@ test('registries: join, ASN, BGP, buying a block and the registry hold', () => {
   g('b.loc = null; S.hour = b.hold * 24'); assert.equal(g('sellWhy(b)'), '');
   g('A.ipSell(b.id); A.modalOk()');
   assert.equal(g('S.ipb.length'), 1);
-  g('A.ipLeaseOut(S.ipb[0].id)');
+  g("A.ipRent(S.ipb[0].id); ipdLet(S.ipb[0], 'isp', 'X Net', .45, 3)");
   assert.ok(g('ipLeaseRev()') > 50);
   assert.equal(g("A.rirLeave('ripe'), !!S.rir.ripe"), true, 'cannot leave while holding blocks');
 });
