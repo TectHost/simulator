@@ -13,7 +13,7 @@ function fresh() {
     sel: 'ash', at: null, build: { cpu: 'r7x', ram: 64, sto: 'nvme' }, bought: [],
     log: [], nid: 1, over: false,
     market: freshMarket(), nextNews: 10, news: [], mail: [], contracts: [], openMail: null,
-    ledger: { rev: 0, cost: 0 }, history: [], trend: [],
+    ledger: { rev: 0, cost: 0 }, history: [], trend: [], adv: {}, stats: {},
   };
 }
 // ---- profiles: each game saves under SAVE:<id>; PROFILE holds the active id, NAME the last company name used ----

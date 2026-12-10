@@ -88,7 +88,7 @@ if (!S) {
       onOk({ name }) { if (!name) return 'Enter a name.'; found(name); speed = 1; tut = '0'; } }); // first visit: start the tutorial
   }
 }
-S.cables ??= []; S.stock ??= []; S.tsales ??= []; for (const s of S.stock) if (!loc(s.fromLoc)) s.fromLoc = (S.locs.find(l => l.city === s.from) ?? S.locs[0])?.id; // inventories are per location now S.staff.acct ??= 0; // saves from before cables / the inventory
+S.cables ??= []; S.stock ??= []; S.adv ??= {}; S.stats ??= {}; S.tsales ??= []; for (const s of S.stock) if (!loc(s.fromLoc)) s.fromLoc = (S.locs.find(l => l.city === s.from) ?? S.locs[0])?.id; // inventories are per location now S.staff.acct ??= 0; // saves from before cables / the inventory
 for (const k of S.cables) if (!k.kind) Object.assign(k, { kind: "wave", tier: 1, ready: 0, lit: true }); // cables from before kinds: a 100 Gbps wave
 migrateSite(); // saves from before the website update
 for (const l of S.locs) l.ddos ??= S.ddos ?? 0; // DDoS protection used to be one global tier

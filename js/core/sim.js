@@ -152,10 +152,10 @@ const ddosCap = l => DDOS[l.ddos].gbps + sum(Object.entries(l.tr), ([k, n]) => (
 // protection absorbs up to its tier's Gbps; the rest must fit in spare transit (plus cable spare) or the location goes down
 function ddosAttack(l, gbps) {
   const c = city(l.city), left = gbps - ddosCap(l), spare = Math.max(0, bwCap(l) - bwUsed(l)) + cableSpare(l), size = `${gbps.toFixed(1)} Gbps`;
-  if (left <= 0) return log(`${c.name}: ${size} DDoS attack absorbed by your filtering.`);
+  if (left <= 0) return bump('absorbed'), log(`${c.name}: ${size} DDoS attack absorbed by your filtering.`);
   if (left <= spare) return hitRep(1, `${c.name}: ${size} DDoS attack, ${left.toFixed(1)} Gbps got past your filters into spare transit. Some lag.`);
   hitRep(6 + Math.min(10, Math.round(left / 5)), `${c.name}: ${size} DDoS attack knocked the location offline!`);
-  sfx('alarm');
+  sfx('alarm'); bump('knocked');
   slaBreach(l);
   lostAt(l, OUTAGE_LOSS, `the attack on ${c.name}`);
 }
@@ -187,6 +187,7 @@ function daily() {
   fadeMarket();
   announce();
   dailyMail();
+  checkAdv(); // js/core/advancements.js
   if (dayOfMonth() === MONTH) monthEnd();
   // dashboard charts: one point a day, the last 90 days (older saves start the list here)
   (S.trend ??= []).push({ d: day(), cash: Math.round(S.money + S.ledger.rev - S.ledger.cost), cust: S.customers.length });

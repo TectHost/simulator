@@ -134,6 +134,14 @@ const VIEWS = {
       <h2>Announcements</h2>${items || '<p class="muted">No announcements yet.</p>'}`;
   },
 
+  adv() {
+    const n = Object.keys(S.adv).length, card = a => S.adv[a.id] ? `<div class="card adv-on"><h3>${a.name}</h3>${a.desc}<br><span class="muted">Day ${S.adv[a.id]}</span></div>`
+      : `<div class="card locked"><h3>${a.name}</h3>${a.desc}</div>`;
+    const grid = hard => `<div class="grid">${ADVANCEMENTS.filter(a => !!a.hard === hard).map(card).join('')}</div>`;
+    return `<h2>Advancements</h2><p>${n} of ${ADVANCEMENTS.length} unlocked</p>${bar(n / ADVANCEMENTS.length, false)}
+      <h2>Milestones</h2>${grid(false)}<h2>Challenges</h2>${grid(true)}`;
+  },
+
   log() { return `<div class="log">${S.log.map(l => `<div>${l}</div>`).join('')}</div>`; },
 };
 

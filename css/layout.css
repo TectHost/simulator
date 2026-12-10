@@ -23,6 +23,7 @@ main { padding: 16px 24px 60px; width: 100%; } /* full screen width: grids add c
 .card { background: var(--panel); border: 2px solid var(--edge); padding: 16px; box-shadow: 4px 4px 0 var(--edge); }
 .card.wide { grid-column: span 2; }
 .card.tip { border-left: 6px solid var(--gold); }
+.card.adv-on { border-left: 6px solid var(--gold); } .card.adv-on h3 { color: var(--gold); }
 .card.locked { opacity: .55; background: repeating-linear-gradient(45deg, var(--panel) 0 10px, var(--panel2) 10px 20px); }
 .loc-pick button { margin: 2px; }
 
