@@ -45,6 +45,7 @@ Motion must give feedback, never decoration that loops for no reason.
 Use `procon(pro, con)` for advantages and drawbacks: green `+` line, red `-` line.
 
 ## Map rules
+- Navigation: six sections in the top row, the open section's pages in a smaller row under it (hidden when it has one page). Pages of a later stage appear when they unlock, with a gold "New" badge until visited. Advancements sit behind a header button with a count.
 - The map tab fills the viewport below the nav. The city drawer is a solid panel on the right (440px).
   On wide screens the map stops at the drawer edge so nothing hides behind it.
 - Pins and labels keep the same screen size at any zoom. Labels show on hover, for owned and selected cities, and when zoomed in.

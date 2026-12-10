@@ -14,7 +14,7 @@ addLang('es', 'Español', {
     'Play': 'Jugar', 'Added': 'Añadido', 'Changed': 'Cambiado', 'Fixed': 'Corregido', 'Removed': 'Eliminado', 'Release notes on GitHub': 'Notas de la versión en GitHub', 'Source on GitHub': 'Código en GitHub', 'Cancel': 'Cancelar', 'OK': 'OK', 'Start': 'Empezar', 'Delete': 'Borrar', 'Rename': 'Renombrar', 'Upgrade': 'Mejorar', 'Build': 'Construir',
     'Hire': 'Contratar', 'Let go': 'Despedir', 'Switch': 'Cambiar', 'Active': 'Activo', 'None': 'Ninguna', 'Match': 'Igualar', 'locked': 'bloqueado',
     'Day': 'Día', 'Month': 'Mes', 'Total': 'Total', 'Revenue': 'Ingresos', 'Costs': 'Costes', 'Profit': 'Beneficio', 'Income': 'Ingresos',
-    'Company': 'Empresa', 'Demand': 'Demanda', 'demand': 'demanda', 'Capacity': 'Capacidad', 'Network': 'Red', 'Location': 'Ubicación',
+    'Overview': 'Vista general', 'Infrastructure': 'Infraestructura', 'Sales': 'Ventas', 'New': 'Nuevo', 'Company': 'Empresa', 'Demand': 'Demanda', 'demand': 'demanda', 'Capacity': 'Capacidad', 'Network': 'Red', 'Location': 'Ubicación',
     'Plan': 'Plan', 'Client': 'Cliente', 'Bandwidth': 'Ancho de banda', 'Pays': 'Paga', 'Until': 'Hasta', 'Contracts': 'Contratos', 'GB': 'GB',
     'Unlocks at': 'Se desbloquea en', 'contract': 'contrato', 'NO': 'NO', 'Bedrock': 'Bedrock', 'Premium': 'Premium', 'Racks': 'Racks', 'Next': 'Siguiente', 'Finish': 'Terminar', 'Skip tutorial': 'Saltar tutorial',
     // dashboard
@@ -125,6 +125,6 @@ addLang('es', 'Español', {
     'Best match: {}': 'Mejor opción: {0}', 'Expires day {}.': 'Caduca el día {0}.', 'Offer: {}/mo for {} months': 'Oferta: {0}/mes durante {1} meses',
     'From {} · day {}': 'De {0} · día {1}', '{} · day {}': '{0} · día {1}', 'Continue {}': 'Continuar con {0}',
     // tutorial
-    'Tutorial {}/{}': 'Tutorial {0}/{1}', 'Go to {}': 'Ir a {0}',
+    'Tutorial {}/{}': 'Tutorial {0}/{1}', 'Go to {}': 'Ir a {0}', 'New page unlocked: {} in {}': 'Nueva página desbloqueada: {0} en {1}',
   },
 });

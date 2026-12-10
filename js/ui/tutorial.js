@@ -30,7 +30,7 @@ function renderTut() {
   localStorage.setItem(TUT_KEY, tut);
   const i = +tut, t = TUT[i];
   $('#tut').innerHTML = `<div class="tut card" role="status"><small class="muted">Tutorial ${i + 1}/${TUT.length}</small><h3>${t.title}</h3><p>${t.text}</p>
-    <div class="dlg-btns">${btn('tutSkip', '', 'Skip tutorial')}${t.tab && tab !== t.tab ? btn('go', t.tab, `Go to ${t.tab[0].toUpperCase() + t.tab.slice(1)}`, true, 'primary') : ''}
+    <div class="dlg-btns">${btn('tutSkip', '', 'Skip tutorial')}${t.tab && tab !== t.tab ? btn('go', t.tab, `Go to ${PAGES[t.tab][0]}`, true, 'primary') : ''}
     ${t.done ? '' : btn('tutNext', '', i === TUT.length - 1 ? 'Finish' : 'Next', true, 'primary')}</div></div>`;
 }
 

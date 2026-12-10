@@ -52,6 +52,7 @@
     <button data-act="speed" data-arg="16" title="Fastest (5)">16x</button>
   </div>
   <div id="settings">
+    <button id="advBtn" data-tab="adv" title="Advancements">Advancements <i id="advN"></i></button>
     <button id="settingsBtn" data-act="settingsMenu" title="Music, sound and language">Settings</button>
     <div id="settingsMenu" class="card" role="dialog" aria-label="Settings">
       <div class="stabs" role="tablist">
@@ -71,23 +72,8 @@
     </div>
   </div>
 </header>
-<nav>
-  <button data-tab="map">Map</button>
-  <button data-tab="dash">Dashboard</button>
-  <button data-tab="inbox">Inbox <i id="mailN" class="badge"></i></button>
-  <button data-tab="news">News <i id="newsN" class="badge"></i></button>
-  <button data-tab="servers">Servers</button>
-  <button data-tab="inventory">Inventory <i id="invN" class="badge"></i></button>
-  <button data-tab="plans">Plans</button>
-  <button data-tab="customers">Customers</button>
-  <button data-tab="transit">Transit</button>
-  <button data-tab="staff">Staff</button>
-  <button data-tab="business">Business</button>
-  <button data-tab="finance">Finance</button>
-  <button data-tab="site">Website</button>
-  <button data-tab="adv">Advancements</button>
-  <button data-tab="log">Log</button>
-</nav>
+<nav id="nav"></nav>
+<nav id="subnav"></nav>
 <main id="view"></main>
 <div id="toasts"></div>
 <div id="tut"></div>
@@ -131,6 +117,7 @@
 <script src="js/ui/fx.js"></script>
 <script src="js/ui/modal.js"></script>
 <script src="js/ui/pager.js"></script>
+<script src="js/ui/nav.js"></script>
 <script src="js/ui/saves.js"></script>
 <script src="js/ui/map.js"></script>
 <script src="js/ui/terrain.js"></script>

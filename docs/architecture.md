@@ -72,7 +72,7 @@ loop() --(every 1000ms/speed)--> tick()
 
 click on [data-act] -> A[act](arg) -> save() -> render(enter?)
 click on [data-tab] -> tab = ...  -> render(true)
-render: header stats, nav state, #view.innerHTML = VIEWS[tab](), map view sync
+render: nav (sections + pages, js/ui/nav.js), header stats, #view.innerHTML = VIEWS[tab](), live dialog refresh, map view sync
 ```
 The map is re-rendered from scratch like every other tab; its camera lives in the `view` object (`map.js`),
 which `applyView()` turns into an SVG viewBox. Pins are counter-scaled so they stay the same size on screen.

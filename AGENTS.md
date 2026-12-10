@@ -18,7 +18,7 @@ Run it after any change to `js/`. `tools/i18n-check.js` plays the same bot (`too
 
 ## Layout
 ```
-index.html          page shell, tab nav, script order
+index.html          page shell, script order (the nav is drawn by js/ui/nav.js)
 assets/             icons and any other art
 css/                base, layout, map, effects, site  (see DESIGN.md)
 js/data/            pure data tables: world, facilities, hardware, business, market (events), clients (deal templates)
@@ -75,7 +75,8 @@ Details: [docs/architecture.md](docs/architecture.md). Economy formulas: [docs/e
 - Client type: add to `CLIENT_KINDS` in `js/data/clients.js`.
 - Plan category: add to `CATS` in `js/data/business.js` with a `req(server)` rule. `fresh()` picks it up automatically.
 - Staff, marketing, service tiers: add to `STAFF`, `MKT`, `DDOS`, `BACKUPS` or `PANELS`; their effects are read in `sim.js`.
-- New tab: add a `<button data-tab="x">` in `index.html` and a `VIEWS.x()` returning HTML in `js/ui/views.js`.
+- New page: add `VIEWS.x()` returning HTML (`js/ui/views.js` or its own file), list `x` in a section of `SECTIONS` and give it a name in `PAGES` (`js/ui/nav.js`),
+  with the stage it unlocks at if it belongs to a later stage. Keep it to six sections: a new page goes inside one.
 - Language: copy `js/lang/es/` to `js/lang/<code>/`, change the code and name in every `addLang()` call, translate the values (keys stay English),
   add the files to `index.html` after `js/core/i18n.js`, then run `node tools/i18n-check.js <code>` until nothing is missing. The settings menu lists it by itself.
 - New text in any language: an `exact` entry for fixed text, a `pat` entry with `{}` slots (`{#}` for numbers only) when it contains numbers or names.
