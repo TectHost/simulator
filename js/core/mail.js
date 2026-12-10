@@ -116,10 +116,11 @@ function dailyMail() {
   autoSign();
 }
 
-// the account manager signs every open offer that meets all its requirements; the rest stays for the player
+// the account manager signs every open offer that meets all its requirements; the rest stays for the player.
+// What he answers counts as read, so it adds nothing to the Inbox badge
 function autoSign() {
   if (!S.staff.acct) return;
-  for (const m of S.mail) if (m.deal?.status === 'open' && dealCheck(m.deal).ok) signContract(m.deal);
+  for (const m of S.mail) if (m.deal?.status === 'open' && dealCheck(m.deal).ok) { signContract(m.deal); m.read = true; }
 }
 
 // an incident at a location breaks the SLA of contracts hosted there: 10% monthly credit

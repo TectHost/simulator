@@ -142,5 +142,8 @@ test('the account manager signs offers that meet every requirement and leaves th
   assert.equal(g('S.staff.acct'), 1, 'only one can be hired');
   assert.equal(g('ok.deal.status'), 'won');
   assert.equal(g('bad.deal.status'), 'open', 'missing DDoS protection: left for the player');
+  assert.equal(g('ok.read'), true, 'what he signs does not count as unread');
+  assert.equal(g('bad.read'), false);
+  assert.equal(g('S.mail.filter(m => !m.read).length'), 1, 'only the offer he left raises the Inbox badge');
   assert.equal(g('S.contracts.length'), 1);
 });

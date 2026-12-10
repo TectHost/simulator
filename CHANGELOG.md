@@ -23,6 +23,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - Two new market events move IPv4 prices: a cloud giant buying /16s (+15%) and a registry recovering space (-10%).
 
 ### Changed
+- Offers the **Account manager** signs for you are marked as read, so they no longer add to the red Inbox count in the navigation. Offers he leaves for you still do.
 - Saves with servers you built get enough datacenter IPs for them, so nothing stops working. New costs show up as **IP addresses** (per location) and **IP registries** (company-wide).
 
 ## [0.10.0] - 2026-12-10
