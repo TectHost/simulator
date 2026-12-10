@@ -10,8 +10,9 @@ const IPD_KINDS = {
   saas: { name: 'SaaS / email platform', suffix: ['Mail', 'Apps', 'Software'], w: .2, abuse: .001, stay: .85, price: 1.2, pay: 1 },
   vpn: { name: 'VPN / proxy provider', suffix: ['VPN', 'Proxy', 'Privacy'], w: .2, abuse: .003, stay: .6, price: 3, pay: 1.15 },
 };
-// a tenant a day for each block offered, per /24 (sqrt of the size), times your price pull; blocklisted blocks draw 40%
-const IPD_RATE = .03, IPD_DIRTY = .4;
+// chance a day of a tenant for a block offered, per /24 (sqrt of the size), divided by the sqrt of how many blocks you offer,
+// times your price pull (at most IPD_PULL however low you go); blocklisted blocks draw 40%. A clean /24 at market waits ~3 months.
+const IPD_RATE = .011, IPD_PULL = 2, IPD_DIRTY = .4;
 const IPD_BIG = 1024; // a /22 or bigger: tenants always ask in the Inbox, at 85-100% of the market
 const IPD_MONTHS = [1, 3, 6, 12];
 const IPD_POLICY = { on: true, pct: 100 };

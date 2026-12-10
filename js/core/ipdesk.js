@@ -22,10 +22,11 @@ function ipdDaily() {
     if (day() >= t.until) ipdRenew(b);
   }
   const P = ipdPolicy(), kinds = Object.entries(IPD_KINDS).map(([k, x]) => [k, x.w]);
-  for (const b of S.ipb.filter(ipdFree)) {
+  const free = S.ipb.filter(ipdFree), crowd = 1 / Math.sqrt(Math.max(1, free.length)); // tenants are shared among all the blocks you offer
+  for (const b of free) {
     if (ipdOpen(b)) continue;
-    const kind = pickWeighted(kinds), K = IPD_KINDS[kind], pull = clamp((P.pct / 100) ** -K.price, .02, 3);
-    if (Math.random() >= IPD_RATE * Math.sqrt(b.size / 256) * pull * (b.dirty ? IPD_DIRTY : 1)) continue;
+    const kind = pickWeighted(kinds), K = IPD_KINDS[kind], pull = clamp((P.pct / 100) ** -K.price, .02, IPD_PULL);
+    if (Math.random() >= IPD_RATE * crowd * Math.sqrt(b.size / 256) * pull * (b.dirty ? IPD_DIRTY : 1)) continue;
     if (b.size >= IPD_BIG || !P.on) { ipdDealMail(b, kind); continue; }
     const name = ipdName(K);
     ipdLet(b, kind, name, +ipdList(b).toFixed(3), pick(IPD_MONTHS));
