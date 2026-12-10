@@ -19,6 +19,12 @@ function botCarrier(l) {
   const size = ok.filter(k => CARRIERS[k].gbps === (bwUsed(l) > 2 ? 10 : 1));
   return cheapest(size.length ? size : ok.length ? ok : FAC[l.fac].carriers, k => trMo(l, k))[0];
 }
+// IPv4 for own servers: the cheapest provider's biggest block it will assign
+function botIps(l) {
+  if (ipFree(l) >= 4) return;
+  const o = paOffers(l)[0], n = o && [...o.sizes].reverse().find(n => paOk(o, n) && n <= 64);
+  if (n) { S.ipAt = l.id; A.ipPa(o.prov + ',' + n); }
+}
 for (let i = 0; i < 24 * ${days}; i++) {
   tick();
   if (S.hour % 24) continue;
@@ -27,7 +33,7 @@ for (let i = 0; i < 24 * ${days}; i++) {
     S.at = l.id;
     if (free < 16) {
       S.build = { ...BUILD[k] }; const b = buildSpec();
-      if (S.stage >= 2 && S.money > b.cost + 3000) { const u = rackUse(l), c = rackCap(l); if (u.u + b.u > c.u || u.w + b.w > c.w) A.rack(1); A.build(); }
+      if (S.stage >= 2 && S.money > b.cost + 3000) { const u = rackUse(l), c = rackCap(l); if (u.u + b.u > c.u || u.w + b.w > c.w) A.rack(1); botIps(l); A.build(); }
       else if (S.stage >= 1) { const r = cheapest(rentedAt(l).filter(r => grade(r) === k), r => r.mo / r.ram)[0]; if (r && S.money > 200) A.rent(r.id); }
       else if (bestResell(32, k)) A.resell(bestResell(32, k));
     }
@@ -41,6 +47,8 @@ for (let i = 0; i < 24 * ${days}; i++) {
   for (const l of S.locs) if (!l.ddos && S.money > 4000) { S.sel = l.city; A.ddos(1); }
   if (!S.backups && S.money > 4000) A.backups(1);
   if (!S.mkt.forum && S.money > 3000) A.mkt('forum');
+  if (S.stage >= 2 && !S.ipAddon.on) A.ipAddon('on');
+  if (S.stage >= 2) for (const l of S.locs) botIps(l);
   for (const m of S.mail) if (m.deal?.status === 'open' && dealCheck(m.deal).ok) A.accept(m.id);
   if (typeof onDay === 'function') onDay();
 }

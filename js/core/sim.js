@@ -36,7 +36,7 @@ function newCustomer() {
   const cat = pickWeighted(cats), reg = pickWeighted(Object.entries(REGIONS).map(([r, [, w]]) => [r, w]));
   const ram = pick(CATS[cat].sizes), name = `${pick(N1)}${pick(N2)} ${pick(N3)}`;
   if (Math.random() > bestChance(reg)) { S.far++; return; } // too much latency, went to a competitor
-  const ok = s => intake(s) && s.ram - s.used >= ram && fits(s, cat);
+  const ipf = ipFreeBy(), ok = s => intake(s) && s.ram - s.used >= ram && fits(s, cat) && ipRoom(s, cat, ipf); // own hardware needs IPv4 (js/core/ips.js)
   const room = S.locs.map(l => [l, signChance(reg, l), sum(S.servers.filter(s => s.loc === l.id && ok(s)), s => s.ram - s.used)]).filter(e => e[2] > 0);
   // locations about as close as the best one share the customer by free room, so equally good sites fill together
   const best = Math.max(0, ...room.map(e => e[1])), near = room.filter(e => e[1] >= best * .9);
@@ -44,12 +44,12 @@ function newCustomer() {
     const l = pickWeighted(near.map(e => [e[0], e[2]])), srv = S.servers.find(s => s.loc === l.id && ok(s));
     srv.used += ram;
     netAlert(l);
-    S.customers.push({ id: S.nid++, name, cat, ram, reg, price: S.plans[cat].price, sid: srv.id, loc: l.id, since: day() });
+    S.customers.push({ id: S.nid++, name, cat, ram, reg, price: S.plans[cat].price, sid: srv.id, loc: l.id, since: day(), ...ipTake(srv, cat, ipf) });
     log(`<span class="good">New ${CATS[cat].name}:</span> ${name} from ${REGIONS[reg][0]} (${ram} GB in ${city(l.city).name})`);
     return;
   }
   S.lost++;
-  const why = S.servers.some(s => fits(s, cat)) ? 'no free capacity' : `no hardware for ${CATS[cat].name} (${CATS[cat].need})`;
+  const why = S.servers.some(s => intake(s) && s.ram - s.used >= ram && fits(s, cat)) ? 'no free IPv4 on your own servers' : S.servers.some(s => fits(s, cat)) ? 'no free capacity' : `no hardware for ${CATS[cat].name} (${CATS[cat].need})`;
   log(`<span class="bad">Lost sale:</span> ${name} wanted ${ram} GB ${CATS[cat].name}: ${why}.`);
   toast(`Lost sale: <b>${name}</b>, ${why}`, true);
 }
@@ -181,6 +181,7 @@ function daily() {
     netAlert(l);
   }
   hwDaily();
+  ipDaily(); // js/core/ips.js
   webDaily(); // js/core/web.js
   usedRefresh();
   if (S.customers.length > 5 && Math.random() < Math.min(.15, .02 + S.customers.length / 2000)) {
@@ -228,7 +229,7 @@ function repTarget() {
   const load = S.customers.length / (S.staff.support * 500 + 150);
   const q = S.locs.length ? sum(S.locs, quality) / S.locs.length : 0;
   return clamp(40 + Math.min(25, S.staff.support * 5) - clamp((load - 1) * 10, 0, 25) + ddosRep()
-    + BACKUPS[S.backups].rep + (S.stage === 0 ? 3 : webRep()) + PANELS[S.panel].rep + q, 0, 100);
+    + BACKUPS[S.backups].rep + (S.stage === 0 ? 3 : webRep()) + PANELS[S.panel].rep + q + ipRep(), 0, 100);
 }
 
 function tick() {

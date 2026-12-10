@@ -1,6 +1,6 @@
 // Market events, announced in the News tab every few weeks.
 // Effects multiply the current market state and slowly fade back to normal (MARKET_FADE per day).
-// price/demand: per plan category, hw: hardware purchase prices, tr: transit prices, power: per-region power prices
+// price/demand: per plan category, hw: hardware purchase prices, tr: transit prices, ip: IPv4 buy/lease prices, power: per-region power prices
 const EVENTS = [
   { title: 'Budget price war', text: 'Several budget hosts slashed their prices to grab market share.', price: { bud: .85, bed: .9 } },
   { title: 'Big Minecraft update released', text: 'A major game update brings old players back. Everyone wants a fresh server.', demand: { bud: 1.25, std: 1.25, bed: 1.25, mod: 1.25, pre: 1.25, net: 1.25 } },
@@ -14,6 +14,8 @@ const EVENTS = [
   { title: 'Server CPU price cuts', text: 'A new CPU generation launched and older parts got cheaper.', hw: .85 },
   { title: 'Cloud hardware refresh', text: 'A cloud giant dumped thousands of old servers on BidBay. Hardware got cheaper.', hw: .9 },
   { title: 'Counterfeit RAM scandal', text: 'Fake memory modules flooded the market. Trusted parts cost more for a while.', hw: 1.1 },
+  { title: 'Cloud giant buys IPv4', text: 'A hyperscaler bought several /16s on the transfer market. IPv4 got pricier to buy and lease.', ip: 1.15 },
+  { title: 'Registry recovers IPv4 space', text: 'Unused blocks were reclaimed and brokers have more supply. IPv4 prices dip.', ip: .9 },
   { title: 'Transit price drop', text: 'Carriers are fighting over customers. IP transit got cheaper.', tr: .8 },
   { title: 'European energy crisis', text: 'Gas shortages pushed up electricity prices across Europe.', power: { EU: 1.5 } },
   { title: 'US heat wave', text: 'Record temperatures strain the US grid and raise power prices.', power: { NA: 1.3 } },

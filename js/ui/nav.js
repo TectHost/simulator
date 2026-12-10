@@ -5,12 +5,12 @@ const SECTIONS = [
   { id: 'map', name: 'Map', tabs: ['map'] },
   { id: 'overview', name: 'Overview', tabs: ['dash', 'news', 'log'] },
   { id: 'inbox', name: 'Inbox', tabs: ['inbox'] },
-  { id: 'infra', name: 'Infrastructure', tabs: ['servers', 'inventory'] },
+  { id: 'infra', name: 'Infrastructure', tabs: ['servers', 'inventory', 'ips'] },
   { id: 'sales', name: 'Sales', tabs: ['plans', 'customers', 'transit'] },
   { id: 'company', name: 'Company', tabs: ['staff', 'business', 'site', 'finance'] },
 ];
 // page name and the stage it appears at
-const PAGES = { map: ['Map'], dash: ['Dashboard'], news: ['News'], log: ['Log'], inbox: ['Inbox'], servers: ['Servers'], inventory: ['Inventory', 2],
+const PAGES = { map: ['Map'], dash: ['Dashboard'], news: ['News'], log: ['Log'], inbox: ['Inbox'], servers: ['Servers'], inventory: ['Inventory', 2], ips: ['IP addresses', 2],
   plans: ['Plans'], customers: ['Customers'], transit: ['Transit', 4], staff: ['Staff'], business: ['Business'], site: ['Website', 1], finance: ['Finance'], adv: ['Advancements'] };
 // view setting, kept per browser so a reload keeps it too: the page each section opened last
 const PAGES_KEY = 'mchost-pages', lastPage = (() => { try { return JSON.parse(localStorage.getItem(PAGES_KEY)) || {}; } catch { return {}; } })();

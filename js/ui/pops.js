@@ -14,6 +14,7 @@ function popCards() {
     const cust = custAt(l), out = locCosts(l), rev = revAt(l), cost = sum(Object.values(out), v => v);
     const plans = Object.keys(CATS).map(k => [CATS[k].name, sum(cust.filter(c => c.cat === k && !c.contract), c => c.ram * c.price)]);
     plans.push(['Contracts', sum(cust.filter(c => c.contract), c => c.ram * c.price)]);
+    plans.push(['IP add-ons', ipRevAt(l)]);
     return { l, cust, rev, cost, plans, out };
   }).sort((a, b) => (b.rev - b.cost) - (a.rev - a.cost));
   const co = companyCosts(), coTotal = sum(Object.values(co), v => v), total = sum(pops, p => p.rev - p.cost) - coTotal;

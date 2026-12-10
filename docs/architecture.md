@@ -10,13 +10,16 @@ js/data/hardware.js     GBPS_PER_GB, FAIL, REPAIR, localMult, STORAGE, RESELL_NO
 js/data/business.js     STAGES, CATS, WEB, TLD, MKT, STAFF, DDOS, BACKUPS, PANELS, LOAN_*, name parts
 js/data/market.js       EVENTS, NEWS_GAP, MARKET_FADE, MARKET_DRIFT
 js/data/clients.js      CLIENT_KINDS, PEOPLE, DEAL_MONTHS, DEAL_DAYS
+js/data/ips.js          IP_* constants, PA prices, RIRS and ARIN_FEE, BROKERS, LESSORS, add-on demand, IPv6 sizes
 js/core/util.js         $, $$, money, esc, pct, clamp, sum, btn, bar, tag, procon, locked
 js/core/state.js        S (the game), speed, tab, fresh/save/load/log, day/month helpers, lookups, costs() and power/rack/transit math
 js/core/market.js       freshMarket, marketPrice, fadeMarket, driftMarket, announce (News tab)
 js/core/sim.js          demand, signChance, coverage, newCustomer, daily, monthEnd, repTarget, tick
 js/core/outages.js      daily incidents: facility outages by cause and hours, carrier failures and failover, worstCarrier for the Transit tab
+js/core/ips.js          IP pools per location (ipCap/ipUsed/ipFree), sign-up checks (ipRoom/ipTake), IP revenue and costs, IPv6, ipDaily, ipMigrate
 js/core/mail.js         mail(), maybeDeal, dealCheck, signContract, endContract, dailyMail, slaBreach
 js/core/actions.js      A = { action(arg) } for every button, buildSpec()
+js/core/ipmarket.js     provider (PA) offers, registries, ASN, waiting lists, broker and lease listings, every IP button (A.ip*)
 js/core/repair.js       hardware faults with repair downtime, BidBay used-hardware listings, buying and repairing broken servers
 js/core/i18n.js         translations: LANGS registry, addLang(), tr(); a MutationObserver translates text as the page writes it; A.lang, langButtons()
 js/lang/<code>/*.js     one folder per language (es: ui, servers, game, world, data); each file calls addLang() with exact and pattern entries
@@ -27,6 +30,8 @@ js/ui/relocate.js       moving a location to another datacenter in the same city
 js/ui/tutorial.js       first-visit tutorial box (skippable), progress in localStorage "mchost-tut"
 js/ui/servers.js        Servers tab (offers left, fleet panel right) and the server builder
 js/ui/used.js           BidBay section of the Servers tab, broken/repairing status of a fleet server
+js/ui/ips.js            IP addresses page: IPv4 per location, provider IPs and IPv6, the dedicated IP add-on, your blocks
+js/ui/ipmarket.js       IP addresses page: registries and the IPv4 market
 js/ui/customers.js      Customers tab: filter by location (custLoc), kick a walk-in customer (A.kick, contract clients excluded)
 js/ui/fx.js             renderStats (date, unread badges), balance tween, pop, toast(html, kind)
 js/ui/map.js            map raster, view/zoom/pan/keys, A.zoom/A.fly, mapView, cityPanel
@@ -54,6 +59,7 @@ Saves from before profiles (plain `SAVE` key) move to profile `1` on boot.
 | `contracts[]` | `{id, client, cat, ram, price, gbps, loc, months, until}`; its RAM is spread over customer rows with `contract: id` |
 | `mail[]`, `openMail` | inbox; deal offers live in `mail.deal` (`status`: open/won/declined/expired/lost) |
 | `market`, `news[]`, `nextNews` | market multipliers per category (`p` price, `d` demand), `hw`, `tr`, `power[region]`; announcements |
+| `ipb[]`, `rir{}`, `asn`, `ipAddon`, `ipOffers`, `ipAt` | IP blocks, registry memberships, AS number, dedicated IP add-on, market listings, page location (js/core/ips.js) |
 | `ledger`, `history[]` | this month's accrued revenue/cost; past monthly statements |
 | `sel`, `at`, `build` | UI selections that should survive reloads (map city, servers location, builder parts) |
 | `lost`, `far`, `log[]`, `nid`, `over` | counters, event log, id counter, bankruptcy flag |

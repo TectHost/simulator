@@ -92,9 +92,10 @@ function builder(l, imp) {
     <div class="card"><h3>Summary${boughtTag([buildKey(spec.ram)])}</h3><table class="kv"><tr><td>Price</td><td><b>${money(up)}</b>${imp > 1 ? ` (import ×${imp})` : ''}</td></tr>
       <tr><td>Parts</td><td>${CHASSIS[spec.cpu.ch].name}, ${spec.cpu.name}, ${spec.ram} GB ${spec.cpu.ramType}, ${DRIVES}x ${STORAGE[b.sto].name}</td></tr>
       <tr><td>Hardware index</td><td>${chg(S.market.hw)}</td></tr>
-      <tr><td>Power</td><td>${spec.w.toFixed(0)} W · ${money(power)}/mo</td></tr><tr><td>Size</td><td>${spec.u}U</td></tr></table>
+      <tr><td>Power</td><td>${spec.w.toFixed(0)} W · ${money(power)}/mo</td></tr><tr><td>Size</td><td>${spec.u}U</td></tr>
+      <tr><td>IPv4</td><td class="${ipFree(l) > 0 ? '' : 'bad'}">${Math.max(0, ipFree(l))} free here, the server takes 1 ${btn('go', 'ips', 'IP addresses')}</td></tr></table>
       <div class="tags">${catTags({ st: spec.cpu.st, sto: b.sto, ram: spec.ram })}</div>
-      ${btn('build', '', fitsRack ? 'Build server' : 'No rack space/power', S.money >= up && fitsRack, 'primary')}</div>
+      ${btn('build', '', !fitsRack ? 'No rack space/power' : ipFree(l) < 1 ? 'No free IPv4 here' : 'Build server', S.money >= up && fitsRack && ipFree(l) > 0, 'primary')}</div>
     <div class="card"><h3>Racks in ${city(l.city).name}</h3>${l.racks} rack(s) · ${money(FAC[l.fac].rack * rentMult(l) + ampMo(l))}/mo each · ${rackKw(l)} kW each<br>
       Space ${u.u}/${rc.u} U ${bar(rc.u ? u.u / rc.u : 0)}Power ${(u.w / 1000).toFixed(1)}/${(rc.w / 1000).toFixed(0)} kW ${bar(rc.w ? u.w / rc.w : 0)}
       ${btn('rack', 1, 'Rent rack', true, 'primary')} ${btn('rack', -1, 'Return rack', l.racks > 0)}</div>${circuitCard(l)}</div>`;

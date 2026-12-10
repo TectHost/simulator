@@ -1,6 +1,6 @@
 // Living market: plan prices and demand, hardware, transit and power prices move with announced events.
 function freshMarket() {
-  return { cat: Object.fromEntries(Object.keys(CATS).map(k => [k, { p: 1, d: 1 }])), hw: 1, tr: 1,
+  return { cat: Object.fromEntries(Object.keys(CATS).map(k => [k, { p: 1, d: 1 }])), hw: 1, tr: 1, ip: 1,
     power: Object.fromEntries(Object.keys(REGIONS).map(r => [r, 1])) };
 }
 const marketPrice = k => CATS[k].ref * S.market.cat[k].p;
@@ -8,7 +8,7 @@ const marketPrice = k => CATS[k].ref * S.market.cat[k].p;
 function fadeMarket() {
   const f = x => x + (1 - x) * MARKET_FADE, m = S.market;
   for (const c of Object.values(m.cat)) c.d = f(c.d);
-  m.hw = f(m.hw); m.tr = f(m.tr);
+  m.hw = f(m.hw); m.tr = f(m.tr); m.ip = f(m.ip ?? 1);
   for (const r in m.power) m.power[r] = f(m.power[r]);
 }
 
@@ -23,6 +23,7 @@ function effects(e) {
   for (const [k, v] of Object.entries(e.demand || {})) out.push(`${CATS[k].name} demand ${pc(v)}`);
   if (e.hw) out.push(`Hardware prices ${pc(e.hw)}`);
   if (e.tr) out.push(`Transit prices ${pc(e.tr)}`);
+  if (e.ip) out.push(`IPv4 prices ${pc(e.ip)}`);
   for (const [r, v] of Object.entries(e.power || {})) out.push(`${REGIONS[r][0]} power ${pc(v)}`);
   return out;
 }
@@ -34,6 +35,7 @@ function announce() {
   for (const [k, v] of Object.entries(e.demand || {})) m.cat[k].d *= v;
   if (e.hw) m.hw *= e.hw;
   if (e.tr) m.tr *= e.tr;
+  if (e.ip) m.ip = (m.ip ?? 1) * e.ip;
   for (const [r, v] of Object.entries(e.power || {})) m.power[r] *= v;
   S.news.unshift({ id: S.nid++, day: day(), title: e.title, text: e.text, fx: effects(e), read: false });
   S.news.length = Math.min(S.news.length, 40);

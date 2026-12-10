@@ -101,7 +101,7 @@ const A = {
   build() {
     const l = loc(S.at), b = buildSpec(), u = rackUse(l), c = rackCap(l);
     const up = b.cost * (city(l.city).imp ?? 1);
-    if (S.stage < 2 || S.money < up || u.u + b.u > c.u || u.w + b.w > c.w) return;
+    if (S.stage < 2 || S.money < up || u.u + b.u > c.u || u.w + b.w > c.w || ipFree(l) < 1) return; // each server needs an IPv4 (js/core/ips.js)
     const sto = STORAGE[S.build.sto];
     addServer(l, { kind: 'own', name: `${b.cpu.name} ${b.ram} GB`, cpu: S.build.cpu, ram: b.ram, st: b.cpu.st, sto: S.build.sto,
       cpuName: b.cpu.name, cores: b.cpu.cores, ramType: b.cpu.ramType, disks: `${DRIVES}x ${sto.name} ${sto.kind}` }, up, buildKey(b.ram));

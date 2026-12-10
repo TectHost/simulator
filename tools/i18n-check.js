@@ -49,11 +49,11 @@ g(`for (let i = 0; i < TUT.length; i++) { tut = String(i); __cap(TUT[i].title, T
 // proper names and technical terms stay as they are in every language
 const names = g(`[...CITIES.map(c => c.name), ...Object.values(FAC).map(f => f.name), ...Object.values(OPERATORS).map(o => o.name),
   ...Object.values(CARRIERS).map(c => c.name), ...Object.values(CPUS).map(c => c.name), ...RENTED.map(r => r.cpuName),
-  ...RESELL_NODES.flatMap(r => [r.cpu, r.by]), ...Object.values(STORAGE).map(s => s.name), ...PEOPLE, ...UPSTREAMS, ...Object.values(BUILDERS).map(b => b.name), ...Object.values(FEATURES).map(f => f.by), ...Object.values(SEO).map(v => v.by || ''), S.name, S.domain]`).filter(Boolean).sort((a, b) => b.length - a.length);
+  ...RESELL_NODES.flatMap(r => [r.cpu, r.by]), ...Object.values(STORAGE).map(s => s.name), ...PEOPLE, ...UPSTREAMS, ...Object.values(BUILDERS).map(b => b.name), ...Object.values(FEATURES).map(f => f.by), ...Object.values(SEO).map(v => v.by || ''), ...[RIRS, BROKERS, LESSORS].flatMap(t => Object.values(t).map(x => x.name)), S.name, S.domain]`).filter(Boolean).sort((a, b) => b.length - a.length);
 // generated server and client names: CreeperKingdom, plus the game type after it (EnderPeak Modpack)
 const GEN = new RegExp(`(${g('N1').join('|')})(${g('N2').join('|')})( [A-Z][A-Za-z]+)?`, 'g');
 const unname = (t, by) => { for (const nm of names) t = t.split(nm).join(by); return t.replace(GEN, by); };
-const TECH = /\b(GB|TB|Gbps|Mbps|kW|kWh|km|U|PUE|DDoS|NVMe|Gen5|HDD|SSD|SATA|ECC|GHz|DDR\d(-\d+)?|\d+C\/\d+T|RAM|CPU|IP|SLA|USD|RDIMM|mo|d|vs|OK|x\d*|M\d+)\b/g;
+const TECH = /\b(GB|TB|Gbps|Mbps|kW|kWh|km|U|PUE|DDoS|NVMe|Gen5|HDD|SSD|SATA|ECC|GHz|DDR\d(-\d+)?|\d+C\/\d+T|RAM|CPU|IP|IPv\d|BGP|AS\d*|SLA|USD|RDIMM|mo|d|vs|OK|x\d*|M\d+)\b/g;
 // covered: no words left once names and units are removed, an exact entry, a pattern whose slots are all covered,
 // or (multi-line text with no whole match) every line covered. A translation may read the same as the English.
 const L = g(`LANGS[${JSON.stringify(lang)}]`), pats = g('pats');

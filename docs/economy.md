@@ -176,6 +176,34 @@ Tier 2 Carrier costs $750,000 and 5,000 customers. Loan limit $10M, DDoS 30 Gbps
   $30 (1-2G), $60 (5G), $120 (10G), $250 (20G), $400 (40G), $700 (100G). Simulated, 8 hub PoPs lose money for ~18 months and earn ~18% after transit and carrier costs in year 3.
 - **Selling settings** `{ on, keep, pct }`: the company policy `S.tsell` (Transit tab) or a PoP's own `l.ts` (Sell tab). keep = % of transit never sold (default 30), pct = price as % of the market (50-200).
 
+## IP addresses (Colocation+, `js/data/ips.js`, `js/core/ips.js`, `js/core/ipmarket.js`)
+Before Colocation, reseller slices and rented servers include their provider's IPs. From Colocation, IPv4 is counted per location:
+| Use | IPv4 |
+|---|---|
+| Each own (built) server | 1 (`A.build` needs one free) |
+| Customer with the dedicated IP add-on (`c.ip`, pays `c.ipp`) | 1 |
+| Networks customer on own hardware (`IP_NEED`) | 1, included in the plan (`ipp` 0); no free IPv4 = no sign-up there |
+| Contract with `ips` | `ips`, paid `ipp` each (80% of the add-on market) |
+
+Usable = racks' included /29 (5, not in your own facility) + every routed block: `size − 3 × max(1, size/256)` (/29 5, /24 253).
+Over capacity (`ipReconcile`, daily): newest add-ons are taken back, Networks customers leave, rep −1 a day while still short.
+
+| Source | Price | Rules |
+|---|---|---|
+| Datacenter PA | $1.50/IP/mo × IPv4 index | /29-/26, 64 max per location, only in that building |
+| Carrier PA | $0.75 (tier 1) / $0.60 (tier 2) per IP/mo | /29-/24, 256 max, needs a paid port with that carrier; returned if you drop it |
+| Lease | $0.45/IP/mo for a clean /24 × lessor (Addrly 1, PrefixPool .88 with 12 months, NetRent .75 with 3) × size (.95 /23, .9 /22) | first month up front; routed only with your ASN and a paid carrier there |
+| Buy | $/IP by prefix: /24 26, /22 25, /20 23, /16 21 × index ±6%, + broker fee (3-8%) + registry fee (ARIN $300, APNIC $100) | registry membership; transfer 2-8 weeks (registry days + broker days); hold before resale: ARIN 12 mo (waiting list 60), RIPE 24, others 12 |
+| Waiting list | free | one block per newcomer (ARIN: while you hold a /20 or less there): RIPE /24 in 300-540 days, APNIC /23 360-720, ARIN /22 540-900, LACNIC /22 360-720, AFRINIC /22 90-240 |
+
+Justification (`IP_JUSTIFY`): a provider assigns a new block only when 80% of the location's usable IPv4 is in use.
+Registries: join once (ARIN 0, RIPE $1,100, APNIC $350, AFRINIC $1,000) and pay the yearly fee monthly (`IP registries`): RIPE $1,700, APNIC $1,300, LACNIC $1,250, AFRINIC $1,400,
+ARIN by IPv4 held there ($250 to /24, $500 /22, $1,000 /20, $2,000 /18, $4,000 /16, $8,000 above). Membership includes an IPv6 /32; one ASN for the company (3-10 days).
+Selling: `size × $/IP × index × (1 − 8%)`, ×0.8 if blocklisted. Leasing out: 75% of the lease rate; a tenant blocklists it with 0.04% a day.
+Blocklisted blocks in use: rep −1.5 each (max −6); delisting $250, 30-60 days, 80% success. Listings: 5 to buy and 5 to lease every 7 days; brokers and lessors list 5-45% blocklisted ranges.
+Add-on: market `$3 × IPv4 index`; a new customer on own hardware with a free IPv4 buys it with chance `ADDON_TAKE[cat] × clamp((market/price)², 0.1, 2)`: Budget/Bedrock 4%, Standard 10%, Modded 15%, Premium 30%.
+IPv6 (`l.v6`, free): datacenter /56 = 256 /64s, carrier /48 or your own /48 = 65,536; one /64 per server and customer. Rep + 2 × share of customers covered.
+
 Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).
 
 ## Hardware (`js/data/hardware.js`)

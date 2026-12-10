@@ -94,6 +94,7 @@ if (!S) {
 S.cables ??= []; S.stock ??= []; S.adv ??= {}; S.stats ??= {}; S.tsales ??= []; tsMigrate(); for (const s of S.stock) if (!loc(s.fromLoc)) s.fromLoc = (S.locs.find(l => l.city === s.from) ?? S.locs[0])?.id; // inventories are per location now S.staff.acct ??= 0; // saves from before cables / the inventory
 for (const k of S.cables) if (!k.kind) Object.assign(k, { kind: "wave", tier: 1, ready: 0, lit: true }); // cables from before kinds: a 100 Gbps wave
 migrateSite(); // saves from before the website update
+ipMigrate(); // saves from before IP addresses (js/core/ips.js)
 seenMigrate(); // saves from before the nav sections (js/ui/nav.js)
 for (const l of S.locs) l.ddos ??= S.ddos ?? 0; // DDoS protection used to be one global tier
 delete S.ddos;

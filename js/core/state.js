@@ -14,6 +14,7 @@ function fresh() {
     log: [], nid: 1, over: false,
     market: freshMarket(), nextNews: 10, news: [], mail: [], contracts: [], openMail: null,
     ledger: { rev: 0, cost: 0 }, history: [], trend: [], adv: {}, stats: {},
+    ipb: [], rir: {}, asn: null, ipAddon: { on: false, price: ADDON_REF }, // IP addresses (js/core/ips.js)
   };
 }
 // ---- profiles: each game saves under SAVE:<id>; PROFILE holds the active id, NAME the last company name used ----
@@ -91,20 +92,20 @@ function kmBetween(p, q) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
-const monthlyRev = () => sum(S.customers, c => c.ram * c.price) + sum(S.locs, tsRev);
+const monthlyRev = () => sum(S.customers, c => c.ram * c.price) + sum(S.locs, tsRev) + ipRev();
 
-const revAt = l => sum(custAt(l), c => c.ram * c.price) + tsRev(l);
+const revAt = l => sum(custAt(l), c => c.ram * c.price) + tsRev(l) + ipRevAt(l);
 // what one location costs a month: its servers, building, transit, protection, half of each of its cables, and backups and panels for what it hosts
 function locCosts(l) {
   const srv = srvAt(l), own = srv.filter(s => s.kind === 'own');
   return { 'Rented hardware': sum(srv, srvMo) - sum(own, srvMo), Power: sum(own, srvMo), 'Space & racks': (FAC[l.fac].fee + l.racks * FAC[l.fac].rack) * rentMult(l) + l.racks * ampMo(l),
-    'IP transit': sum(Object.entries(l.tr), ([k, n]) => trMo(l, k) * n), Cables: sum(cablesAt(l), cableMo) / 2,
+    'IP transit': sum(Object.entries(l.tr), ([k, n]) => trMo(l, k) * n), 'IP addresses': ipMoAt(l), Cables: sum(cablesAt(l), cableMo) / 2,
     'Carrier ops': tsCostMo(l), Services: DDOS[l.ddos].mo + redMo(l) + NETCORE[l.core ?? 0].mo + FIREDET[l.smoke ?? 0].mo + BACKUPS[S.backups].perGb * sum(srv, s => s.used) + PANELS[S.panel].perSrv * srv.length };
 }
 // costs not tied to a location
-const companyCosts = () => ({ Staff: sum(Object.entries(S.staff), ([k, n]) => STAFF[k].mo * n), Marketing: sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].mo), Website: webMo(), Interest: S.debt * LOAN_RATE });
+const companyCosts = () => ({ Staff: sum(Object.entries(S.staff), ([k, n]) => STAFF[k].mo * n), Marketing: sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].mo), Website: webMo(), 'IP registries': rirMo(), Interest: S.debt * LOAN_RATE });
 function costs() {
-  const c = { 'Rented hardware': 0, Power: 0, 'Space & racks': 0, 'IP transit': 0, 'Carrier ops': 0, Cables: 0, Staff: 0, Marketing: 0, Website: 0, Services: 0, Interest: 0 };
+  const c = { 'Rented hardware': 0, Power: 0, 'Space & racks': 0, 'IP transit': 0, 'IP addresses': 0, 'Carrier ops': 0, Cables: 0, Staff: 0, Marketing: 0, Website: 0, 'IP registries': 0, Services: 0, Interest: 0 };
   for (const l of S.locs) for (const [k, v] of Object.entries(locCosts(l))) c[k] += v;
   return Object.assign(c, companyCosts());
 }

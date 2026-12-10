@@ -8,6 +8,20 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+### Added
+- **IP addresses** page in Infrastructure, from Colocation on (before that, reseller slices and rented servers come with their provider's IPs). Every server you build takes one IPv4. Your racks include a /29 (5 usable), and the builder says "No free IPv4 here" when you run out.
+- **Provider IPs**: rent /29 to /26 blocks from the datacenter ($1.50/IP/mo), or up to a /24 from any tier 1 or 2 carrier you pay at that location ($0.75 or $0.60/IP/mo). Providers want justification: they assign more only once 80% of what you have there is in use. The IPs only work with their provider, so dropping the carrier or moving to another building gives them back.
+- **Regional registries**: join ARIN ($250-8,000/yr by how much you hold), RIPE NCC ($1,100 to join + $1,700/yr), APNIC, LACNIC or AFRINIC. Membership gives a free IPv6 /32 and an AS number (ready in 3-10 days), which you need to announce your own or leased blocks at a location with a paid carrier. Each registry has an IPv4 waiting list: one small block (RIPE a /24, APNIC a /23, the others a /22) after months or years, and it can't be sold for 1-5 years.
+- **IPv4 market**: 5 broker listings and 5 lease offers every week. Buying costs about $21-26 per IP (bigger blocks are cheaper per IP; a /24 is about $7,000 with fees), needs membership in the block's registry, and the transfer takes 2-8 weeks. Leasing costs about $0.30-0.45 per IP a month, first month up front. Three brokers and three lessors trade off fees, speed, minimum terms and how many of their ranges are on spam blocklists.
+- Your own blocks can be announced at any location, split into halves, sold to a broker (8% commission) once the registry hold ends, or leased out to others for 75% of the lease rate. Blocklisted ranges cost up to 6 reputation while in use, until a $250 delisting request works (80% chance, 30-60 days). A tenant leasing your space may get it blocklisted.
+- **Dedicated IP add-on**: sell dedicated IPv4 to game servers on your own hardware (market price $3/mo). Premium customers buy it most (30% at the market price) and Budget the least (4%). Networks plans always need a dedicated IP, included in the plan, so they can't sign on your own servers without a free one. When a location runs out, the newest add-ons are taken back and Networks customers leave.
+- **IPv6** for each location: a free /56 from the datacenter (256 customers), a /48 from a carrier you pay, or a /48 from your own registry block. Up to +2 reputation when every customer has IPv6.
+- Some business clients now ask for 4-32 dedicated IPv4 addresses in their contract offers and pay 80% of the add-on price for each.
+- Two new market events move IPv4 prices: a cloud giant buying /16s (+15%) and a registry recovering space (-10%).
+
+### Changed
+- Saves with servers you built get enough datacenter IPs for them, so nothing stops working. New costs show up as **IP addresses** (per location) and **IP registries** (company-wide).
+
 ## [0.10.0] - 2026-12-10
 
 ### Added

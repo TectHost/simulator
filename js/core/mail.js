@@ -31,10 +31,12 @@ function maybeDeal() {
     price: +(marketPrice(cat) * (.95 + Math.random() * .35)).toFixed(2),
     months: pick(DEAL_MONTHS), deadline: day() + DEAL_DAYS,
   };
+  if (ipOn() && Math.random() < DEAL_IPS.chance) { deal.ips = pick(DEAL_IPS.sizes); deal.ipp = +(addonMarket() * DEAL_IPS.price).toFixed(2); }
   deal.gbps = Math.random() < .5 ? roundTo(deal.ram * GBPS_PER_GB * (3 + Math.random() * 5), .1) : 0;
   const where = deal.city ? `in ${city(deal.city).name}` : `somewhere in ${REGIONS[reg][0]}`;
   const needs = [`${deal.ram} GB of ${CATS[cat].name} servers (${CATS[cat].need})`, `hosted ${where}`];
   if (deal.gbps) needs.push(`${deal.gbps} Gbps of dedicated bandwidth on top of normal traffic`);
+  if (deal.ips) needs.push(`${deal.ips} dedicated IPv4 addresses, at $${deal.ipp.toFixed(2)} each per month`);
   if (deal.ddos) needs.push(`at least ${DDOS[deal.ddos].name} DDoS protection at that location`);
   mail(`${person} · ${client}`, `Hosting request: ${deal.ram} GB ${CATS[cat].name} ${where}`,
     `Hi ${esc(S.name)} team,\n\nWe're ${client}, ${k.about}. We're looking for a new host and would like:\n` +
@@ -53,6 +55,7 @@ function dealRows(d, l) {
     [`${d.ram} GB free on ${CATS[d.cat].name} servers (${CATS[d.cat].need}): you have ${free} GB`, free >= d.ram],
     [`${bw.toFixed(2)} Gbps of spare bandwidth: you have ${spare.toFixed(2)}`, spare >= bw],
   ];
+  if (d.ips) rows.push([`${d.ips} free IPv4 addresses: you have ${Math.max(0, ipFree(l))}`, ipFree(l) >= d.ips]);
   if (d.ddos) rows.push([`${DDOS[d.ddos].name} or better`, l.ddos >= d.ddos]);
   // a location in the right place always beats one elsewhere, then most rows met, then most free RAM of that grade
   return { loc: l, rows, free, ok: rows.every(r => r[1]), score: (rows[0][1] ? 100 : 0) + rows.filter(r => r[1]).length };
@@ -80,7 +83,7 @@ function signContract(d, loc) {
     S.customers.push({ id: S.nid++, name: d.client, cat: d.cat, ram: take, reg: d.reg, price: d.price, sid: s.id, loc: l.id, since: day(), contract: cid });
     if (!left) break;
   }
-  S.contracts.push({ id: cid, client: d.client, cat: d.cat, ram: d.ram, price: d.price, gbps: d.gbps, loc: l.id, months: d.months, until: day() + d.months * 30 });
+  S.contracts.push({ id: cid, client: d.client, cat: d.cat, ram: d.ram, price: d.price, gbps: d.gbps, loc: l.id, months: d.months, until: day() + d.months * 30, ips: d.ips || 0, ipp: d.ipp || 0 });
   d.status = 'won';
   log(`<span class="good">Contract signed:</span> ${d.client}, ${d.ram} GB for ${d.months} months.`);
   toast(`Contract signed with <b>${d.client}</b> · ${money(d.ram * d.price)}/mo`, 'coin');
