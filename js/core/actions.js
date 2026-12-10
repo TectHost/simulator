@@ -73,9 +73,9 @@ const A = {
   },
   rack(d) {
     const l = loc(S.at);
-    if (+d > 0) { l.racks++; log(`${city(l.city).name}: rented a rack.`); return; }
+    if (+d > 0) { const up = l.amp ? ampCost(l, l.amp, 1, FAC[l.fac].kw) : 0; if (S.money < up) return; S.money -= up; l.racks++; log(`${city(l.city).name}: rented a rack.`); return; }
     const u = rackUse(l);
-    if (l.racks > 0 && u.u <= (l.racks - 1) * 42 && u.w <= (l.racks - 1) * FAC[l.fac].kw * 1000) l.racks--;
+    if (l.racks > 0 && u.u <= (l.racks - 1) * 42 && u.w <= (l.racks - 1) * rackKw(l) * 1000) l.racks--;
   },
   at(id) { S.at = +id; },
   here() { const l = locIn(S.sel); if (l) { S.at = l.id; tab = 'servers'; } },

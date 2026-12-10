@@ -9,8 +9,12 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ## [Unreleased]
 
 ### Added
+- **Power circuits** for your racks (Servers tab, under Racks): instead of renting another rack just for power, wire bigger circuits. North America uses 208 V circuits loaded to 80% of the breaker (208 V 30 A 3-phase = 8.6 kW, 60 A = 17.3 kW, 415 V 60 A = 34.5 kW); elsewhere 230/400 V (400 V 32 A 3-phase = 22.2 kW). Each extra kW costs about 60% of what it costs in a new rack (Equilux Dallas: 8 to 17.3 kW for +$1,084/mo per rack), plus a one-time install of $500 per rack (times the city's space price). Cooling caps the density: budget colos 9 kW, carrier hotels 25 kW, green campuses 35 kW, your own facility 45 kW (it pays $1,000 per extra kW once instead of a monthly fee). Moving to another datacenter goes back to the standard feed.
 - Salt Lake City is a new location in North America: cheap power ($0.08/kWh) and the cheapest space in the US, dry air for free cooling, transit a bit pricier than Dallas, 0.4% daily disaster chance (earthquakes on the Wasatch Fault). It has a QTX green campus, a LeaseNet budget colo and a local colo.
 - **Advancements** tab: 57 to unlock. 25 milestones, from opening your first location to hosting 5,000 customers, a $100,000 month, 2N redundancy, a location on every continent and selling IP transit. 32 harder challenges, such as 12 profitable months in a row, getting back to $50,000 after going broke, absorbing 10 DDoS attacks, a "Fortress" location (2N power, dual core switches, VESDA and in-house scrubbing), 5 live cables, a $1,000,000 revenue month and 10,000 customers. Each one shows the day you got it, and a toast plays when you unlock it. Existing saves unlock everything they already reached on the next day.
+
+### Changed
+- Power redundancy (A+B feeds, UPS, 2N) costs more on racks with bigger circuits, in proportion to their kW.
 
 ## [0.9.0] - 2026-12-10
 

@@ -94,15 +94,28 @@ Each city has `[kwh, rent, tr]`: industrial power $/kWh, space cost index, trans
 `costIndex = (kwh/0.15 + rent + min(tr, 3)/1.5) / 3`; tier `$` < 0.85 ≤ `$$` < 1.25 ≤ `$$$`.
 
 Each city has its own datacenters (`FAC` is generated per city, ids like `fra-equilux`): an independent local budget colo, plus every fictional operator in `OPERATORS` whose `where` list includes the city.
-An operator starts from a type in `FAC_TYPES`, multiplies setup/fee/rack by its `price`, outage risk by its `risk`, and may override `pue` and `kw`.
+An operator starts from a type in `FAC_TYPES`, multiplies setup/fee/rack by its `price`, outage risk by its `risk`, and may override `pue`, `kw` and `max`.
 A fixed per-city hash adds -10% to +15% so the same operator costs a bit differently in each metro.
 
-| Type (base) | Setup | Fee/mo | Rack/mo | kW/rack | PUE | Outage/day | Carriers |
+| Type (base) | Setup | Fee/mo | Rack/mo | kW/rack (max) | PUE | Outage/day | Carriers |
 |---|---|---|---|---|---|---|---|
-| Budget colo | $250 | $50 | $600 | 4 | 1.8 | 2% | 4 budget |
-| Green campus | $1,500 | $150 | $700 | 10 | 1.15 | 1% | up to 6 mid/premium, -10% sign-ups |
-| Carrier hotel | $3,000 | $400 | $1,500 | 8 | 1.5 | 0.4% | all, +10% sign-ups |
-| Own facility | $400,000 | $4,000 | $0 | 20 | 1.2 | 0.3% | all (stage 3) |
+| Budget colo | $250 | $50 | $600 | 4 (9) | 1.8 | 2% | 4 budget |
+| Green campus | $1,500 | $150 | $700 | 10 (35) | 1.15 | 1% | up to 6 mid/premium, -10% sign-ups |
+| Carrier hotel | $3,000 | $400 | $1,500 | 8 (25) | 1.5 | 0.4% | all, +10% sign-ups |
+| Own facility | $400,000 | $4,000 | $0 | 20 (45) | 1.2 | 0.3% | all (stage 3) |
+
+
+### Rack power circuits
+A rack draws its facility's `kw` on the standard feed. A bigger circuit (`CIRCUITS`, one per rack, `l.amp`) raises that, up to the facility's `max` (cooling density; Colognix and OVA 12, Vernal 45).
+kW = V × A × (√3 on 3-phase) × load. North America uses 208 V (415 V at the top) loaded to 80% of the breaker (NEC continuous load): 3.3, 5, 8.6, 17.3, 34.5 kW.
+Elsewhere 230/400 V IEC circuits at full rating: 3.7, 7.4, 11.1, 22.2, 43.6 kW.
+
+| Cost | Formula |
+|---|---|
+| Monthly, per rack (rented colo) | `(circuit kW − kw) × max($40, rack / kw × 0.6) × rent`, about 60% of what a kW costs in a new rack, power still metered on top |
+| One-time, per rack, on every change and every new rack | `$500 × rent` (electrician, breaker, whip, PDU) |
+| Own facility, one-time | also `$1,000` per kW above the current circuit (switchgear, UPS, cooling); no monthly fee |
+| Redundancy | `REDUNDANCY.mo` scales with `circuit kW / kw` (a bigger B feed) |
 
 Prices follow TeleGeography Q2 2026: 10 GigE ~$0.07-0.08/Mbps in US/EU hubs; 1G commits cost 3-5x more per Mbps. $/mo is at transit index 1, times the city index. City indexes follow the same data: Singapore, Hong Kong and Tokyo ~3x US/EU hubs, Seoul ~10x (regulated peering), Mumbai ~12x.
 

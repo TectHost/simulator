@@ -54,7 +54,16 @@ const intake = s => online(s) && !s.closed; // closed: provisioning off, no new 
 const kwhPrice = l => city(l.city).kwh * S.market.power[city(l.city).reg] * FAC[l.fac].pue;
 const rentMult = l => city(l.city).rent;
 const isOwn = l => FAC[l.fac].type === 'own';
-const redMo = (l, i = l.red ?? 0) => REDUNDANCY[i].mo * Math.max(1, l.racks) * (isOwn(l) ? OWN_RED : 1);
+// a bigger circuit needs a bigger B feed, UPS and generator share
+const redMo = (l, i = l.red ?? 0) => REDUNDANCY[i].mo * Math.max(1, l.racks) * (isOwn(l) ? OWN_RED : 1) * rackKw(l) / FAC[l.fac].kw;
+// rack circuits (CIRCUITS, js/data/facilities.js): l.amp 0 is the standard feed, n is circuits(l)[n - 1]
+const circuits = l => CIRCUITS[city(l.city).reg === 'NA' ? 'NA' : 'intl'];
+const kwOf = (l, i) => i ? circuits(l)[i - 1].kw : FAC[l.fac].kw;
+const rackKw = l => kwOf(l, l.amp ?? 0);
+const ampOk = (l, i) => !i || (kwOf(l, i) > FAC[l.fac].kw && kwOf(l, i) <= FAC[l.fac].max);
+const kwFee = l => isOwn(l) ? 0 : Math.max(KW_FEE_MIN, FAC[l.fac].rack / FAC[l.fac].kw * KW_FEE) * rentMult(l);
+const ampMo = (l, i = l.amp ?? 0) => (kwOf(l, i) - FAC[l.fac].kw) * kwFee(l); // per rack
+const ampCost = (l, i, n = l.racks, from = rackKw(l)) => n * (CIRCUIT_INSTALL * rentMult(l) + (isOwn(l) ? OWN_KW * Math.max(0, kwOf(l, i) - from) : 0));
 // facility incidents a day (any cause); each cause has a guard that absorbs a share of it (INCIDENTS, js/core/outages.js)
 const baseRisk = l => FAC[l.fac].risk + city(l.city).risk;
 const paidCarriers = l => Object.keys(l.tr).filter(k => l.tr[k] > 0).length;
@@ -69,7 +78,7 @@ const openCost = (F, c) => F.open * c.rent * expandMult(F);
 const srvW = s => s.kind === 'own' ? CPUS[s.cpu].w + s.ram * .375 + 40 : 0;
 const srvMo = s => s.kind === 'own' ? srvW(s) / 1000 * 720 * kwhPrice(loc(s.loc)) : s.mo;
 const rackUse = l => srvAt(l).filter(s => s.kind === 'own').reduce((a, s) => ({ u: a.u + CHASSIS[CPUS[s.cpu].ch].u, w: a.w + srvW(s) }), { u: 0, w: 0 });
-const rackCap = l => ({ u: l.racks * 42, w: l.racks * FAC[l.fac].kw * 1000 });
+const rackCap = l => ({ u: l.racks * 42, w: l.racks * rackKw(l) * 1000 });
 const trMo = (l, k) => CARRIERS[k].mo * city(l.city).tr * S.market.tr;
 const trUnits = l => Object.entries({ house: 1, ...l.tr }).filter(([, n]) => n > 0);
 // customer traffic plus bandwidth reserved by contracts
@@ -88,7 +97,7 @@ const revAt = l => sum(custAt(l), c => c.ram * c.price) + tsRev(l);
 // what one location costs a month: its servers, building, transit, protection, half of each of its cables, and backups and panels for what it hosts
 function locCosts(l) {
   const srv = srvAt(l), own = srv.filter(s => s.kind === 'own');
-  return { 'Rented hardware': sum(srv, srvMo) - sum(own, srvMo), Power: sum(own, srvMo), 'Space & racks': (FAC[l.fac].fee + l.racks * FAC[l.fac].rack) * rentMult(l),
+  return { 'Rented hardware': sum(srv, srvMo) - sum(own, srvMo), Power: sum(own, srvMo), 'Space & racks': (FAC[l.fac].fee + l.racks * FAC[l.fac].rack) * rentMult(l) + l.racks * ampMo(l),
     'IP transit': sum(Object.entries(l.tr), ([k, n]) => trMo(l, k) * n), Cables: sum(cablesAt(l), cableMo) / 2,
     Services: DDOS[l.ddos].mo + redMo(l) + NETCORE[l.core ?? 0].mo + FIREDET[l.smoke ?? 0].mo + BACKUPS[S.backups].perGb * sum(srv, s => s.used) + PANELS[S.panel].perSrv * srv.length };
 }

@@ -39,7 +39,7 @@ Object.assign(A, {
       ${q.drop.length ? `<br><span class="bad">Transit not on site there is cancelled: ${q.drop.map(x => CARRIERS[x].name).join(', ')}.</span>` : ''}`, 'Move', () => {
       const from = FAC[l.fac].name;
       S.money -= cost; pop(-cost);
-      l.fac = f; l.racks = q.racks;
+      l.fac = f; l.racks = q.racks; l.amp = 0; // the new building wires its standard feed
       if (F.type === 'own') l.red = 0; // redundancy in your own building has to be built
       for (const k of q.drop) delete l.tr[k];
       log(`<span class="good">Moved ${c.name}</span> from ${from} to ${F.name}${how === 'live' ? ' with no downtime' : ''}.`);

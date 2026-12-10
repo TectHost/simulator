@@ -1,6 +1,10 @@
 // Spanish: map, city drawer, private cables, moving datacenter, Servers tab and builder. Format: see js/core/i18n.js.
 addLang('es', 'Español', {
   exact: {
+    // rack power circuits (js/ui/circuits.js)
+    'Power circuit': 'Circuito eléctrico', 'Standard feed': 'Toma estándar', 'Now:': 'Ahora:', 'servers draw more': 'los servidores consumen más',
+    'Changing it rewires every rack here. New racks get the same circuit.': 'Cambiarlo recablea todos los racks de aquí. Los racks nuevos llevan el mismo circuito.',
+    ' Your own building pays once for switchgear, UPS and cooling per extra kW.': ' En tu propio edificio pagas una vez la aparamenta, el SAI y la refrigeración de cada kW extra.',
     // map HUD and city drawer tabs
     'Hide': 'Ocultar', 'Show': 'Mostrar',
     'Status': 'Estado', 'Transit': 'Tránsito', 'Protect': 'Protección', 'Datacenters': 'Datacenters', 'City': 'Ciudad',
@@ -150,5 +154,17 @@ addLang('es', 'Español', {
     'Repairing {}:': 'Reparando {0}:', 'online in {} day(s).': 'en servicio en {0} día(s).', 'Fixable! {} is online in {} day(s)': '¡Tiene arreglo! {0} vuelve en {1} día(s)',
     '{} is beyond repair.': '{0} no tiene arreglo.', 'Scrapped for {}.': 'Desguazado por {0}.', '{} is beyond repair, scrapped for {}': '{0} no tiene arreglo, desguazado por {1}',
     '{} from {} arrived dead:': '{0} de {1} llegó muerto:', '{} arrived dead: {}': '{0} llegó muerto: {1}',
+    '{#} V {#} A 3-phase': '{0} V {1} A trifásico', '{#} V {#} A 1-phase': '{0} V {1} A monofásico',
+    '{#} kW · +{}/mo per rack': '{0} kW · +{1}/mes por rack', '{#} kW · included': '{0} kW · incluido', 'install {}': 'instalación {0}', '· {#} kW per rack': '· {0} kW por rack',
+    '· {#} kW per rack · +{}/mo per rack': '· {0} kW por rack · +{1}/mes por rack',
+    'Each rack is wired with one circuit: {#} V circuits, loaded to {#}% of the breaker (US continuous-load rule). Cooling here handles up to {#} kW a rack.':
+      'Cada rack lleva un circuito: circuitos de {0} V, cargados al {1}% del interruptor (norma de carga continua de EE. UU.). La refrigeración aquí admite hasta {2} kW por rack.',
+    'Each rack is wired with one circuit: 230/400 V circuits, usable up to the breaker rating. Cooling here handles up to {#} kW a rack.':
+      'Cada rack lleva un circuito: circuitos de 230/400 V, utilizables hasta la capacidad del interruptor. La refrigeración aquí admite hasta {0} kW por rack.',
+    'Each rack is wired with one circuit: {#} V circuits, loaded to {#}% of the breaker (US continuous-load rule). Cooling here handles up to {#} kW a rack. Your own building pays once for switchgear, UPS and cooling per extra kW.':
+      'Cada rack lleva un circuito: circuitos de {0} V, cargados al {1}% del interruptor (norma de carga continua de EE. UU.). La refrigeración aquí admite hasta {2} kW por rack. En tu propio edificio pagas una vez la aparamenta, el SAI y la refrigeración de cada kW extra.',
+    'Each rack is wired with one circuit: 230/400 V circuits, usable up to the breaker rating. Cooling here handles up to {#} kW a rack. Your own building pays once for switchgear, UPS and cooling per extra kW.':
+      'Cada rack lleva un circuito: circuitos de 230/400 V, utilizables hasta la capacidad del interruptor. La refrigeración aquí admite hasta {0} kW por rack. En tu propio edificio pagas una vez la aparamenta, el SAI y la refrigeración de cada kW extra.',
+    '{}: racks rewired to {} ({#} kW each).': '{0}: racks recableados a {1} ({2} kW cada uno).',
   },
 });

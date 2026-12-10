@@ -3,17 +3,17 @@
 
 // Facility types, the template every facility starts from.
 // open: setup/deposit, fee: monthly presence (cross-connects, remote hands), rack: per 42U rack/mo,
-// kw: power budget per rack, pue: cooling overhead on every watt (power bill = watts x PUE x city $/kWh)
+// kw: power budget per rack on the standard feed, max: the most kW a rack can draw here (cooling density, see CIRCUITS), pue: cooling overhead on every watt (power bill = watts x PUE x city $/kWh)
 const FAC_TYPES = {
-  budget: { label: 'Budget colo', open: 250, fee: 50, rack: 600, kw: 4, pue: 1.8, paths: .95, risk: .02, sign: 1, net: .55, carriers: ['cheap', 'core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'he'] },
-  green: { label: 'Green campus', open: 1500, fee: 150, rack: 700, kw: 10, pue: 1.15, paths: .97, risk: .01, sign: .9, net: .6, carriers: ['core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'tatra', 'ntx', 't1', 'retx', 'zay'] },
-  hotel: { label: 'Carrier hotel', open: 3000, fee: 400, rack: 1500, kw: 8, pue: 1.5, paths: .99, risk: .004, sign: 1.1, net: .95, carriers: 'all' },
-  own: { label: 'Own facility', open: 400000, fee: 4000, rack: 0, kw: 20, pue: 1.2, paths: .99, risk: .003, sign: 1.1, stage: 3, carriers: 'all' },
+  budget: { label: 'Budget colo', open: 250, fee: 50, rack: 600, kw: 4, max: 9, pue: 1.8, paths: .95, risk: .02, sign: 1, net: .55, carriers: ['cheap', 'core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'he'] },
+  green: { label: 'Green campus', open: 1500, fee: 150, rack: 700, kw: 10, max: 35, pue: 1.15, paths: .97, risk: .01, sign: .9, net: .6, carriers: ['core', 'init', 'gtx', 'mid', 'andes', 'vokus', 'fluid', 'tatra', 'ntx', 't1', 'retx', 'zay'] },
+  hotel: { label: 'Carrier hotel', open: 3000, fee: 400, rack: 1500, kw: 8, max: 25, pue: 1.5, paths: .99, risk: .004, sign: 1.1, net: .95, carriers: 'all' },
+  own: { label: 'Own facility', open: 400000, fee: 4000, rack: 0, kw: 20, max: 45, pue: 1.2, paths: .99, risk: .003, sign: 1.1, stage: 3, carriers: 'all' },
 };
 
 // Fictional operators, loosely modelled on the kinds of companies that run real facilities.
 // paths: most of the fiber cuts outside the building that separate carriers can route around (how many separate fiber entrances it has)
-// price: multiplies open/fee/rack, risk: multiplies outage risk; pue/kw override the type; fmt 'code' names sites like "DA7"
+// price: multiplies open/fee/rack, risk: multiplies outage risk; pue/kw/max override the type; fmt 'code' names sites like "DA7"
 const OPERATORS = {
   equilux: { name: 'Equilux', type: 'hotel', price: 1.3, risk: .5, pue: 1.35, fmt: 'code', pro: 'Densest interconnection in the metro, premium brand', con: 'Most expensive racks in town',
     where: ['ash', 'chi', 'dal', 'lax', 'sea', 'mia', 'mtl', 'sao', 'lon', 'ams', 'fra', 'par', 'mad', 'hel', 'waw', 'ist', 'dxb', 'bom', 'sin', 'hkg', 'sel', 'tyo', 'syd'] },
@@ -31,13 +31,13 @@ const OPERATORS = {
     where: ['lon', 'ams', 'fra', 'par', 'mad', 'sin', 'hkg', 'syd'] },
   nippon: { name: 'Nippon DataWorks', type: 'hotel', price: 1.2, risk: .5, fmt: 'code', pro: 'Rock-solid engineering, earthquake isolation', con: 'Expensive, formal procurement',
     where: ['tyo', 'hkg', 'sin', 'sel', 'bom', 'jkt', 'lax'] },
-  colognix: { name: 'Colognix', type: 'hotel', price: .9, risk: .8, fmt: 'code', pro: 'Neutral and affordable carrier hotels', con: 'Smaller sites, 6 kW racks', kw: 6,
+  colognix: { name: 'Colognix', type: 'hotel', price: .9, risk: .8, fmt: 'code', pro: 'Neutral and affordable carrier hotels', con: 'Smaller sites, 6 kW racks', kw: 6, max: 12,
     where: ['mtl', 'dal', 'kc', 'chi', 'ash'] },
   qtx: { name: 'QTX Data Centers', type: 'green', price: .95, risk: .7, pro: 'Huge efficient campus, room to grow', con: 'Outside the city, fewer carriers',
     where: ['slc', 'dal', 'kc', 'chi', 'ash', 'ams'] },
   hydrobay: { name: 'HydroBay DC', type: 'green', price: .85, pue: 1.1, risk: .8, pro: 'Hydro power, free-air cooling (PUE 1.1)', con: 'Remote site, -10% sign-ups',
     where: ['mtl', 'sea'] },
-  vernal: { name: 'Vernal Global', type: 'green', price: .85, pue: 1.08, kw: 15, pro: 'Built for dense compute, PUE 1.08, 15 kW racks', con: 'Far from users, only 2 carriers',
+  vernal: { name: 'Vernal Global', type: 'green', price: .85, pue: 1.08, kw: 15, max: 45, pro: 'Built for dense compute, PUE 1.08, 15 kW racks', con: 'Far from users, only 2 carriers',
     where: ['hel'] },
   greenridge: { name: 'Green Ridge', type: 'green', price: .9, pue: 1.12, risk: .6, pro: 'Former bunker, renewable power', con: 'Out of town',
     where: ['hel', 'mad', 'scl'] },
@@ -47,7 +47,7 @@ const OPERATORS = {
     where: ['fra', 'hel', 'ash', 'sea', 'sin'] },
   leasenet: { name: 'LeaseNet', type: 'budget', price: .9, pue: 1.5, risk: .8, pro: 'Budget colo with a decent network', con: 'Basic facilities',
     where: ['ams', 'fra', 'lon', 'slc', 'dal', 'ash', 'sin', 'syd', 'tyo', 'hkg'] },
-  ova: { name: 'OVA Cloud', type: 'budget', price: .75, pue: 1.25, risk: 1.3, kw: 6, pro: 'Very cheap racks, water-cooled', con: 'Packed buildings, fire and outage history',
+  ova: { name: 'OVA Cloud', type: 'budget', price: .75, pue: 1.25, risk: 1.3, kw: 6, max: 12, pro: 'Very cheap racks, water-cooled', con: 'Packed buildings, fire and outage history',
     where: ['par', 'waw', 'lon', 'fra', 'mtl', 'sin', 'syd', 'bom'] },
   ascendy: { name: 'Ascendy', type: 'hotel', price: 1, risk: .8, fmt: 'code', pro: 'Leading Latin American operator', con: 'Import-heavy, pricey hardware logistics',
     where: ['sao', 'scl', 'bue', 'mex'] },
@@ -143,7 +143,7 @@ function makeFacility(cityId, key, op) {
     open: Math.round(T.open * op.price * jitter / 50) * 50,
     fee: Math.round(T.fee * op.price * jitter / 5) * 5,
     rack: Math.round(T.rack * op.price * jitter / 10) * 10,
-    kw: op.kw ?? T.kw, pue: op.pue ?? T.pue, risk: T.risk * (op.risk ?? 1),
+    kw: op.kw ?? T.kw, max: op.max ?? T.max, pue: op.pue ?? T.pue, risk: T.risk * (op.risk ?? 1),
     pro: op.pro, con: op.con, carriers: siteCarriers(c, `${cityId}-${key}`, T, key),
   };
 }
@@ -163,3 +163,15 @@ const facilitiesIn = cid => Object.entries(FAC).filter(([, f]) => f.city === cid
 const facOfType = (cid, type) => facilitiesIn(cid).find(([, f]) => f.type === type)?.[0];
 
 
+
+// Rack power circuits, one per rack, to draw more than the standard feed. North America: 208 V (415 V for dense racks), loaded to 80% of
+// the breaker (NEC continuous-load rule). Elsewhere: 230/400 V IEC circuits, usable up to the breaker rating. kW = V x A (x sqrt 3 on 3-phase) x load
+const circuit = (v, a, ph, load) => ({ v, a, ph, kw: Math.round(v * a * (ph === 3 ? Math.sqrt(3) : 1) * load / 100) / 10 });
+const CIRCUITS = {
+  NA: [[208, 20, 1], [208, 30, 1], [208, 30, 3], [208, 60, 3], [415, 60, 3]].map(([v, a, ph]) => circuit(v, a, ph, .8)),
+  intl: [[230, 16, 1], [230, 32, 1], [400, 16, 3], [400, 32, 3], [400, 63, 3]].map(([v, a, ph]) => circuit(v, a, ph, 1)),
+};
+// rented colo bills each kW above the standard feed at this share of the rack's own $/kW (min $40), on top of metered power
+const KW_FEE = .6, KW_FEE_MIN = 40;
+// one-time per rack: electrician, breaker, whip and PDU; in your own facility also switchgear, UPS and cooling for every extra kW
+const CIRCUIT_INSTALL = 500, OWN_KW = 1000;
