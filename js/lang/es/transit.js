@@ -7,7 +7,8 @@ addLang('es', 'Español', {
     'Use policy': 'Usar política', 'Use the policy everywhere': 'Usar la política en todos', 'Policy': 'Política', 'Custom': 'Propia',
     'PoP': 'PoP', 'Buyer interest': 'Interés de compradores', 'Transit used': 'Tránsito usado', 'Committed': 'Comprometido', 'Revenue': 'Ingresos',
     'Add transit': 'Añadir tránsito', 'Add transit at every PoP': 'Añadir tránsito en todos los PoP', 'Add transit at every PoP?': '¿Añadir tránsito en todos los PoP?', 'Add': 'Añadir',
-    'Open a location first.': 'Abre primero una ubicación.', 'Buyers': 'Compradores', 'Buyer': 'Comprador', 'Type': 'Tipo', 'Commit': 'Compromiso', '95th pct': 'Percentil 95',
+    'Open a location first.': 'Abre primero una ubicación.', 'Carriers': 'Operadores',
+    'Spread your transit over several carriers: when one fails, the others must carry its traffic.': 'Reparte tu tránsito entre varios operadores: cuando uno cae, los demás tienen que llevar su tráfico.', 'Buyers': 'Compradores', 'Buyer': 'Comprador', 'Type': 'Tipo', 'Commit': 'Compromiso', '95th pct': 'Percentil 95',
     '$/Mbps': '$/Mbps', 'Bill': 'Factura', 'Ends': 'Termina', 'Breaches': 'Incumplimientos', 'No buyers here yet.': 'Aún no hay compradores aquí.',
     'High': 'Alto', 'Medium': 'Medio', 'Low': 'Bajo', 'None': 'Ninguno', 'needs a paid carrier': 'necesita un operador de pago', 'small market': 'mercado pequeño',
     'Your list price': 'Tu precio de lista', 'Your transit costs': 'Tu coste de tránsito',
@@ -35,7 +36,7 @@ addLang('es', 'Español', {
     'One unit of the cheapest carrier per Gbps at each of {#} PoP(s): +{}/mo in total.': 'Una unidad del operador más barato por Gbps en cada uno de {0} PoP: +{1}/mes en total.',
     // Inbox requests
     'Transit request: {#} Gbps in {}': 'Petición de tránsito: {0} Gbps en {1}', 'New transit customer: {#} Gbps in {}': 'Nuevo cliente de tránsito: {0} Gbps en {1}',
-    'A PoP in {}': 'Un PoP en {0}', 'day {#}': 'día {0}', '{#} Gbps of spare transit for their traffic: you have {#}': '{0} Gbps de tránsito libre para su tráfico: tienes {1}',
+    'Carriers in {}': 'Operadores en {0}', 'A PoP in {}': 'Un PoP en {0}', 'day {#}': 'día {0}', '{#} Gbps of spare transit for their traffic: you have {#}': '{0} Gbps de tránsito libre para su tráfico: tienes {1}',
     '{#} paid upstream carriers: you have {#}': '{0} operadores de pago: tienes {1}', '{#} Gbps at {}, market {} for this size.': '{0} Gbps a {1}, mercado {2} para este tamaño.',
     'Ask for +{#}%': 'Pedir +{0}%',
     "We're {} ({}). We need {#} Gbps of IP transit in {}, billed at the 95th percentile. We expect to use about {#}% of it at first, growing with our traffic.":

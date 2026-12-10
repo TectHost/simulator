@@ -31,3 +31,17 @@ test('adding transit picks the lowest $/Gbps carrier on site', () => {
   g('A.trBest(S.locs[0].id)');
   assert.equal(g('bwCap(S.locs[0])'), bw + g(`CARRIERS['${k}'].gbps`));
 });
+
+test('the Transit tab lists every carrier of a PoP, not only the cheapest', () => {
+  const { g } = setup('fra', { stage: 4, money: 5e6 });
+  const cid = g('S.locs[0].city');
+  g(`A.trPick('${cid}')`);
+  const html = g('VIEWS.transit()');
+  assert.match(html, /Carriers in/);
+  assert.match(html, /If .* fails/);
+  const k = g('cheapest(FAC[S.locs[0].fac].carriers.filter(k => !CARRIERS[k].stage), k => trMo(S.locs[0], k) / CARRIERS[k].gbps).at(-1)');
+  assert.notEqual(k, g('bestTr(S.locs[0])'));
+  assert.ok(html.includes(`data-arg="${k},1"`), 'a pricier carrier can be added too');
+  g(`A.tr('${k},1')`);
+  assert.equal(g(`S.locs[0].tr['${k}']`), 1);
+});

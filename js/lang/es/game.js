@@ -6,7 +6,7 @@ addLang('es', 'Español', {
     'botched maintenance': 'mantenimiento chapucero', 'fiber cut outside the building': 'corte de fibra fuera del edificio',
     'fire alarm and gas suppression': 'disparo de alarma y extinción por gas',
     'Customers lag until it is back: add a carrier with room for its traffic.': 'Los clientes tendrán lag hasta que vuelva: añade un operador con hueco para su tráfico.',
-    'The rest of your transit carries it.': 'El resto de tu tránsito lo absorbe.',
+    'The rest of your transit carries it.': 'El resto de tu tránsito lo absorbe.', 'The rest of your transit barely carries it: add another carrier.': 'El resto de tu tránsito apenas lo absorbe: añade otro operador.',
     "Customers can't connect until it is back: add a second carrier.": 'Los clientes no pueden conectarse hasta que vuelva: añade un segundo operador.',
     'Company founded. Pick a city on the map!': 'Empresa fundada. ¡Elige una ciudad en el mapa!', 'Unnamed Hosting': 'Hosting sin nombre',
     'Cancelled:': 'Bajas:', 'no free capacity': 'sin capacidad libre', ', no free capacity': ', sin capacidad libre', 'Lost sale:': 'Venta perdida:',

@@ -50,8 +50,15 @@ function statusPane(l) {
     ${btn('here', '', 'Manage servers here', true, 'primary')} ${btn('close', '', 'Close location', !srvAt(l).length && !stockAt(l).length)}</div>${cityPane(c)}`;
 }
 
-function transitPane(l) {
-  const c = city(l.city), F = FAC[l.fac];
+// what one carrier failing would do to the rest (also on the Transit tab)
+function failText(l) {
+  const w = worstCarrier(l), cut = w.load > 1, tight = w.load > NET_WARN;
+  return `<p class="${tight ? 'bad' : 'muted'}">If ${w.name} fails: ${isFinite(w.load) ? `network at ${pct(w.load)}` : 'offline'}. ${!isFinite(w.load) ? "Customers can't connect until it is back: add a second carrier."
+    : cut ? 'Customers lag until it is back: add a carrier with room for its traffic.' : tight ? 'The rest of your transit barely carries it: add another carrier.' : 'The rest of your transit carries it.'}</p>`;
+}
+// every carrier on site, cheapest first, with + and - (A.tr works on the selected city's location)
+function carrierTable(l) {
+  const F = FAC[l.fac];
   const sold = [...new Set([...F.carriers, ...Object.keys(l.tr).filter(k => l.tr[k] > 0)])]; // old saves may hold carriers no longer on site
   const rows = ['house', ...cheapest(sold, k => trMo(l, k))].map(k => {
     const K = CARRIERS[k], n = k === 'house' ? 1 : l.tr[k] || 0, lock = (K.stage ?? 0) > S.stage;
@@ -59,10 +66,13 @@ function transitPane(l) {
       <td class="${K.q >= 0 ? 'good' : 'bad'}">${K.q > 0 ? '+' : ''}${K.q}</td><td>${n}</td>
       <td class="nowrap">${k === 'house' ? '' : btn('tr', k + ',1', '+', !lock && F.carriers.includes(k)) + btn('tr', k + ',-1', '-', n > 0)}</td></tr>`;
   }).join('');
-  const w = worstCarrier(l), cut = w.load > 1; // what one carrier failing would do to the rest
+  return `<table class="tight"><tr><th>Tier</th><th>Carrier</th><th>$/mo</th><th>Q</th><th>#</th><th></th></tr>${rows}</table>`;
+}
+
+function transitPane(l) {
+  const c = city(l.city);
   return `<h2>IP transit</h2>Network ${bwUsed(l).toFixed(2)} / ${bwCap(l).toFixed(1)} Gbps ${bar(bwUsed(l) / bwCap(l))}
-    <p class="${cut ? 'bad' : 'muted'}">If ${w.name} fails: ${isFinite(w.load) ? `network at ${pct(w.load)}` : 'offline'}. ${!isFinite(w.load) ? "Customers can't connect until it is back: add a second carrier." : cut ? 'Customers lag until it is back: add a carrier with room for its traffic.' : 'The rest of your transit carries it.'}</p>
-    <table class="tight"><tr><th>Tier</th><th>Carrier</th><th>$/mo</th><th>Q</th><th>#</th><th></th></tr>${rows}</table>
+    ${failText(l)}${carrierTable(l)}
     <p class="muted">1 GB of customer RAM uses ~${GBPS_PER_GB * 1000} Mbps. Transit here costs ×${c.tr} the base price. Tier 1 reaches the whole internet on its own; tier 2 is cheaper or regional. Hover a carrier for details. Two carriers keep you online when one fails. Spare capacity also soaks up DDoS traffic your protection lets through.</p>`;
 }
 
