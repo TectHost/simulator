@@ -81,7 +81,7 @@ const VIEWS = {
       <div class="card"><h3>Website</h3>${S.site.builder ? `<b>${BUILDERS[S.site.builder].name}</b> (×${webMult().toFixed(2)} sign-ups)` : 'No website yet.'}<br>
         <span class="muted">Builders, add-ons and SEO are in the Website tab.</span></div></div>`}
       <h2>Marketing</h2><div class="grid">${cheapest(Object.entries(MKT), ([, m]) => m.mo).map(([k, m]) => `<div class="card"><h3>${m.name}</h3>
-        ${money(m.mo)}/mo · +${m.add * 100}% sign-ups<br><br>${btn('mkt', k, S.mkt[k] ? 'Running · stop' : 'Start', true, S.mkt[k] ? 'on' : '')}</div>`).join('')}</div>
+        ${money(m.mo)}/mo · +${m.add * 100}% sign-ups${S.mkt[k] && mktRamp(k) < 1 ? `<br><span class="muted">Building up: ${pct(mktRamp(k))}</span>` : ''}<br><br>${btn('mkt', k, S.mkt[k] ? 'Running · stop' : 'Start', true, S.mkt[k] ? 'on' : '')}</div>`).join('')}</div>
       <h2>Services</h2><div class="grid">
         <div class="card"><h3>Game panel</h3>${tiers(PANELS, 'panel', S.panel, t => `${t.up ? money(t.up) + ' setup' : 'free'}${t.perSrv ? ` · ${money(t.perSrv)}/server/mo` : ''} · ×${t.sign} sign-ups`)}</div>
         <div class="card"><h3>DDoS protection</h3>Set per datacenter in the <b>Map</b> drawer.<br><br>${S.locs.map(l => `${city(l.city).name}: <b>${DDOS[l.ddos].name}</b>`).join('<br>') || '<span class="muted">No locations yet.</span>'}</div>
@@ -155,6 +155,7 @@ const dealChip = d => {
 };
 
 function dealBox(m) {
+  if (m.deal.tr) return tsDealBox(m); // IP transit request (js/ui/transit.js)
   const d = m.deal, chk = dealCheck(d), open = d.status === 'open';
   return `<div class="deal"><h3>Offer: ${money(d.ram * d.price)}/mo for ${d.months} months</h3>
     <table class="kv">${chk.rows.map(([label, ok]) => `<tr><td class="${ok ? 'good' : 'bad'}">${ok ? 'OK' : 'NO'}</td><td>${label}</td></tr>`).join('')}</table>

@@ -1,33 +1,126 @@
-// Tier 2 carrier (stage 4): sell IP transit from your locations. l.ts = { cap, price }: the most Gbps you sell there and your price in $/Mbps/month.
-// S.tsales = [{ loc, name, gbps }] are the buyers (ISPs and small hosts). Each one reserves its Gbps of the location's transit (counted in bwUsed)
-// and pays gbps x 1000 x price. Selling more than you can carry shows up as congestion like any other traffic.
-const TS_SIZES = [1, 2, 5, 10, 20]; // Gbps a buyer commits to
-const TS_BASE = .25; // $/Mbps/mo at transit index 1: a bit above what a 10 GigE port costs you, so the margin is your spare capacity
-const tsMarket = l => Math.round(TS_BASE * Math.min(3, city(l.city).tr) * S.market.tr * 100) / 100;
-const tsSold = l => sum(S.tsales.filter(s => s.loc === l.id), s => s.gbps);
-// company policy (Dashboard) for every PoP without its own settings: sell what is left after keeping keep% of transit free, at pct% of each local market
+// Tier 2 carrier (stage 4): sell IP transit from your PoPs. Data: js/data/transit.js.
+// S.tsales = buyers: { id, loc, name, kind, gbps (commit), base and use (95th percentile / commit), price ($/Mbps, fixed for the term), months, until, hits }.
+// Their 95th percentile counts in bwUsed, so you can sell more commits than you have transit (everyone does), but overselling
+// too far congests the PoP, and congestion and outages are SLA breaches: credits, and after TS_CHRONIC in one term the buyer walks away.
+// Selling settings { on, keep, pct }: the company policy S.tsell (Transit tab), or a PoP's own l.ts (Sell tab in the map drawer).
+// keep: % of the PoP's transit never sold (headroom for your servers), pct: your price as a % of the local market.
+const tsMarket = (l, gbps = 1) => TS_BASE * gbps ** -TS_VOLUME * Math.min(3, city(l.city).tr) * S.market.tr;
 const TS_POLICY = { on: false, keep: 30, pct: 100 };
 const tsPolicy = () => S.tsell ?? TS_POLICY;
-const tsAutoCap = l => Math.max(0, Math.floor(bwCap(l) * (1 - tsPolicy().keep / 100) - (bwUsed(l) - tsSold(l))));
-const tsCfg = l => l.ts ?? { cap: tsPolicy().on ? tsAutoCap(l) : 0, price: Math.max(.01, Math.round(tsMarket(l) * tsPolicy().pct) / 100) };
+const tsCfg = l => l.ts ?? tsPolicy();
+const tsOffer = (l, gbps) => tsMarket(l, gbps) * tsCfg(l).pct / 100;
+const tsBuyers = l => S.tsales.filter(s => s.loc === l.id);
+const tsSold = l => sum(tsBuyers(l), s => s.gbps);
+const tsUse = l => sum(tsBuyers(l), s => s.gbps * s.use);
+const tsBill = s => Math.max(1, s.use) * s.gbps * 1000 * s.price; // 95th percentile above the commit is billed too
+const tsRev = l => sum(tsBuyers(l), tsBill);
+const tsRoom = l => bwCap(l) * (1 - tsCfg(l).keep / 100) - bwUsed(l); // traffic you may still sell here
+const midUse = K => (K.use[0] + K.use[1]) / 2;
+const TS_SIZES = [1, 2, 5, 10, 20, 40, 100];
 // the carrier with the lowest $/Gbps on site, to top up transit in one click
 const bestTr = l => cheapest(FAC[l.fac].carriers.filter(k => (CARRIERS[k].stage ?? 0) <= S.stage), k => trMo(l, k) / CARRIERS[k].gbps)[0];
-const tsRev = l => tsSold(l) * 1000 * tsCfg(l).price;
 
-// daily: unhappy buyers leave (price over market), new ones sign while there is room under your cap and spare transit
-function tsDaily() {
-  const ratio = l => tsCfg(l).price / tsMarket(l);
-  S.tsales = S.tsales.filter(s => {
-    const l = loc(s.loc);
-    if (Math.random() >= .01 * ratio(l) ** 3) return true;
-    log(`<span class="bad">Transit cancelled:</span> ${s.name} left ${city(l.city).name}.`);
-    return false;
-  });
-  for (const l of S.locs) {
-    const room = Math.min(tsCfg(l).cap - tsSold(l), bwCap(l) - bwUsed(l)), sizes = TS_SIZES.filter(n => n <= room);
-    if (!sizes.length || Math.random() > .25 * clamp(ratio(l) ** -2, .05, 2) * (1 + quality(l) / 10) * FAC[l.fac].sign) continue;
-    const s = { loc: l.id, name: `${pick(N1)}${pick(N2)} Networks`, gbps: pick(sizes) };
-    S.tsales.push(s);
-    log(`<span class="good">Transit sold:</span> ${s.name} buys ${s.gbps} Gbps in ${city(l.city).name}.`);
+// how much a PoP attracts buyers: market size (datacenters in the metro), building, upstream carriers, reputation and sales staff
+const tsHub = l => clamp(facilitiesIn(l.city).length / 6, .3, 1.5);
+const tsHomed = l => TS_HOMED[Math.min(3, paidCarriers(l))] * (l.tr.ix ? 1.2 : 1);
+const tsDraw = l => tsHub(l) * TS_FAC[FAC[l.fac].type] * tsHomed(l) * clamp(S.rep / 70, .3, 1.4) * (1 + S.staff.sales * .1);
+
+function tsAdd(l, kind, name, gbps, price, months, use) {
+  const s = { id: S.nid++, loc: l.id, name, kind, gbps, base: use, use, price, months, until: day() + months * 30, hits: 0 };
+  S.tsales.push(s);
+  return s;
+}
+const tsName = K => `${pick(N1)}${pick(N2)} ${pick(K.suffix)}`;
+const tsLeave = (s, why) => { S.tsales = S.tsales.filter(x => x !== s); log(`<span class="bad">Transit cancelled:</span> ${s.name} left ${city(loc(s.loc).city).name} (${why}).`); };
+const tsQuit = s => { tsLeave(s, `${s.hits} SLA breaches this term`); mail(s.name, 'Terminating our transit contract', `That's ${s.hits} SLA breaches in ${city(loc(s.loc).city).name} this term. Under the chronic outage clause we are ending our contract now.`, null, 'transit'); };
+
+// an SLA breach at a PoP (outage, attack, congestion): every buyer there gets a credit; too many in one term and they leave
+function tsBreach(l, why) {
+  const list = tsBuyers(l);
+  if (!list.length) return;
+  const credit = sum(list, s => tsBill(s) * TS_CREDIT);
+  S.ledger.cost += credit;
+  log(`<span class="bad">${city(l.city).name}: transit SLA breach (${why}),</span> ${money(credit)} in credits to ${list.length} buyer(s).`);
+  for (const s of list) if (++s.hits >= TS_CHRONIC) tsQuit(s);
+}
+
+// contract end: buyers whose traffic outgrew the commit move up a size; they renew at your current price if it is fair and you were reliable
+function tsRenew(s) {
+  const l = loc(s.loc), K = TS_KINDS[s.kind];
+  const gbps = s.base > .9 ? TS_SIZES.find(g => g > s.gbps) ?? s.gbps : s.gbps, price = tsOffer(l, gbps);
+  const stay = Math.min(.97, K.stay * clamp((price / tsMarket(l, gbps)) ** -K.price, 0, 1.15) * .7 ** s.hits);
+  if (Math.random() >= stay) {
+    tsLeave(s, s.hits ? 'did not renew after outages' : 'found a better price');
+    return mail(s.name, 'Transit contract ended', `Our transit contract in ${city(l.city).name} has ended and we ${s.hits ? 'had too many outages to renew' : 'found a better price elsewhere'}. Thanks.`, null, 'transit');
   }
+  const up = gbps > s.gbps ? ` and moved up from ${s.gbps} to ${gbps} Gbps: our traffic outgrew the old commit` : '';
+  if (up) { s.base *= s.gbps / gbps; s.use *= s.gbps / gbps; }
+  Object.assign(s, { gbps, price, until: day() + s.months * 30, hits: 0 });
+  mail(s.name, 'Transit contract renewed', `We renewed our transit in ${city(l.city).name} for ${s.months} months at $${price.toFixed(3)}/Mbps${up}.`, null, 'transit');
+}
+
+function tsDaily() {
+  for (const s of [...S.tsales]) {
+    s.base = Math.min(1.5, s.base * (1 + TS_GROWTH));
+    s.use = s.base * (.9 + Math.random() * .2);
+    if (day() >= s.until) tsRenew(s);
+  }
+  if (S.stage < 4) return;
+  for (const l of S.locs) {
+    if (tsBuyers(l).length && bwUsed(l) > bwCap(l) + cableSpare(l)) tsBreach(l, 'congestion');
+    const kind = pickWeighted(Object.entries(TS_KINDS).filter(([, k]) => k.small.length).map(([k, x]) => [k, x.w])), K = TS_KINDS[kind];
+    if (Math.random() > TS_RATE * tsDraw(l) * clamp((tsCfg(l).pct / 100) ** -K.price, .02, 3)) continue;
+    // selling on: they sign at your list price if it fits under your headroom; off: they ask in the Inbox
+    const sizes = tsCfg(l).on ? K.small.filter(g => g * midUse(K) <= tsRoom(l)) : K.small;
+    if (!sizes.length) continue;
+    const gbps = pick(sizes), use = K.use[0] + Math.random() * (K.use[1] - K.use[0]);
+    if (!tsCfg(l).on) { tsDealMail(l, kind, gbps, tsOffer(l, gbps)); continue; }
+    const s = tsAdd(l, kind, tsName(K), gbps, tsOffer(l, gbps), pick(K.months), use);
+    log(`<span class="good">Transit sold:</span> ${s.name} buys ${gbps} Gbps in ${city(l.city).name} for ${s.months} months.`);
+    mail(s.name, `New transit customer: ${gbps} Gbps in ${city(l.city).name}`, `We signed up for ${gbps} Gbps of IP transit in ${city(l.city).name} at $${s.price.toFixed(3)}/Mbps (${money(tsBill(s))}/mo) for ${s.months} months, billed at the 95th percentile.\n\nLooking forward to working with you.`, null, 'transit');
+  }
+  if (Math.random() < TS_DEAL * Math.min(1, Math.max(0, ...S.locs.map(tsDraw)))) tsDealMail();
+}
+
+// transit requests in the Inbox, handled like hosting deals: big buyers (10-100 Gbps, below the market, more requirements) anywhere,
+// small ones at a PoP where you don't sell by yourself (l, kind, gbps, price given)
+function tsDealMail(l, kind, gbps, price) {
+  if (!l) {
+    const ls = S.locs.filter(l => tsDraw(l) > 0);
+    if (!ls.length) return;
+    l = pickWeighted(ls.map(l => [l, tsDraw(l)])); kind = pickWeighted(Object.entries(TS_KINDS).filter(([, k]) => k.big.length).map(([k, x]) => [k, x.w]));
+    gbps = pick(TS_KINDS[kind].big); price = tsMarket(l, gbps) * (.85 + Math.random() * .15);
+  }
+  const K = TS_KINDS[kind], person = pick(PEOPLE), client = tsName(K), c = city(l.city);
+  const d = { tr: true, kind, client, city: l.city, gbps, use: +midUse(K).toFixed(2), price: +price.toFixed(3),
+    months: pick(K.months), homed: kind === 'cdn' || gbps >= 40 ? 3 : gbps >= 10 ? 2 : 1, deadline: day() + DEAL_DAYS, status: 'open', haggled: false };
+  mail(`${person} · ${client}`, `Transit request: ${gbps} Gbps in ${c.name}`,
+    `Hi ${esc(S.name)} team,\n\nWe're ${client} (${K.name}). We need ${gbps} Gbps of IP transit in ${c.name}, billed at the 95th percentile.` +
+    ` We expect to use about ${pct(d.use)} of it at first, growing with our traffic.\n- At least ${d.homed} upstream carriers at your PoP\n\n` +
+    `We can pay $${d.price.toFixed(3)}/Mbps (${money(gbps * 1000 * d.price)}/mo at our commit) on a ${d.months}-month contract. Please answer by day ${d.deadline}.\n\nThanks,\n${person}`, d, 'transit');
+}
+function tsDealCheck(d) {
+  const l = locIn(d.city), c = city(d.city).name, need = d.gbps * d.use;
+  if (!l) return { ok: false, rows: [[`A PoP in ${c}`, false]] };
+  const spare = bwCap(l) - bwUsed(l), n = paidCarriers(l);
+  const rows = [[`A PoP in ${c}`, true], [`${need.toFixed(1)} Gbps of spare transit for their traffic: you have ${spare.toFixed(1)}`, spare >= need],
+    [`${d.homed} paid upstream carriers: you have ${n}`, n >= d.homed]];
+  return { loc: l, rows, ok: rows.every(r => r[1]) };
+}
+function tsSign(d) {
+  const l = locIn(d.city);
+  tsAdd(l, d.kind, d.client, d.gbps, d.price, d.months, d.use);
+  d.status = 'won';
+  log(`<span class="good">Transit contract signed:</span> ${d.client}, ${d.gbps} Gbps in ${city(l.city).name} for ${d.months} months.`);
+  toast(`Transit contract with <b>${d.client}</b> · ${money(d.gbps * 1000 * d.price)}/mo`, 'coin');
+}
+
+// saves from before contracts: a cap and a $/Mbps per PoP, buyers with no term. They keep their price on 12-month terms already running.
+function tsMigrate() {
+  const old = l => .25 * Math.min(3, city(l.city).tr) * S.market.tr;
+  for (const s of S.tsales) if (!s.kind) {
+    const l = loc(s.loc), price = l?.ts?.price ?? (l ? old(l) : .25);
+    Object.assign(s, { id: S.nid++, kind: 'isp', base: .6, use: .6, price, months: 12, until: day() + 1 + Math.floor(Math.random() * 360), hits: 0 });
+  }
+  for (const l of S.locs) if (l.ts && !('keep' in l.ts)) l.ts = { on: l.ts.cap > 0, keep: 20, pct: clamp(Math.round(l.ts.price / old(l) * 20) * 5, 50, 200) };
 }

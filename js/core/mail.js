@@ -1,6 +1,6 @@
 // Inbox: client deals with requirements, contracts, SLA penalties and monthly statements.
 // emails the player can hide from Settings (kept per browser, like the audio settings)
-const MAIL_KINDS = { deal: 'New hosting requests', contract: 'Contract renewals and endings', sla: 'SLA breach notices', bank: 'Monthly bank statements' };
+const MAIL_KINDS = { deal: 'New hosting requests', contract: 'Contract renewals and endings', sla: 'SLA breach notices', transit: 'IP transit buyers (requests, sign-ups, renewals)', bank: 'Monthly bank statements' };
 const MAIL_KEY = 'mchost-mail-off', mailOff = JSON.parse(localStorage.getItem(MAIL_KEY) || '{}');
 
 // kind: a MAIL_KINDS key, or none for mail that always arrives
@@ -60,6 +60,7 @@ function dealRows(d, l) {
 
 // the recommended location (or the one the player picked) and what is missing
 function dealCheck(d, loc) {
+  if (d.tr) return tsDealCheck(d); // IP transit request (js/core/transit.js)
   let best = null;
   for (const l of loc ? [loc] : S.locs) {
     const r = dealRows(d, l);
@@ -69,6 +70,7 @@ function dealCheck(d, loc) {
 }
 
 function signContract(d, loc) {
+  if (d.tr) return tsSign(d);
   const l = dealCheck(d, loc).loc, cid = S.nid++;
   let left = d.ram;
   for (const s of srvAt(l).filter(s => intake(s) && fits(s, d.cat)).sort((a, b) => (b.ram - b.used) - (a.ram - a.used))) {
@@ -117,6 +119,7 @@ function autoSign() {
 
 // an incident at a location breaks the SLA of contracts hosted there: 10% monthly credit
 function slaBreach(l) {
+  tsBreach(l, 'outage');
   for (const k of S.contracts.filter(k => k.loc === l.id)) {
     const credit = k.ram * k.price * .1;
     S.ledger.cost += credit;

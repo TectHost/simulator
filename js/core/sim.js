@@ -1,13 +1,16 @@
 // The simulation: customer demand, placement, daily accrual, monthly settlement, incidents and reputation.
 const catRate = k => S.plans[k].on ? CATS[k].w * S.market.cat[k].d * clamp((marketPrice(k) / S.plans[k].price) ** 2, .15, 3) : 0;
-const mktMult = () => 1 + sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].add);
+// marketing builds up over MKT_RAMP days (S.mkt[k] = day started; true in older saves: already running) and the channels overlap,
+// so the more you run, the less each one adds (same people see every ad)
+const mktRamp = k => S.mkt[k] === true ? 1 : clamp((day() - S.mkt[k]) / MKT_RAMP, 0, 1);
+const mktMult = () => (1 + sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].add * mktRamp(k))) ** MKT_OVERLAP;
 
 // how players find you: the upstream marketplace while reselling, then your own domain (×0.6 without) and website
 const presence = () => S.stage === 0 ? MARKETPLACE : webMult() * (S.domain ? 1 : .6);
 
 // arrivals per hour, before latency filtering
 function demand() {
-  return 0.2 * presence() * mktMult() * (0.4 + S.rep / 100) * (1 + S.stage * 0.5)
+  return 0.2 * presence() * mktMult() * (0.4 + S.rep / 100) * (1 + S.stage * STAGE_TRUST)
     * PANELS[S.panel].sign * (1 + S.staff.sales * .1) * sum(Object.keys(CATS), catRate);
 }
 

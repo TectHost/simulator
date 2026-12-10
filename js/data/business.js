@@ -34,6 +34,9 @@ const MARKETPLACE = 2;
 // the website itself (builders, add-ons, SEO) lives in js/data/web.js
 const TLD = { '.com': 12, '.net': 15, '.gg': 70, '.host': 60, '.io': 55 };
 
+const MKT_RAMP = 30, MKT_OVERLAP = .8;
+// each stage makes the company a bit easier to trust (real company, own hardware, own network): sign-ups ×(1 + stage × this)
+const STAGE_TRUST = .2;
 const MKT = {
   forum: { name: 'Forum ads', mo: 100, add: .3 },
   lists: { name: 'Server list bids', mo: 400, add: .6 },

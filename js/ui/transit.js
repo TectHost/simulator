@@ -1,19 +1,68 @@
-// Drawer tab "Sell" (Tier 2 Carrier): set how much transit to sell at a location and at what price.
+// Drawer tab "Sell" (Tier 2 Carrier): one PoP's transit sales, its own settings or the company policy, and its buyers.
+// Also the Inbox box for transit requests. Company-wide view: js/ui/tsales.js.
+const tsKw = v => `$${v.toFixed(3)}/Mbps`;
+// why a PoP draws few buyers: the weakest of its factors (js/core/transit.js)
+function tsInterest(l) {
+  const d = tsDraw(l), n = paidCarriers(l), t = FAC[l.fac].type;
+  const why = !n ? 'needs a paid carrier' : n < 3 ? `${n} carrier(s): buyers want 3` : TS_FAC[t] < .5 ? `${FAC_TYPES[t].label}: few carriers' customers here`
+    : tsHub(l) < .7 ? 'small market' : '';
+  return { d, label: d >= .8 ? 'High' : d >= .35 ? 'Medium' : d > 0 ? 'Low' : 'None', cls: d >= .8 ? 't1' : d >= .35 ? 't2' : 't3', why };
+}
+const tsSettings = (l, c, arg) => `<table class="kv"><tr><td>Selling</td><td>${c.on ? '<b class="good">On</b>' : '<b class="bad">Off: buyers ask in the Inbox</b>'}
+    ${btn('tsSet', arg + 'on', c.on ? 'Stop selling' : 'Sell here', true, c.on ? '' : 'primary')}</td></tr>
+  <tr><td>Keep free for your servers</td><td>${c.keep}% of transit ${btn('tsSet', arg + 'keep:-5', '-', c.keep > 0)}${btn('tsSet', arg + 'keep:5', '+', c.keep < 90)}</td></tr>
+  <tr><td>Price</td><td>${c.pct}% of the local market ${btn('tsSet', arg + 'pct:-5', '-', c.pct > 50)}${btn('tsSet', arg + 'pct:5', '+', c.pct < 200)}${btn('tsSet', arg + 'pct:market', 'Market')}</td></tr></table>`;
+const tsBuyerRows = list => list.length ? `<table class="tight"><tr><th>Buyer</th><th>Type</th><th>Commit</th><th>95th pct</th><th>$/Mbps</th><th>Bill</th><th>Ends</th><th>Breaches</th></tr>
+  ${list.map(s => `<tr><td>${s.name}</td><td>${TS_KINDS[s.kind].name}</td><td>${s.gbps} Gbps</td><td class="${s.use > 1 ? 'good' : ''}">${pct(s.use)}</td><td>${tsKw(s.price)}</td>
+    <td class="good">${money(tsBill(s))}/mo</td><td>day ${s.until}</td><td class="${s.hits ? 'bad' : ''}">${s.hits} / ${TS_CHRONIC}</td></tr>`).join('')}</table>` : '<p class="muted">No buyers here yet.</p>';
+
 function sellPane(l) {
   if (S.stage < 4) return `<h2>Sell IP transit</h2>${locked('Selling IP transit', 4)}`;
-  const c = tsCfg(l), mk = tsMarket(l), sold = tsSold(l), cost = bwCap(l) ? locCosts(l)['IP transit'] / bwCap(l) : 0;
-  const rows = S.tsales.filter(s => s.loc === l.id).map(s => `<tr><td>${s.name}</td><td>${s.gbps} Gbps</td><td>${money(s.gbps * 1000 * c.price)}/mo</td></tr>`).join('');
-  return `<h2>Sell IP transit</h2><p class="muted">Carriers and ISPs buy transit from you at ${city(l.city).name}. Every Gbps you sell uses your own transit here, so keep room for your servers.
-    Price over the market and buyers stay away or leave.</p>
+  const c = tsCfg(l), i = tsInterest(l), capN = bwCap(l), cost = capN ? locCosts(l)['IP transit'] / capN / 1000 : 0;
+  return `<h2>Sell IP transit</h2><p class="muted">ISPs, hosts and companies buy transit at ${city(l.city).name} on 12-36 month contracts, billed at the 95th percentile.
+    They rarely use their whole commit, so you can sell more than you have, but a congested or offline PoP owes SLA credits, and ${TS_CHRONIC} breaches in a term lose the buyer.</p>
     <p>${l.ts ? `Custom settings at this PoP. ${btn('tsAuto', l.id, 'Use the company policy')}` : `Follows the company policy on the Transit tab${tsPolicy().on ? '' : ', where selling is off'}. Changing a value here makes it custom.`}</p>
-    <table class="kv"><tr><td>Sell up to</td><td>${c.cap} Gbps ${btn('tsCap', '-10', '-10', c.cap > 0)}${btn('tsCap', '-1', '-1', c.cap > 0)}${btn('tsCap', '1', '+1')}${btn('tsCap', '10', '+10')}</td></tr>
-    <tr><td>Your price</td><td>$${c.price.toFixed(2)}/Mbps ${btn('tsPrice', '-.01', '-')}${btn('tsPrice', '.01', '+')}${btn('tsPrice', 'market', 'Market')}</td></tr>
-    <tr><td>Market price</td><td>$${mk.toFixed(2)}/Mbps · you pay ~$${(cost / 1000).toFixed(2)}/Mbps</td></tr>
-    <tr><td>Sold</td><td>${sold} Gbps · <b class="good">${money(tsRev(l))}/mo</b></td></tr>
-    <tr><td>Free transit</td><td>${Math.max(0, bwCap(l) - bwUsed(l)).toFixed(1)} Gbps</td></tr></table>
-    ${rows ? `<table class="tight"><tr><th>Buyer</th><th>Commit</th><th>Pays</th></tr>${rows}</table>` : '<p class="muted">No buyers here yet.</p>'}`;
+    ${tsSettings(l, c, 'pop:')}
+    <table class="kv"><tr><td>Buyer interest</td><td>${tag(i.label, i.cls)} ${i.why}</td></tr>
+    <tr><td>Your list price</td><td>${[1, 10, 100].map(g => `${g} Gbps ${tsKw(tsOffer(l, g))}`).join(' · ')}</td></tr>
+    <tr><td>Your transit costs</td><td>~${tsKw(cost)} of capacity</td></tr>
+    <tr><td>Sold</td><td>${tsSold(l)} Gbps committed · ${tsUse(l).toFixed(1)} Gbps used · <b class="good">${money(tsRev(l))}/mo</b></td></tr>
+    <tr><td>Transit used</td><td>${bwUsed(l).toFixed(1)} / ${capN.toFixed(1)} Gbps ${bar(capN ? bwUsed(l) / capN : 1)}</td></tr></table>
+    ${tsBuyerRows(cheapest(tsBuyers(l), s => s.until))}`;
 }
+
+// Inbox: a transit request (deal.tr); Accept goes through A.accept like hosting deals
+function tsDealBox(m) {
+  const d = m.deal, chk = tsDealCheck(d), open = d.status === 'open';
+  return `<div class="deal"><h3>Offer: ${money(d.gbps * 1000 * d.price)}/mo for ${d.months} months</h3>
+    <table class="kv">${chk.rows.map(([label, ok]) => `<tr><td class="${ok ? 'good' : 'bad'}">${ok ? 'OK' : 'NO'}</td><td>${label}</td></tr>`).join('')}</table>
+    <p class="muted">${d.gbps} Gbps at ${tsKw(d.price)}, market ${chk.loc ? tsKw(tsMarket(chk.loc, d.gbps)) : '-'} for this size.</p>
+    ${open ? `${btn('accept', m.id, 'Accept contract', chk.ok, 'primary')} ${btn('haggle', m.id, 'Ask for +8%', !d.haggled)} ${btn('decline', m.id, 'Decline')}
+      <p class="muted">Expires day ${d.deadline}.</p>` : dealChip(d)}</div>`;
+}
+function tsHaggle(m) {
+  const d = m.deal, who = m.from.split(' · ')[0];
+  d.haggled = true;
+  const pr = TS_KINDS[d.kind].price; // price-hungry buyers (CDNs, hosts) give in less and walk away more
+  if (Math.random() < .5 + S.rep / 400 - pr / 15) {
+    d.price = +(d.price * 1.08).toFixed(3);
+    mail(m.from, `Re: ${m.subject}`, `Fine, we can do ${tsKw(d.price)} (${money(d.gbps * 1000 * d.price)}/mo). The offer in the first email is updated.\n\n${who}`, null, 'transit');
+  } else if (Math.random() < pr / 10) {
+    d.status = 'lost';
+    mail(m.from, `Re: ${m.subject}`, `Transit is a commodity for us, and another carrier quoted less. We're going with them.\n\n${who}`, null, 'transit');
+  } else mail(m.from, `Re: ${m.subject}`, `That's above what we pay elsewhere. Our original offer stands.\n\n${who}`, null, 'transit');
+}
+
 Object.assign(A, {
-  tsCap(d) { const l = locIn(S.sel), c = tsCfg(l); if (l) l.ts = { ...c, cap: clamp(c.cap + +d, 0, 10000) }; },
-  tsPrice(d) { const l = locIn(S.sel), c = tsCfg(l); if (l) l.ts = { ...c, price: d === 'market' ? tsMarket(l) : Math.max(.01, Math.round((c.price + +d) * 100) / 100) }; },
+  // "pop:key:delta" changes the open PoP (making it custom), "co:key:delta" the company policy
+  tsSet(arg) {
+    const [who, k, v] = arg.split(':'), l = who === 'pop' && locIn(S.sel);
+    if (who === 'pop' && !l) return;
+    const c = { ...(l ? tsCfg(l) : tsPolicy()) };
+    if (k === 'on') c.on = !c.on;
+    else if (k === 'keep') c.keep = clamp(c.keep + +v, 0, 90);
+    else c.pct = v === 'market' ? 100 : clamp(c.pct + +v, 50, 200);
+    if (l) l.ts = c; else S.tsell = c;
+  },
+  tsAuto(id) { const l = loc(+id); if (l) delete l.ts; },
 });

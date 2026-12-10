@@ -10,7 +10,7 @@ When you change any of them, run `node tools/simulate.js 730 dal` and `node tool
 
 ## Demand (`demand()`, per hour)
 ```
-0.2 × presence × (1 + Σ marketing adds) × (0.4 + rep/100) × (1 + 0.5 × stage) × panel sign-up mult × (1 + 0.1 × sales staff) × Σ catRate
+0.2 × presence × (1 + Σ marketing adds × ramp)^0.8 × (0.4 + rep/100) × (1 + 0.2 × stage) × panel sign-up mult × (1 + 0.1 × sales staff) × Σ catRate
 presence = 2 at Reseller (upstream marketplace), else webMult() × (domain ? 1 : 0.6); domain and website unlock at Rented Dedicated
 webMult() = builder design mult + Σ add-on adds + search rank × SEO_GAIN (see Website)
 catRate(k) = share_k × market demand_k × clamp((market price_k / your price_k)², 0.15, 3)   (0 if the plan is off)
@@ -154,11 +154,22 @@ Optics (both ends, per tier): $6k / $30k / $110k / $380k. Upgrade: wave $1,500 i
 Nothing is paid monthly until the cable is live (`cableTick()`, daily). A cable never uses IP transit units. Each end serves the other end's region at 90% of its reach,
 and borrows up to the cable's capacity of the other end's spare transit against outages, congestion and DDoS.
 
-## Selling transit (stage 4, `js/core/transit.js`)
-Tier 2 Carrier costs $750,000 and 5,000 customers. Each location has `l.ts = { cap, price }`: the most Gbps to sell and the price in $/Mbps/month (market `tsMarket` = $0.25 × transit index, max 3, × market transit multiplier).
-Daily, if cap and spare transit allow, a buyer of 1/2/5/10/20 Gbps signs with chance `0.25 × (price/market)^-2 (0.05-2) × (1 + quality/10) × facility sign`. Buyers pay `Gbps × 1000 × price` a month and leave each day with chance `1% × (price/market)^3`.
-A PoP without `l.ts` follows the company policy `S.tsell = { on, keep, pct }` (Transit tab): cap = `floor(bwCap × (1 − keep%) − own traffic)`, so it grows as you add transit, and price = `pct% × tsMarket`. Changing a PoP in the Sell tab gives it its own `l.ts`.
-Sold Gbps count in `bwUsed`, so they use your transit and can cause congestion. Loan limit $10M, DDoS 30 Gbps base.
+## Selling transit (stage 4, `js/core/transit.js`, data in `js/data/transit.js`)
+Tier 2 Carrier costs $750,000 and 5,000 customers. Loan limit $10M, DDoS 30 Gbps base.
+- **Price** in $/Mbps per month of commit: `tsMarket(l, gbps) = $0.30 × gbps^-0.35 × min(3, transit index) × market transit multiplier`, so 1G $0.30, 10G $0.13, 100G $0.07 at index 1.
+  Your list price is `pct% × tsMarket` (selling settings below). A buyer's price is fixed for the term.
+- **Buyers** (`S.tsales`, kinds in `TS_KINDS`): regional ISPs, hosting companies, enterprises/campuses, CDNs. Each commits to a port size on a 12/24/36-month term
+  and is billed at the 95th percentile: `max(commit, traffic) × 1000 × price`. Traffic starts at 15-85% of the commit (by kind) and grows 0.06% a day (~25%/year).
+  Only traffic counts in `bwUsed`, so commits can add up to more than your transit (overselling); congestion is the risk.
+- **Small buyers** (1-10 Gbps): each PoP, each day, chance `0.07 × interest × (pct/100)^-sensitivity`. Interest = market size (datacenters in the metro / 6, 0.3-1.5)
+  × building (hotel 1, own 0.9, green 0.35, budget 0.12) × paid carriers (0, 0.25, 0.7, 1 for 3+; ×1.2 with an IX port) × rep/70 (0.3-1.4) × (1 + 0.1 × sales staff).
+  Where selling is on they sign if their expected traffic fits under `bwCap × (1 − keep%) − bwUsed`; where it is off they send an Inbox request.
+- **Big buyers** (10-100 Gbps): Inbox offers at 85-100% of the market, chance `0.035 × min(1, best interest)` a day, needing spare transit for their traffic and 2-3 paid carriers.
+  Haggling asks +8%; price-hungry kinds (hosts, CDNs) accept less often and walk away more.
+- **SLA**: an outage, a DDoS that knocks the PoP offline or a congested day (`bwUsed > bwCap + cable spare`) credits every buyer there 10% of a month's bill.
+  3 breaches in one term end the contract at once (chronic outage clause).
+- **Renewal**: chance `stay × (price/market)^-sensitivity (max 1.15) × 0.7^breaches`, max 97% (ISP 0.88, host 0.72, enterprise 0.92, CDN 0.55). A buyer whose traffic passed 90% of the commit moves up a size. The new term uses your current list price.
+- **Selling settings** `{ on, keep, pct }`: the company policy `S.tsell` (Transit tab) or a PoP's own `l.ts` (Sell tab). keep = % of transit never sold (default 30), pct = price as % of the market (50-200).
 
 Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).
 
@@ -202,6 +213,7 @@ Every datacenter offers 6–10 reseller nodes and 6–10 dedicated models (`atSi
 ## Company costs
 - Staff per month: support $1,500 (~500 customers each), sysadmin $6,000, network engineer $8,000, sales $3,500.
 - Marketing per month: forum $100 (+30%), server lists $400 (+60%), Discord $600 (+80%), YouTube $2,500 (+150%), search $6,000 (+250%).
+  Each channel builds up linearly over 30 days (`MKT_RAMP`); the sum is raised to 0.8 (`MKT_OVERLAP`), because channels reach the same players: all five give ×4.6, not ×6.7.
 - Website: $300 (×2), $3,000 (×3.5), $15,000 (×5). Domains $12–70/yr (charged once).
 - DDoS, per location: $150 / $1,200 / $9,000 per month (absorbs 5 / 50 / 500 Gbps). Backups $0.03 or $0.08 per hosted GB per month.
 - Panels: open-source $300 setup; commercial $1,000 setup + $5/server/mo (×1.2 sign-ups).

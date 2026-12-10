@@ -82,7 +82,7 @@ const rackCap = l => ({ u: l.racks * 42, w: l.racks * rackKw(l) * 1000 });
 const trMo = (l, k) => CARRIERS[k].mo * city(l.city).tr * S.market.tr;
 const trUnits = l => Object.entries({ house: 1, ...l.tr }).filter(([, n]) => n > 0);
 // customer traffic plus bandwidth reserved by contracts
-const bwUsed = l => sum(custAt(l), c => c.ram) * GBPS_PER_GB + sum(S.contracts.filter(k => k.loc === l.id), k => k.gbps) + tsSold(l);
+const bwUsed = l => sum(custAt(l), c => c.ram) * GBPS_PER_GB + sum(S.contracts.filter(k => k.loc === l.id), k => k.gbps) + tsUse(l);
 const bwCap = (l, down = {}) => sum(trUnits(l), ([k, n]) => down[k] ? 0 : CARRIERS[k].gbps * n);
 const quality = l => sum(trUnits(l), ([k, n]) => CARRIERS[k].q * CARRIERS[k].gbps * n) / bwCap(l);
 // ---- distance (private cables live in js/core/cables.js) ----

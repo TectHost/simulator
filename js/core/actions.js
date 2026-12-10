@@ -142,6 +142,7 @@ const A = {
   haggle(id) {
     const m = findMail(id), d = m?.deal;
     if (d?.status !== 'open' || d.haggled) return;
+    if (d.tr) return tsHaggle(m);
     d.haggled = true;
     const who = m.from.split(' · ')[0];
     if (Math.random() < .35 + S.rep / 250) {
@@ -179,7 +180,7 @@ ${who}`);
       },
     });
   },
-  mkt(k) { S.mkt[k] = !S.mkt[k]; log(`${MKT[k].name} ${S.mkt[k] ? 'started' : 'stopped'}.`); },
+  mkt(k) { S.mkt[k] = S.mkt[k] ? false : day(); log(`${MKT[k].name} ${S.mkt[k] ? 'started' : 'stopped'}.`); },
   hire(k) { if (S.staff[k] < STAFF[k].max) { S.staff[k]++; log(`Hired: ${STAFF[k].name}.`); } },
   fire(k) { if (S.staff[k] > 0) S.staff[k]--; },
   // DDoS protection is bought per location (the one open in the map drawer)
