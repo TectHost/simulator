@@ -9,6 +9,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ## [Unreleased]
 
 ### Added
+- Salt Lake City is a new location in North America: cheap power ($0.08/kWh) and the cheapest space in the US, dry air for free cooling, transit a bit pricier than Dallas, 0.4% daily disaster chance (earthquakes on the Wasatch Fault). It has a QTX green campus, a LeaseNet budget colo and a local colo.
 - **Advancements** tab: 57 to unlock. 25 milestones, from opening your first location to hosting 5,000 customers, a $100,000 month, 2N redundancy, a location on every continent and selling IP transit. 32 harder challenges, such as 12 profitable months in a row, getting back to $50,000 after going broke, absorbing 10 DDoS attacks, a "Fortress" location (2N power, dual core switches, VESDA and in-house scrubbing), 5 live cables, a $1,000,000 revenue month and 10,000 customers. Each one shows the day you got it, and a toast plays when you unlock it. Existing saves unlock everything they already reached on the next day.
 
 ## [0.9.0] - 2026-12-10

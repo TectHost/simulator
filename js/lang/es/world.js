@@ -9,7 +9,7 @@ addLang('es', 'Español', {
     // cities
     'Cheap hydro power, Pacific cables': 'Hidroeléctrica barata, cables del Pacífico', 'Earthquake zone': 'Zona sísmica',
     'Huge West Coast player base, Pacific gateway': 'Muchísimos jugadores en la Costa Oeste, puerta al Pacífico', 'Pricey power, earthquakes': 'Electricidad cara, terremotos',
-    'Cheap power, central US': 'Electricidad barata, centro de EE. UU.', 'Cheap power, centre of the US fiber map': 'Electricidad barata, centro del mapa de fibra de EE. UU.', 'Tornadoes, fewer carriers': 'Tornados, menos operadores', 'Storms and grid strain': 'Tormentas y red eléctrica al límite',
+    'Cheap power, central US': 'Electricidad barata, centro de EE. UU.', 'Cheap power and land, dry air for free cooling': 'Electricidad y suelo baratos, aire seco para refrigeración gratis', 'Wasatch Fault earthquakes, smaller market': 'Terremotos de la falla de Wasatch, mercado más pequeño', 'Cheap power, centre of the US fiber map': 'Electricidad barata, centro del mapa de fibra de EE. UU.', 'Tornadoes, fewer carriers': 'Tornados, menos operadores', 'Storms and grid strain': 'Tormentas y red eléctrica al límite',
     'Central hub, good transit': 'Nodo central, buen tránsito', 'Cold winters, average prices': 'Inviernos fríos, precios medios',
     'Biggest DC hub on earth, transatlantic cables': 'El mayor nodo de datacenters del mundo, cables transatlánticos', 'Crowded, average power price': 'Saturado, electricidad a precio medio',
     'Cheap hydro power, free cooling': 'Hidroeléctrica barata, refrigeración gratis', 'Gateway to Latin America': 'Puerta a Latinoamérica', 'Hurricane season': 'Temporada de huracanes',
