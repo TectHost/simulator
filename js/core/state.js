@@ -94,7 +94,7 @@ function kmBetween(p, q) {
 
 // where the money comes from, by source (keys are shown as labels); tsRev = transit + IP space sold with it
 const revenues = () => ({ 'Hosting plans': sum(S.customers, c => c.ram * c.price), 'Transit sales': sum(S.locs, l => sum(tsBuyers(l), tsBill)),
-  'IPs sold with transit': sum(S.locs, l => sum(tsBuyers(l), tsIpBill)), 'Dedicated IPs': sum(S.customers, ipBill) + sum(S.contracts, kIps), 'IP leasing': ipLeaseRev() });
+  'Transit IPs': sum(S.locs, l => sum(tsBuyers(l), tsIpBill)), 'Dedicated IPs': sum(S.customers, ipBill) + sum(S.contracts, kIps), 'IP leasing': ipLeaseRev() });
 const monthlyRev = () => sum(Object.values(revenues()), x => x);
 
 const revAt = l => sum(custAt(l), c => c.ram * c.price) + tsRev(l) + ipRevAt(l);

@@ -69,9 +69,13 @@ test('transit buyers get IPv4 from own space and IPv6 from the registry, billed 
   assert.equal(g('v6Used()'), 4096);
   assert.match(g('VIEWS.transit()'), /IP space for transit buyers/);
   assert.match(g('VIEWS.transit()'), /v6 \/36/);
-  assert.ok(Math.abs(g("revenues()['Transit sales'] + revenues()['IPs sold with transit']") - g('tsRev(L)')) < 1e-9);
+  assert.ok(Math.abs(g("revenues()['Transit sales'] + revenues()['Transit IPs']") - g('tsRev(L)')) < 1e-9);
   assert.match(g('VIEWS.dash()'), /Transit sales/, 'the dashboard shows transit income on its own line');
   assert.match(g('VIEWS.finance()'), /Transit sales/);
+  g("var lb = addBlock({ src: 'own', prov: 'wait', rir: 'ripe', size: 256 }); ipdLet(lb, 'isp', 'Y Net', .45, 3)");
+  const pops = g('popCards()');
+  assert.match(pops, /Transit sales[\s\S]*Company-wide[\s\S]*IP leasing/, 'transit in its location, leasing company-wide');
+  assert.ok(pops.includes(`Total profit <b class="${g('monthlyRev() >= monthlyCosts()') ? 'good' : 'bad'}">${g('money(monthlyRev() - monthlyCosts())')}/mo`), 'the cards add up');
   g("S.tsip = { v4: .8, v6: 0 }; A.tsipSet('v6:5'); A.tsipSet('v4:market')");
   assert.equal(g('tsipPolicy().v6'), 5);
   g("var s2 = tsAdd(L, 'isp', 'Y Net', 10, .1, 12, .5)");

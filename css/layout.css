@@ -204,4 +204,4 @@ button.tag.bought:hover { color: var(--red); border-color: var(--red); }
 .popcard h3 { display: flex; justify-content: space-between; gap: 8px; }
 .popcard h4 { display: flex; justify-content: space-between; margin: 14px 0 4px; font: 400 12px 'Silkscreen', monospace; color: var(--mute); }
 .popcard .kv td:first-child, .popcard .kv td:nth-child(2) { white-space: nowrap; } .popcard .kv td:nth-child(2) { text-align: right; }
-.popcard .kv td:last-child { width: 40%; }
+.popcard .kv td:last-child { width: 40%; min-width: 90px; }
