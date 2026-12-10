@@ -32,8 +32,8 @@ js/ui/relocate.js       moving a location to another datacenter in the same city
 js/ui/tutorial.js       first-visit tutorial box (skippable), progress in localStorage "mchost-tut"
 js/ui/servers.js        Servers tab (offers left, fleet panel right) and the server builder
 js/ui/used.js           BidBay section of the Servers tab, broken/repairing status of a fleet server
-js/ui/ips.js            IP addresses page: IPv4 per location, provider IPs and IPv6, the dedicated IP add-on, your blocks
-js/ui/ipmarket.js       IP addresses page: registries and the IPv4 market
+js/ui/ips.js            IP addresses page (folding sections): IPv4 per location, provider IPs and IPv6, your blocks, the dedicated IP add-on, leasing desk
+js/ui/ipmarket.js       IP market page: steps to your own IPv4, registries and AS number, leasing and buying IPv4
 js/ui/ipdesk.js         leasing desk card, IP space card (Transit tab), Inbox box for lease requests
 js/ui/customers.js      Customers tab: filter by location (custLoc), kick a walk-in customer (A.kick, contract clients excluded)
 js/ui/fx.js             renderStats (date, unread badges), balance tween, pop, toast(html, kind)

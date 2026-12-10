@@ -1,5 +1,6 @@
-// IP addresses page (Infrastructure, Colocation and later): IPv4 per location, provider IPs and IPv6 for one location,
-// the dedicated IP add-on and your blocks. Registries and the market: js/ui/ipmarket.js. Logic: js/core/ips.js, js/core/ipmarket.js.
+// IP addresses page (Infrastructure, Colocation and later): what you have and use. Folding sections (foldSec, js/ui/servers.js):
+// IPv4 per location, provider IPs and IPv6 for one location, your blocks, the dedicated IP add-on and the leasing desk.
+// Getting more space (registries, ASN, the market) is its own page, IP market: js/ui/ipmarket.js. Logic: js/core/ips.js, js/core/ipmarket.js.
 const pfxOf = n => `/${PL(n)}`;
 const blockSrc = b => b.src === 'pa' ? `${b.prov === 'house' ? FAC[b.fac]?.name ?? 'Datacenter' : CARRIERS[b.prov].name} (provider)`
   : b.src === 'lease' ? `${LESSORS[b.prov].name} (lease)` : b.prov === 'wait' ? 'Waiting list' : `Bought via ${BROKERS[b.prov].name}`;
@@ -7,9 +8,15 @@ const blockSrc = b => b.src === 'pa' ? `${b.prov === 'house' ? FAC[b.fac]?.name 
 VIEWS.ips = function () {
   if (S.stage < IP_STAGE) return `<div class="grid">${locked('IP addresses', IP_STAGE)}</div>`;
   if (!S.locs.length) return '<p class="muted">Open a location first.</p>';
-  return `<p class="muted">Your own servers need an IPv4 address each, and so do dedicated IPs and contract clients. IPv4 ran out years ago: rent it from a provider,
-    lease it, or join a registry and buy it on the transfer market. IPv6 is plentiful but still comes in blocks.</p>
-    <div class="grid">${ipLocCard()}${addonCard()}</div>${ipOrderCard(ipAtLoc())}${blocksCard()}${ipdCard()}${rirCard()}${ipMarketCards()}`;
+  const l = ipAtLoc(), u = ipUsedBy(), used = sum(S.locs, x => u.get(x.id) || 0), cap = sum(S.locs, ipCap), full = S.locs.filter(x => (u.get(x.id) || 0) >= ipCap(x)).length;
+  const own = S.ipb.filter(b => b.src !== 'pa'), let_ = S.ipb.filter(b => b.out).length, a = S.ipAddon;
+  return `<p class="muted">Every server you build, dedicated IP and contract client takes one IPv4 address. Provider IPs (Order IPs below) are the fastest way
+    to get more. Your own or leased blocks cost less per IP but need a registry and an AS number. ${btn('go', 'ipmkt', 'IP market')}</p>
+    ${foldSec('ip-use', 'IPv4 by location', `${used} of ${cap} used${full ? ` · <span class="t3">${full} full</span>` : ''}`, ipLocCard())}
+    ${foldSec('ip-order', `Order IPs in ${city(l.city).name}`, bgp(l) ? 'BGP ready' : 'provider IPs and IPv6', ipOrderCard(l))}
+    ${foldSec('ip-blocks', 'Your IPv4 blocks', `${S.ipb.length} block(s) · ${own.length} own or leased`, blocksCard())}
+    ${foldSec('ip-addon', 'Dedicated IP add-on', a.on ? `on · ${money(sum(S.customers, ipBill) + sum(S.contracts, kIps))}/mo` : 'off', addonCard())}
+    ${foldSec('ip-desk', 'Leasing desk', `${let_} leased · ${money(ipLeaseRev())}/mo`, ipdCard())}`;
 };
 
 function ipLocCard() {
@@ -19,7 +26,7 @@ function ipLocCard() {
     return `<tr><td>${city(l.city).name}</td><td>${cap}</td><td class="${used > cap ? 'bad' : ''}">${used}</td><td>${Math.max(0, cap - used)}</td><td>${bar(cap ? used / cap : used ? 1 : 0)}</td>
       <td>${v6Ok(l) ? `${v6Cap(l).toLocaleString()} /64` : '<span class="muted">None</span>'}</td><td>${btn('ipAt', l.id, l === at ? 'Selected' : 'Manage', l !== at, l === at ? 'on' : '')}</td></tr>`;
   }).join('');
-  return `<div class="card wide"><h3>IPv4 by location</h3><table class="tight"><tr><th>Location</th><th>Usable</th><th>Used</th><th>Free</th><th></th><th>IPv6</th><th></th></tr>${rows}</table></div>`;
+  return `<div class="card"><p class="muted">Pick a location to order IPs for it.</p><table class="tight"><tr><th>Location</th><th>Usable</th><th>Used</th><th>Free</th><th></th><th>IPv6</th><th></th></tr>${rows}</table></div>`;
 }
 
 function ipOrderCard(l) {
@@ -27,11 +34,11 @@ function ipOrderCard(l) {
   const kc = sum(S.contracts.filter(k => k.loc === l.id), k => k.ips || 0), cap = ipCap(l);
   const rows = offers.map(o => `<tr><td>${o.name}</td><td>$${o.per.toFixed(2)}/IP</td><td>${o.held} / ${o.max}</td>
     <td>${o.sizes.map(n => btn('ipPa', `${o.prov},${n}`, `${pfxOf(n)} ${money(n * o.per)}/mo`, paOk(o, n))).join(' ')}</td></tr>`).join('');
-  const why = !S.asn ? 'needs your own AS number (from a registry below)' : !asnReady() ? `AS${S.asn.n} is ready on day ${S.asn.ready}` : 'needs a paid carrier here';
+  const why = !S.asn ? 'needs your own AS number (IP market page)' : !asnReady() ? `AS${S.asn.n} is ready on day ${S.asn.ready}` : 'needs a paid carrier here';
   const v6 = [btn('v6', 'house', `${FAC[l.fac].name}: /56, ${V6.house} /64s`, true, l.v6?.src === 'house' ? 'on' : ''),
     ...Object.keys(l.tr).filter(k => l.tr[k] > 0).map(k => btn('v6', `carrier,${k}`, `${CARRIERS[k].name}: /48`, true, l.v6?.prov === k ? 'on' : '')),
     ...Object.keys(S.rir).map(k => btn('v6', `own,${k}`, `Your ${RIRS[k].name} /32: a /48`, bgp(l), l.v6?.src === 'own' && l.v6.prov === k ? 'on' : ''))].join(' ');
-  return `<h2>Order IPs in ${city(l.city).name}</h2><div class="card">
+  return `<div class="card">
     <table class="kv"><tr><td>IPv4 used</td><td>${own} own server(s) · ${ded} dedicated IP(s) · ${kc} for contracts</td></tr>
     <tr><td>IPv4 usable</td><td>${cap}${ipIncl(l) ? ` (${ipIncl(l)} included with your racks)` : ''}</td></tr>
     <tr><td>BGP</td><td>${bgp(l) ? '<b class="good">Ready:</b> your own and leased blocks can be announced here' : `<span class="bad">Not ready:</span> ${why}`}</td></tr></table>
@@ -44,7 +51,7 @@ function ipOrderCard(l) {
 
 function addonCard() {
   const a = S.ipAddon, paying = S.customers.filter(c => c.ip && c.ipp).length, net = S.customers.filter(c => c.ip && !c.ipp).length;
-  return `<div class="card"><h3>Dedicated IP add-on</h3><p class="muted">Game servers share an IP and get a port. A dedicated IPv4 lets players join without the port.
+  return `<div class="card"><p class="muted">Game servers share an IP and get a port. A dedicated IPv4 lets players join without the port.
     Only servers on your own hardware can have one. Networks plans always need one, included in the plan.</p>
     <table class="kv"><tr><td>Selling</td><td>${a.on ? '<b class="good">On</b>' : '<b class="bad">Off</b>'} ${btn('ipAddon', 'on', a.on ? 'Stop selling' : 'Sell the add-on', true, a.on ? '' : 'primary')}</td></tr>
     <tr><td>Price</td><td>$${a.price.toFixed(2)}/mo ${btn('ipAddon', '-0.25', '-', a.price > .5)}${btn('ipAddon', '0.25', '+', a.price < 15)}${btn('ipAddon', 'market', 'Market')}</td></tr>
@@ -82,6 +89,6 @@ function blocksCard() {
   const { items, bar: pg } = paged('ipb', cheapest(S.ipb, b => b.mo || 0), 20);
   const rows = items.map(b => `<tr><td translate="no">${b.pfx}</td><td>${IP_USABLE(b.size).toLocaleString()}</td><td>${blockSrc(b)}</td><td>${RIRS[b.rir]?.name ?? '-'}</td>
     <td>${blockState(b)}</td><td>${b.mo ? `${money(b.mo)}/mo` : '-'}</td><td>${blockActs(b)}</td></tr>`).join('');
-  return `<h2>Your IPv4 blocks</h2>${S.ipb.length ? `${pg}<table class="tight"><tr><th>Prefix</th><th>Usable</th><th>Source</th><th>Registry</th><th>Status</th><th>Cost</th><th></th></tr>${rows}</table>${pg}`
-    : '<p class="muted">None yet: your racks include a /29 (5 usable). Order provider IPs above, or lease or buy blocks below.</p>'}`;
+  return `${S.ipb.length ? `${pg}<table class="tight"><tr><th>Prefix</th><th>Usable</th><th>Source</th><th>Registry</th><th>Status</th><th>Cost</th><th></th></tr>${rows}</table>${pg}`
+    : '<p class="muted">None yet: your racks include a /29 (5 usable). Order provider IPs above, or lease or buy blocks on the IP market page.</p>'}`;
 }

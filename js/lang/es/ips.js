@@ -1,13 +1,24 @@
 // Spanish: IP addresses (provider IPs, registries, the IPv4 market, the dedicated IP add-on). Format: see js/core/i18n.js.
 addLang('es', 'Español', {
   exact: {
+    'Every server you build, dedicated IP and contract client takes one IPv4 address. Provider IPs (Order IPs below) are the fastest way to get more. Your own or leased blocks cost less per IP but need a registry and an AS number.':
+      'Cada servidor que montas, IP dedicada y cliente con contrato usa una dirección IPv4. Las IP del proveedor (Pedir IP, abajo) son la forma más rápida de conseguir más. Los bloques propios o arrendados cuestan menos por IP, pero necesitan un registro y un número AS.',
+    'IP market': 'Mercado IP', 'Pick a location to order IPs for it.': 'Elige una ubicación para pedir IP para ella.', 'BGP ready': 'BGP listo', 'provider IPs and IPv6': 'IP del proveedor e IPv6',
+    'needs your own AS number (IP market page)': 'necesita tu propio número AS (página Mercado IP)',
+    'None yet: your racks include a /29 (5 usable). Order provider IPs above, or lease or buy blocks on the IP market page.': 'Aún ninguno: tus racks incluyen un /29 (5 utilizables). Pide IP al proveedor arriba, o arrienda o compra bloques en la página Mercado IP.',
+    'Your own IPv4': 'Tus propias IPv4', 'Done': 'Hecho', 'To do': 'Por hacer', 'Pending': 'En curso', 'not a member': 'sin membresía', 'no AS number': 'sin número AS', 'listings tomorrow': 'ofertas mañana', 'off': 'apagado',
+    'Join a registry (below). Buying needs the block\'s registry; leasing works with any.': 'Únete a un registro (abajo). Para comprar necesitas el registro del bloque; para arrendar vale cualquiera.',
+    'Request an AS number from your registry (3-10 days).': 'Pide un número AS a tu registro (3-10 días).',
+    'Pay an IP transit carrier at a location: with your AS number, that gives BGP there.': 'Paga a un operador de tránsito IP en una ubicación: con tu número AS, eso te da BGP allí.',
+    'Lease or buy a block (below).': 'Arrienda o compra un bloque (abajo).',
+    'Announce it at a location with BGP: "Announce..." in Your IPv4 blocks.': 'Anúncialo en una ubicación con BGP: "Anunciar..." en Tus bloques IPv4.',
+    'Registries and AS number': 'Registros y número AS', 'Lease IPv4': 'Arrendar IPv4', 'Buy IPv4': 'Comprar IPv4',
+    'Blocklisted ranges are cheaper but cost reputation while you use them, until a delisting request works.': 'Los rangos en listas negras son más baratos pero cuestan reputación mientras los usas, hasta que funcione una petición de retirada.',
     'IP addresses': 'Direcciones IP', 'IP registries': 'Registros IP', 'IP add-ons': 'Extras de IP', 'IPv4 by location': 'IPv4 por ubicación',
-    'Your own servers need an IPv4 address each, and so do dedicated IPs and contract clients. IPv4 ran out years ago: rent it from a provider, lease it, or join a registry and buy it on the transfer market. IPv6 is plentiful but still comes in blocks.':
-      'Cada servidor propio necesita una dirección IPv4, igual que las IP dedicadas y los clientes con contrato. Las IPv4 se agotaron hace años: alquílalas a un proveedor, arriéndalas, o únete a un registro y cómpralas en el mercado de transferencias. Las IPv6 abundan, pero también vienen en bloques.',
     'Usable': 'Utilizables', 'Used': 'Usadas', 'Free': 'Libres', 'Selected': 'Seleccionada', 'Manage': 'Gestionar',
     'IPv4 used': 'IPv4 usadas', 'IPv4 usable': 'IPv4 utilizables', 'Ready:': 'Listo:', 'Not ready:': 'No listo:',
     'your own and leased blocks can be announced here': 'aquí puedes anunciar tus bloques propios y arrendados',
-    'needs your own AS number (from a registry below)': 'necesita tu propio número AS (de un registro de abajo)', 'needs a paid carrier here': 'necesita un operador de pago aquí',
+    'needs a paid carrier here': 'necesita un operador de pago aquí',
     'Provider IPs': 'IP del proveedor', 'Provider': 'Proveedor', 'Have / max': 'Tienes / máx.', 'Datacenter': 'Centro de datos',
     'Dedicated IP add-on': 'Extra de IP dedicada', 'Sell the add-on': 'Vender el extra', 'Selling': 'Venta',
     'Game servers share an IP and get a port. A dedicated IPv4 lets players join without the port. Only servers on your own hardware can have one. Networks plans always need one, included in the plan.':
@@ -15,13 +26,12 @@ addLang('es', 'Español', {
     'Not announced': 'Sin anunciar', 'On spam blocklists': 'En listas negras de spam', 'Return': 'Devolver', 'Announce...': 'Anunciar...', 'End lease': 'Terminar arriendo',
     'Stop leasing': 'Dejar de arrendar', 'Lease out': 'Arrendar a otros', 'Split': 'Dividir', 'Your IPv4 blocks': 'Tus bloques IPv4', 'Prefix': 'Prefijo', 'Source': 'Origen',
     'Registry': 'Registro', 'Waiting list': 'Lista de espera',
-    'None yet: your racks include a /29 (5 usable). Order provider IPs above, or lease or buy blocks below.': 'Aún ninguno: tus racks incluyen un /29 (5 utilizables). Pide IP al proveedor arriba, o arrienda o compra bloques abajo.',
-    'Registries': 'Registros', 'Region': 'Región', 'Join': 'Unirse', 'Fee': 'Cuota', 'Member': 'Miembro', 'Not a member': 'No eres miembro', 'Leave': 'Salir',
+    'Region': 'Región', 'Join': 'Unirse', 'Fee': 'Cuota', 'Member': 'Miembro', 'Not a member': 'No eres miembro', 'Leave': 'Salir',
     'Not eligible': 'No elegible', 'AS number': 'Número AS', 'Join a registry first.': 'Únete primero a un registro.',
     'Members (LIRs) can hold IPv4 bought on the market, get an AS number to announce their own and leased blocks over BGP, and get an IPv6 /32 for free. You can hold blocks from any registry you are a member of. Waiting lists give a newcomer one small block after a long wait, and that block can\'t be sold for years. ARIN bills by how much you hold there.':
       'Los miembros (LIR) pueden tener IPv4 compradas en el mercado, obtener un número AS para anunciar por BGP sus bloques propios y arrendados, y reciben gratis un /32 IPv6. Puedes tener bloques de cualquier registro del que seas miembro. Las listas de espera dan a un recién llegado un bloque pequeño tras una larga espera, y ese bloque no se puede vender en años. ARIN cobra según lo que tengas allí.',
-    'IPv4 market': 'Mercado IPv4', 'The first listings arrive tomorrow.': 'Las primeras ofertas llegan mañana.', 'Blocklisted': 'En lista negra',
-    'Buy (transfer)': 'Comprar (transferencia)', 'Broker': 'Intermediario', 'Lessor': 'Arrendador', 'Minimum': 'Mínimo', 'Lease': 'Arrendar', 'Block': 'Bloque',
+    'The first listings arrive tomorrow.': 'Las primeras ofertas llegan mañana.', 'Blocklisted': 'En lista negra',
+    'Broker': 'Intermediario', 'Lessor': 'Arrendador', 'Minimum': 'Mínimo', 'Lease': 'Arrendar', 'Block': 'Bloque',
     'Sold out until the next listings.': 'Agotado hasta las próximas ofertas.',
     'Paid now, yours once the registry transfer is done (2-8 weeks). You need to be a member of the block\'s registry.': 'Se paga ahora y es tuyo cuando el registro completa la transferencia (2-8 semanas). Debes ser miembro del registro del bloque.',
     'No registry membership needed, but announcing the block needs your own AS number. First month paid up front.': 'No hace falta ser miembro de un registro, pero para anunciar el bloque necesitas tu propio número AS. El primer mes se paga por adelantado.',
@@ -38,6 +48,11 @@ addLang('es', 'Español', {
     'Unused blocks were reclaimed and brokers have more supply. IPv4 prices dip.': 'Se recuperaron bloques sin usar y los intermediarios tienen más oferta. Bajan los precios de IPv4.',
   },
   pat: {
+    'IPv4 ran out years ago. Provider IPs on the IP addresses page are quick but cost the most per IP; here you lease or buy your own blocks. IPv4 index {#}% · about {#}/IP to buy a /{#}.':
+      'Las IPv4 se agotaron hace años. Las IP del proveedor, en la página Direcciones IP, son rápidas pero las más caras por IP; aquí arriendas o compras tus propios bloques. Índice IPv4 {0}% · unos {1}/IP por comprar un /{2}.',
+    '{#} of {#} used': '{0} de {1} usadas', '{#} full': '{0} llenas', '{#} block(s) · {#} own or leased': '{0} bloque(s) · {1} propios o arrendados',
+    'on · {#}/mo': 'activo · {0}/mes', '{#} leased · {#}/mo': '{0} arrendados · {1}/mes', 'member of {#}': 'miembro de {0}',
+    '{#} offer(s) · new on day {#}': '{0} oferta(s) · nuevas el día {1}', '{#} listing(s) · new on day {#}': '{0} anuncio(s) · nuevos el día {1}',
     '{#} own server(s) · {#} dedicated IP(s) · {#} for contracts': '{0} servidor(es) propio(s) · {1} IP dedicada(s) · {2} para contratos',
     '{#} ({#} included with your racks)': '{0} ({1} incluidas con tus racks)', 'AS{#} is ready on day {#}': 'AS{0} estará listo el día {1}',
     'Rented by the month from the datacenter or from a carrier you pay here. They only work with that provider: drop the carrier or move out and they go back. Providers assign more only once {#}% of what you have here is in use (now {#}%).':
@@ -55,8 +70,6 @@ addLang('es', 'Español', {
     'Sell ~{#}': 'Vender ~{0}', 'Request delisting {#}': 'Pedir retirada de listas {0}', 'Day {#}': 'Día {0}', 'Join for a /{#}': 'Apuntarse para un /{0}',
     '{#}/yr': '{0}/año', 'from {}, ready on day {#}': 'de {0}, listo el día {1}', 'from {}': 'de {0}', 'Request from {}': 'Pedir a {0}', 'Needs {}': 'Requiere {0}',
     '{} (+{#}%)': '{0} (+{1}%)',
-    'IPv4 index {#}% · about {#}/IP for a /{#} · new listings on day {#}. Blocklisted ranges are cheaper but cost reputation while you use them, until a delisting request works.':
-      'Índice IPv4 {0}% · unos {1}/IP por un /{2} · nuevas ofertas el día {3}. Los rangos en listas negras son más baratos pero cuestan reputación mientras los usas, hasta que funcione una petición de retirada.',
     '{#} free here, the server takes {#}': '{0} libres aquí, el servidor usa {1}', '{#} free IPv4 addresses: you have {#}': '{0} direcciones IPv4 libres: tienes {1}',
     '- {#} dedicated IPv4 addresses, at {#} each per month': '- {0} direcciones IPv4 dedicadas, a {1} cada una al mes', 'IPv4 prices {}': 'Precios de IPv4 {0}',
     '{}: {} assigned {} ({#} usable IPv4) for {#}/mo.': '{0}: {1} asignó {2} ({3} IPv4 utilizables) por {4}/mes.',

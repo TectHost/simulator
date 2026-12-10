@@ -6,7 +6,7 @@ function ipdCard() {
   const rows = items.map(b => `<tr><td translate="no">${b.pfx}</td><td>${b.out.name}</td><td>${IPD_KINDS[b.out.kind].name}</td><td>$${b.out.per.toFixed(3)}/IP</td>
     <td class="good">${money(b.out.mo)}/mo</td><td>day ${b.out.until}${b.rent ? '' : ' <span class="muted">(not renewed)</span>'}</td>
     <td>${b.dirty ? `<span class="bad">Blocklisted</span> ${btn('ipdEvict', b.id, 'Evict (abuse clause)')}` : '<span class="muted">Clean</span>'}</td></tr>`).join('');
-  return `<h2>Leasing desk</h2><div class="card"><p class="muted">Lease your own blocks to other networks: hosts, ISPs, SaaS and VPN providers announce them from their own network.
+  return `<div class="card"><p class="muted">Lease your own blocks to other networks: hosts, ISPs, SaaS and VPN providers announce them from their own network.
     Mark a block with "Offer for lease" in Your IPv4 blocks. Tenants sign 1-12 month leases and renew if your price is fair; a /22 or bigger always comes as an offer in the Inbox.
     Some tenants abuse their space: VPN and proxy providers pay more but get blocks blocklisted most.</p>
     <table class="kv"><tr><td>Small leases</td><td>${P.on ? '<b class="good">Sign by themselves</b>' : '<b class="bad">Tenants ask in the Inbox</b>'}
