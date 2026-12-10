@@ -157,6 +157,7 @@ and borrows up to the cable's capacity of the other end's spare transit against 
 ## Selling transit (stage 4, `js/core/transit.js`)
 Tier 2 Carrier costs $750,000 and 5,000 customers. Each location has `l.ts = { cap, price }`: the most Gbps to sell and the price in $/Mbps/month (market `tsMarket` = $0.25 × transit index, max 3, × market transit multiplier).
 Daily, if cap and spare transit allow, a buyer of 1/2/5/10/20 Gbps signs with chance `0.25 × (price/market)^-2 (0.05-2) × (1 + quality/10) × facility sign`. Buyers pay `Gbps × 1000 × price` a month and leave each day with chance `1% × (price/market)^3`.
+A PoP without `l.ts` follows the company policy `S.tsell = { on, keep, pct }` (Transit tab): cap = `floor(bwCap × (1 − keep%) − own traffic)`, so it grows as you add transit, and price = `pct% × tsMarket`. Changing a PoP in the Sell tab gives it its own `l.ts`.
 Sold Gbps count in `bwUsed`, so they use your transit and can cause congestion. Loan limit $10M, DDoS 30 Gbps base.
 
 Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).

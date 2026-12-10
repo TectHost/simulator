@@ -5,6 +5,7 @@ function sellPane(l) {
   const rows = S.tsales.filter(s => s.loc === l.id).map(s => `<tr><td>${s.name}</td><td>${s.gbps} Gbps</td><td>${money(s.gbps * 1000 * c.price)}/mo</td></tr>`).join('');
   return `<h2>Sell IP transit</h2><p class="muted">Carriers and ISPs buy transit from you at ${city(l.city).name}. Every Gbps you sell uses your own transit here, so keep room for your servers.
     Price over the market and buyers stay away or leave.</p>
+    <p>${l.ts ? `Custom settings at this PoP. ${btn('tsAuto', l.id, 'Use the company policy')}` : `Follows the company policy on the Transit tab${tsPolicy().on ? '' : ', where selling is off'}. Changing a value here makes it custom.`}</p>
     <table class="kv"><tr><td>Sell up to</td><td>${c.cap} Gbps ${btn('tsCap', '-10', '-10', c.cap > 0)}${btn('tsCap', '-1', '-1', c.cap > 0)}${btn('tsCap', '1', '+1')}${btn('tsCap', '10', '+10')}</td></tr>
     <tr><td>Your price</td><td>$${c.price.toFixed(2)}/Mbps ${btn('tsPrice', '-.01', '-')}${btn('tsPrice', '.01', '+')}${btn('tsPrice', 'market', 'Market')}</td></tr>
     <tr><td>Market price</td><td>$${mk.toFixed(2)}/Mbps · you pay ~$${(cost / 1000).toFixed(2)}/Mbps</td></tr>

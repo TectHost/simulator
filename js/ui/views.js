@@ -134,6 +134,7 @@ const VIEWS = {
       <h2>Announcements</h2>${items || '<p class="muted">No announcements yet.</p>'}`;
   },
 
+  transit: tsalesView,
   adv() {
     const n = Object.keys(S.adv).length, card = a => S.adv[a.id] ? `<div class="card adv-on"><h3>${a.name}</h3>${a.desc}<br><span class="muted">Day ${S.adv[a.id]}</span></div>`
       : `<div class="card locked"><h3>${a.name}</h3>${a.desc}</div>`;
