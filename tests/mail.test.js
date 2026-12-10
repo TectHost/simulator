@@ -145,5 +145,12 @@ test('the account manager signs offers that meet every requirement and leaves th
   assert.equal(g('ok.read'), true, 'what he signs does not count as unread');
   assert.equal(g('bad.read'), false);
   assert.equal(g('S.mail.filter(m => !m.read).length'), 1, 'only the offer he left raises the Inbox badge');
-  assert.equal(g('S.contracts.length'), 1);
+  // a new offer he can sign: handled on arrival, with no "New email" or "Contract signed" toast
+  g(`A.rent('r9'); A.sel('dal'); A.tr(FAC[S.locs[0].fac].carriers[0] + ',1'); var toasted = []; toast = h => toasted.push(h); var now = mail('C', 'Hosting request', 'x', ${deal()})`);
+  assert.equal(g('now.deal.status'), 'won');
+  assert.equal(g('now.read'), true);
+  assert.equal(g('toasted.length'), 0);
+  g(`mail('D', 'Hosting request', 'x', ${deal(', ddos: 2')})`);
+  assert.equal(g('toasted.length'), 1, 'one he cannot sign still announces itself');
+  assert.equal(g('S.contracts.length'), 2);
 });

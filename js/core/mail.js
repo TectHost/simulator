@@ -6,10 +6,13 @@ const MAIL_KEY = 'mchost-mail-off', mailOff = JSON.parse(localStorage.getItem(MA
 // kind: a MAIL_KINDS key, or none for mail that always arrives
 function mail(from, subject, body, deal, kind) {
   if (mailOff[kind]) return;
-  S.mail.unshift({ id: S.nid++, day: day(), from, subject, body, deal, read: false });
+  // an offer the account manager can sign right away arrives already handled: read, signed, and without any toast
+  const auto = !!deal && S.staff.acct > 0 && deal.status === 'open' && dealCheck(deal).ok;
+  S.mail.unshift({ id: S.nid++, day: day(), from, subject, body, deal, read: auto });
   S.mail.length = Math.min(S.mail.length, 60);
-  toast(`New email: <b>${subject}</b>`, 'mail');
-  return S.mail[0];
+  const m = S.mail[0];
+  if (auto) signContract(deal, undefined, true); else toast(`New email: <b>${subject}</b>`, 'mail');
+  return m;
 }
 // mail the Clear buttons may delete: read (or unread) mail, never an offer still waiting for a reply
 const canClear = (m, unread = false) => m.read !== unread && m.deal?.status !== 'open';
@@ -73,9 +76,10 @@ function dealCheck(d, loc) {
   return best || { ok: false, rows: [['Open a location first', false]] };
 }
 
-function signContract(d, loc) {
-  if (d.tr) return tsSign(d);
-  if (d.ipl) return ipdSign(d);
+// quiet: signed by the account manager, no toast (it still goes in the Log)
+function signContract(d, loc, quiet) {
+  if (d.tr) return tsSign(d, quiet);
+  if (d.ipl) return ipdSign(d, quiet);
   const l = dealCheck(d, loc).loc, cid = S.nid++;
   let left = d.ram;
   for (const s of srvAt(l).filter(s => intake(s) && fits(s, d.cat)).sort((a, b) => (b.ram - b.used) - (a.ram - a.used))) {
@@ -88,7 +92,7 @@ function signContract(d, loc) {
   S.contracts.push({ id: cid, client: d.client, cat: d.cat, ram: d.ram, price: d.price, gbps: d.gbps, loc: l.id, months: d.months, until: day() + d.months * 30, ips: d.ips || 0, ipp: d.ipp || 0 });
   d.status = 'won';
   log(`<span class="good">Contract signed:</span> ${d.client}, ${d.ram} GB for ${d.months} months.`);
-  toast(`Contract signed with <b>${d.client}</b> · ${money(d.ram * d.price)}/mo`, 'coin');
+  if (!quiet) toast(`Contract signed with <b>${d.client}</b> · ${money(d.ram * d.price)}/mo`, 'coin');
 }
 
 // paid once to end a contract early: EXIT_FEE of the months left (whole days count)
@@ -120,7 +124,7 @@ function dailyMail() {
 // What he answers counts as read, so it adds nothing to the Inbox badge
 function autoSign() {
   if (!S.staff.acct) return;
-  for (const m of S.mail) if (m.deal?.status === 'open' && dealCheck(m.deal).ok) { signContract(m.deal); m.read = true; }
+  for (const m of S.mail) if (m.deal?.status === 'open' && dealCheck(m.deal).ok) { signContract(m.deal, undefined, true); m.read = true; }
 }
 
 // an incident at a location breaks the SLA of contracts hosted there: 10% monthly credit

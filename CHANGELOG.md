@@ -26,7 +26,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 - Selling IP transit at the market price no longer loses money on big buyers. The local market never prices transit below what the cheapest carrier in that building costs plus 15%, so a 100 Gbps CDN in a Dallas carrier hotel now pays about $20,700/mo instead of $5,400 (it used to cost you about $7,900/mo). The 3× cap on a city's transit index is gone, so Seoul (×6) and Mumbai (×5) prices follow their expensive transit.
 - The Sell tab shows the estimated **profit per buyer** at 1, 10, 40 and 100 Gbps (green or red), after transit and the router port, and every transit offer in the Inbox shows its estimated profit.
 - New transit setting: the **biggest commit that signs by itself** (1-100 Gbps). Bigger buyers ask in the Inbox instead, so you can check the profit before you accept.
-- Offers the **Account manager** signs for you are marked as read, so they no longer add to the red Inbox count in the navigation. Offers he leaves for you still do.
+- Offers the **Account manager** signs for you arrive already handled: marked as read (no red Inbox count) and without the "New email" or "Contract signed" toasts. They still show in the Inbox and the Log. Offers he leaves for you still announce themselves.
 - Saves with servers you built get enough datacenter IPs for them, so nothing stops working. New costs show up as **IP addresses** (per location) and **IP registries** (company-wide).
 
 ## [0.10.0] - 2026-12-10

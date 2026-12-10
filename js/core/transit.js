@@ -131,14 +131,14 @@ function tsDealCheck(d) {
     [`Optional: an IPv6 /${v6Len(d.v6)} from your registry space: ${v6Free().toLocaleString()} /48s free`, v6Free() >= d.v6, true]);
   return { loc: l, rows, ok: rows.every(r => r[1] || r[2]) };
 }
-function tsSign(d) {
+function tsSign(d, quiet) {
   const l = locIn(d.city);
   const s = tsAdd(l, d.kind, d.client, d.gbps, d.price, d.months, d.use);
   if (d.v4 && bgp(l) && ownFree4(l) >= d.v4) Object.assign(s, { v4: d.v4, v4p: d.v4p });
   if (d.v6 && v6Free() >= d.v6) Object.assign(s, { v6: d.v6, v6p: d.v6p });
   d.status = 'won';
   log(`<span class="good">Transit contract signed:</span> ${d.client}, ${d.gbps} Gbps in ${city(l.city).name} for ${d.months} months.`);
-  toast(`Transit contract with <b>${d.client}</b> · ${money(d.gbps * 1000 * d.price)}/mo`, 'coin');
+  if (!quiet) toast(`Transit contract with <b>${d.client}</b> · ${money(d.gbps * 1000 * d.price)}/mo`, 'coin');
 }
 
 // saves from before contracts: a cap and a $/Mbps per PoP, buyers with no term. They keep their price on 12-month terms already running.

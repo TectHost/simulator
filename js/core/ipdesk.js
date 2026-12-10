@@ -59,12 +59,12 @@ function ipdDealCheck(d) {
   const b = S.ipb.find(x => x.id === d.bid && ipdFree(x)) ?? S.ipb.find(x => ipdFree(x) && x.size === d.size && !ipdOpen(x));
   return { ok: !!b, b, rows: [[`A free /${PL(d.size)} offered for lease`, !!b]] };
 }
-function ipdSign(d) {
+function ipdSign(d, quiet) {
   const b = ipdDealCheck(d).b;
   ipdLet(b, d.kind, d.client, d.per, d.months);
   d.status = 'won';
   log(`<span class="good">IPv4 lease signed:</span> ${d.client} leases ${b.pfx} for ${d.months} months.`);
-  toast(`IPv4 lease with <b>${d.client}</b> · ${money(b.out.mo)}/mo`, 'coin');
+  if (!quiet) toast(`IPv4 lease with <b>${d.client}</b> · ${money(b.out.mo)}/mo`, 'coin');
 }
 function ipdHaggle(m) {
   const d = m.deal, who = m.from.split(' · ')[0], pr = IPD_KINDS[d.kind].price;
