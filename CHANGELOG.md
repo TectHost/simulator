@@ -8,6 +8,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-10
+
 ### Fixed
 - In the map drawer the tab strip (Status, Transit, Protect, Cables, Sell, Move) scrolls by itself when the tabs don't fit, instead of the whole drawer scrolling sideways. The open tab stays in view.
 
@@ -146,7 +148,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ### Added
 - First playable version: run a Minecraft hosting company on a world map.
 
-[Unreleased]: ../../compare/0.8.0...HEAD
+[Unreleased]: ../../compare/0.9.0...HEAD
+[0.9.0]: ../../releases/tag/0.9.0
 [0.8.0]: ../../releases/tag/0.8.0
 [0.7.0]: ../../releases/tag/0.7.0
 [0.6.0]: ../../releases/tag/0.6.0
