@@ -3,14 +3,14 @@
 function tsalesView() {
   if (S.stage < 4) return `<h2>IP transit sales</h2><div class="grid">${locked('Selling IP transit', 4)}</div>`;
   if (!S.locs.length) return '<h2>IP transit sales</h2><p class="muted">Open a location first.</p>';
-  const custom = S.locs.filter(l => l.ts).length, sel = locIn(S.sel);
-  const rows = S.locs.map(l => {
+  const custom = S.locs.filter(l => l.ts).length, pops = paged('tspop', S.locs, 15);
+  const rows = pops.items.map(l => {
     const c = tsCfg(l), capN = bwCap(l), used = bwUsed(l), k = bestTr(l), i = tsInterest(l);
     return `<tr><td>${city(l.city).name}</td><td>${tag(i.label, i.cls)} <span class="muted">${i.why}</span></td>
       <td>${used.toFixed(1)} / ${capN.toFixed(1)} Gbps ${bar(capN ? used / capN : 1)}</td>
       <td>${tsSold(l)} Gbps <span class="muted">(${capN ? (tsSold(l) / capN).toFixed(1) : '-'}x)</span></td><td class="good">${money(tsRev(l))}/mo</td>
       <td>${c.on ? 'On' : 'Off'} · ${l.ts ? `Custom ${btn('tsAuto', l.id, 'Use policy')}` : 'Policy'}</td>
-      <td class="nowrap">${k ? btn('trBest', l.id, `+${CARRIERS[k].gbps} Gbps · ${money(trMo(l, k))}/mo`) : ''} ${btn('trPick', l.city, 'Carriers', true, sel === l ? 'on' : '')}</td></tr>
+      <td class="nowrap">${k ? btn('trBest', l.id, `+${CARRIERS[k].gbps} Gbps · ${money(trMo(l, k))}/mo`) : ''} ${btn('trPick', l.city, 'Carriers')}</td></tr>
       <tr><td></td><td colspan="6">${failText(l)}</td></tr>`;
   }).join('');
   const all = cheapest(S.tsales, s => s.until);
@@ -20,11 +20,10 @@ function tsalesView() {
     ${tsSettings(null, tsPolicy(), 'co:')}
     <p>Sold ${sum(S.locs, tsSold)} Gbps to ${S.tsales.length} buyer(s) · <b class="good">${money(sum(S.locs, tsRev))}/mo</b></p>
     ${custom ? `<p>${custom} PoP(s) use custom settings. ${btn('tsAllPolicy', '', 'Use the policy everywhere')}</p>` : ''}
-    <table class="tight"><tr><th>PoP</th><th>Buyer interest</th><th>Transit used</th><th>Committed</th><th>Revenue</th><th>Selling</th><th>Add transit</th></tr>${rows}</table>
+    <table class="tight"><tr><th>PoP</th><th>Buyer interest</th><th>Transit used</th><th>Committed</th><th>Revenue</th><th>Selling</th><th>Add transit</th></tr>${rows}</table>${pops.bar}
     <p>${btn('trBestAll', '', 'Add transit at every PoP')}</p></div>
-    ${sel ? `<h2>Carriers in ${city(sel.city).name}</h2><div class="card">Network ${bwUsed(sel).toFixed(2)} / ${bwCap(sel).toFixed(1)} Gbps ${bar(bwUsed(sel) / bwCap(sel))}
-      ${failText(sel)}${carrierTable(sel)}<p class="muted">Spread your transit over several carriers: when one fails, the others must carry its traffic.</p></div>` : ''}
-    <h2>Buyers</h2><div class="card">${tsBuyerRows(all)}</div>`;
+
+    <h2>Buyers</h2><div class="card">${tsBuyerRows('tsbuy', all)}</div>`;
 }
 
 function addBestTr(l) {
@@ -36,7 +35,14 @@ function addBestTr(l) {
 Object.assign(A, {
   tsAllPolicy() { for (const l of S.locs) delete l.ts; },
   trBest(id) { const l = loc(+id); if (l) addBestTr(l); },
-  trPick(cid) { S.sel = cid; }, // shows that PoP's carriers below the table (the map selects the same city)
+  // a PoP's carriers in a dialog that redraws after each + or - (A.tr works on the selected city, so the map selects it too)
+  trPick(cid) {
+    const l = locIn(cid);
+    if (!l) return;
+    S.sel = cid;
+    modal({ title: `Carriers in ${city(cid).name}`, ok: 'Close', cancel: null, live: () => `<div class="wide-dlg">Network ${bwUsed(l).toFixed(2)} / ${bwCap(l).toFixed(1)} Gbps ${bar(bwUsed(l) / bwCap(l))}
+      ${failText(l)}${carrierTable(l)}<p class="muted">Spread your transit over several carriers: when one fails, the others must carry its traffic.</p></div>` });
+  },
   trBestAll() {
     const list = S.locs.filter(bestTr), mo = sum(list, l => trMo(l, bestTr(l)));
     ask('Add transit at every PoP?', `One unit of the cheapest carrier per Gbps at each of ${list.length} PoP(s): +${money(mo)}/mo in total.`, 'Add', () => list.forEach(addBestTr));

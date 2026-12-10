@@ -26,6 +26,8 @@ main { padding: 16px 24px 60px; width: 100%; } /* full screen width: grids add c
 .card.adv-on { border-left: 6px solid var(--gold); } .card.adv-on h3 { color: var(--gold); }
 .card.locked { opacity: .55; background: repeating-linear-gradient(45deg, var(--panel) 0 10px, var(--panel2) 10px 20px); }
 .loc-pick button { margin: 2px; }
+.pager { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.pager span { color: var(--mute); margin: 0 6px; }
 
 table { width: 100%; border-collapse: collapse; background: var(--panel); border: 2px solid var(--edge); box-shadow: 4px 4px 0 var(--edge); }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -128,6 +130,8 @@ td.spec { font-size: 12px; }
 #modal.on { display: flex; }
 .dlg { width: min(420px, 100%); }
 .dlg:has(table) { width: min(600px, 100%); }
+.dlg:has(.wide-dlg) { width: min(760px, 100%); }
+.dlg-body:has(.wide-dlg) { max-height: 70vh; overflow-y: auto; }
 .dlg-body { margin: 1em 0; }
 .dlg:has(.wn) { width: min(560px, 100%); }
 .wn { list-style: none; margin: 10px 0; padding: 0 6px 0 0; max-height: 46vh; overflow-y: auto; }

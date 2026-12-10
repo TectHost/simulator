@@ -8,6 +8,7 @@ function render(enter) {
   document.body.classList.toggle('maptab', tab === 'map');
   const v = $('#view'), scrolled = SCROLLERS.map(sel => $(sel)?.scrollTop), tabsX = $('.dtabs')?.scrollLeft || 0;
   v.innerHTML = VIEWS[tab]();
+  refreshModal();
   v.classList.toggle('enter', !!enter);
   if (tab === 'map') { mountLand(); applyView(); keepTabs(enter ? 0 : tabsX); }
   // keep inner lists where the player left them on re-renders (not on tab switches)

@@ -35,13 +35,26 @@ test('adding transit picks the lowest $/Gbps carrier on site', () => {
 test('the Transit tab lists every carrier of a PoP, not only the cheapest', () => {
   const { g } = setup('fra', { stage: 4, money: 5e6 });
   const cid = g('S.locs[0].city');
+  assert.match(g('VIEWS.transit()'), /If .* fails/);
   g(`A.trPick('${cid}')`);
-  const html = g('VIEWS.transit()');
-  assert.match(html, /Carriers in/);
-  assert.match(html, /If .* fails/);
+  const html = g("$('#modal').innerHTML");
+  assert.match(html, /Carriers in/, 'opens a dialog');
+  assert.doesNotMatch(g('VIEWS.transit()'), /Carriers in/, 'not under the table any more');
   const k = g('cheapest(FAC[S.locs[0].fac].carriers.filter(k => !CARRIERS[k].stage), k => trMo(S.locs[0], k) / CARRIERS[k].gbps).at(-1)');
   assert.notEqual(k, g('bestTr(S.locs[0])'));
   assert.ok(html.includes(`data-arg="${k},1"`), 'a pricier carrier can be added too');
-  g(`A.tr('${k},1')`);
+  g(`A.tr('${k},1'); render()`);
   assert.equal(g(`S.locs[0].tr['${k}']`), 1);
+  assert.match(g("$('#modal .dlg-body').innerHTML"), new RegExp(`data-arg="${k},-1" class="" >`), 'the dialog redraws: its - button is enabled now');
+});
+
+test('long lists are split into pages', () => {
+  const { g } = setup('fra', { stage: 4 });
+  g("for (let i = 0; i < 60; i++) tsAdd(S.locs[0], 'isp', 'N' + i, 1, .2, 12, .5)");
+  const p1 = g('VIEWS.transit()');
+  assert.match(p1, /Page 1 of 3/);
+  g("A.page('tsbuy:2')");
+  assert.match(g('VIEWS.transit()'), /Page 3 of 3 · 51-60 of 60/);
+  g("A.page('tsbuy:9')");
+  assert.match(g('VIEWS.transit()'), /Page 3 of 3/, 'out of range pages clamp');
 });

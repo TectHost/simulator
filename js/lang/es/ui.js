@@ -49,7 +49,7 @@ addLang('es', 'Español', {
     'Import failed': 'No se pudo importar', 'This file is not a game save.': 'Este archivo no es una partida guardada.', 'The file could not be read.': 'No se pudo leer el archivo.',
     'This save contains code that is not allowed.': 'Esta partida contiene código no permitido.', 'The browser has no room left to store this save.': 'El navegador no tiene espacio para guardar esta partida.',
     'Save imported': 'Partida importada',
-    'Audio': 'Audio', 'Mail': 'Correo', 'Close': 'Cerrar', 'Shown': 'Visible', 'Hidden': 'Oculto', 'Language of the whole game.': 'Idioma de todo el juego.',
+    'Audio': 'Audio', 'Mail': 'Correo', 'Close': 'Cerrar', 'Prev': 'Anterior', 'Next': 'Siguiente', 'Shown': 'Visible', 'Hidden': 'Oculto', 'Language of the whole game.': 'Idioma de todo el juego.',
     'New hosting requests': 'Nuevas solicitudes de hosting',
     'Contract renewals and endings': 'Renovaciones y fin de contratos', 'SLA breach notices': 'Avisos de incumplimiento del SLA', 'Monthly bank statements': 'Extractos bancarios mensuales',
     'Hidden emails never reach your inbox. SLA credits, renewals and statements still happen.': 'Los correos ocultos no llegan a tu bandeja. Las compensaciones del SLA, las renovaciones y los extractos siguen ocurriendo.',
@@ -101,7 +101,7 @@ addLang('es', 'Español', {
     '{} network at {}: add IP transit on the Map or customers will lag and cancel.': 'Red de {0} al {1}: añade tránsito IP en el Mapa o los clientes tendrán lag y se irán.',
     // plans and customers
     '~{} of {} may leave at month end': '~{0} de {1} pueden irse a fin de mes', '{} get the lower price at month end': '{0} tendrán el precio más bajo a fin de mes',
-    'Latest {} of {}': 'Últimos {0} de {1}', '{} {} GB': '{0} {1} GB',
+    'Customers ({#}), newest first': 'Clientes ({0}), los más nuevos primero', 'Page {#} of {#} · {#}-{#} of {#}': 'Página {0} de {1} · {2}-{3} de {4}', '{} {} GB': '{0} {1} GB',
     // staff and business
     '/ {} · {}/mo each': '/ {0} · {1}/mes cada uno', 'Payroll {}/mo. Support load: {}% of what your team can handle.': 'Nóminas {0}/mes. Carga de soporte: {1}% de lo que tu equipo puede atender.',
     "Players find you through your upstream's marketplace (×{} sign-ups). No domain or website needed yet.": 'Los jugadores te encuentran en el marketplace de tu proveedor (×{0} altas). Aún no necesitas dominio ni web.',

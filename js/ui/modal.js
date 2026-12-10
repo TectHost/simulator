@@ -1,10 +1,12 @@
 // Shared modal dialog: the game never uses alert/prompt/confirm.
 // modal({ title, body, fields, ok, cancel, onOk }): fields are { name, label, value, max } inputs, or selects with options: [[value, label]].
 // onOk(values) runs through A.modalOk; return a string to keep the dialog open and show it as an error.
+// live: a function returning the body, redrawn after every action (render() calls refreshModal), for dialogs with their own buttons.
 let dlg = null;
 
-function modal({ title, body = '', fields = [], ok = 'OK', cancel = 'Cancel', extra = '', onOk }) {
-  dlg = { onOk };
+function modal({ title, body = '', fields = [], ok = 'OK', cancel = 'Cancel', extra = '', onOk, live }) {
+  dlg = { onOk, live };
+  if (live) body = live();
   const field = f => `<label>${f.label}${f.options
     ? `<select name="${f.name}">${f.options.map(([v, l]) => `<option value="${esc(v)}" ${v === f.value ? 'selected' : ''}>${l}</option>`).join('')}</select>`
     : `<input name="${f.name}" value="${esc(f.value ?? '')}" maxlength="${f.max ?? 40}" autocomplete="off">`}</label>`;
@@ -19,6 +21,8 @@ function modal({ title, body = '', fields = [], ok = 'OK', cancel = 'Cancel', ex
 const notice = (title, body) => modal({ title, body, cancel: null });
 // yes/no question; onYes runs only on OK
 const ask = (title, body, ok, onYes) => modal({ title, body, ok, onOk: onYes });
+
+function refreshModal() { const b = dlg?.live && $('#modal .dlg-body'); if (b) b.innerHTML = dlg.live(); }
 
 function closeModal() {
   dlg = null;

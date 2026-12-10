@@ -12,9 +12,9 @@ const tsSettings = (l, c, arg) => `<table class="kv"><tr><td>Selling</td><td>${c
     ${btn('tsSet', arg + 'on', c.on ? 'Stop selling' : 'Sell here', true, c.on ? '' : 'primary')}</td></tr>
   <tr><td>Keep free for your servers</td><td>${c.keep}% of transit ${btn('tsSet', arg + 'keep:-5', '-', c.keep > 0)}${btn('tsSet', arg + 'keep:5', '+', c.keep < 90)}</td></tr>
   <tr><td>Price</td><td>${c.pct}% of the local market ${btn('tsSet', arg + 'pct:-5', '-', c.pct > 50)}${btn('tsSet', arg + 'pct:5', '+', c.pct < 200)}${btn('tsSet', arg + 'pct:market', 'Market')}</td></tr></table>`;
-const tsBuyerRows = list => list.length ? `<table class="tight"><tr><th>Buyer</th><th>Type</th><th>Commit</th><th>95th pct</th><th>$/Mbps</th><th>Bill</th><th>Ends</th><th>Breaches</th></tr>
+const tsBuyerRows = (key, all, per = 25) => { const { items: list, bar: pg } = paged(key, all, per); return list.length ? `${pg}<table class="tight"><tr><th>Buyer</th><th>Type</th><th>Commit</th><th>95th pct</th><th>$/Mbps</th><th>Bill</th><th>Ends</th><th>Breaches</th></tr>
   ${list.map(s => `<tr><td>${s.name}</td><td>${TS_KINDS[s.kind].name}</td><td>${s.gbps} Gbps</td><td class="${s.use > 1 ? 'good' : ''}">${pct(s.use)}</td><td>${tsKw(s.price)}</td>
-    <td class="good">${money(tsBill(s))}/mo</td><td>day ${s.until}</td><td class="${s.hits ? 'bad' : ''}">${s.hits} / ${TS_CHRONIC}</td></tr>`).join('')}</table>` : '<p class="muted">No buyers here yet.</p>';
+    <td class="good">${money(tsBill(s))}/mo</td><td>day ${s.until}</td><td class="${s.hits ? 'bad' : ''}">${s.hits} / ${TS_CHRONIC}</td></tr>`).join('')}</table>${pg}` : '<p class="muted">No buyers here yet.</p>'; };
 
 function sellPane(l) {
   if (S.stage < 4) return `<h2>Sell IP transit</h2>${locked('Selling IP transit', 4)}`;
@@ -28,7 +28,7 @@ function sellPane(l) {
     <tr><td>Your transit costs</td><td>~${tsKw(cost)} of capacity</td></tr>
     <tr><td>Sold</td><td>${tsSold(l)} Gbps committed · ${tsUse(l).toFixed(1)} Gbps used · <b class="good">${money(tsRev(l))}/mo</b></td></tr>
     <tr><td>Transit used</td><td>${bwUsed(l).toFixed(1)} / ${capN.toFixed(1)} Gbps ${bar(capN ? bwUsed(l) / capN : 1)}</td></tr></table>
-    ${tsBuyerRows(cheapest(tsBuyers(l), s => s.until))}`;
+    ${tsBuyerRows('tsl' + l.id, cheapest(tsBuyers(l), s => s.until), 15)}`;
 }
 
 // Inbox: a transit request (deal.tr); Accept goes through A.accept like hosting deals
