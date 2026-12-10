@@ -8,6 +8,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-10
+
 ### Added
 - **IP addresses** page in Infrastructure, from Colocation on (before that, reseller slices and rented servers come with their provider's IPs). Its sections (IPv4 by location, ordering, your blocks, the add-on, the leasing desk) fold with a click, each showing a one-line summary when folded. Registries, the AS number and the IPv4 market are on their own **IP market** page, which opens with a 5-step checklist to your own announced IPv4. Every server you build takes one IPv4. Your racks include a /29 (5 usable), and the builder says "No free IPv4 here" when you run out.
 - **Provider IPs**: rent /29 to /26 blocks from the datacenter ($1.50/IP/mo), or up to a /24 from any tier 1 or 2 carrier you pay at that location ($0.75 or $0.60/IP/mo). Providers want justification: they assign more only once 80% of what you have there is in use. The IPs only work with their provider, so dropping the carrier or moving to another building gives them back.
@@ -190,7 +192,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ### Added
 - First playable version: run a Minecraft hosting company on a world map.
 
-[Unreleased]: ../../compare/0.10.0...HEAD
+[Unreleased]: ../../compare/0.11.0...HEAD
+[0.11.0]: ../../releases/tag/0.11.0
 [0.10.0]: ../../releases/tag/0.10.0
 [0.9.0]: ../../releases/tag/0.9.0
 [0.8.0]: ../../releases/tag/0.8.0
