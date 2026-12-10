@@ -2,7 +2,7 @@
 // g('expr') evaluates code inside the game, so tests can call game functions and read the state.
 const vm = require('vm'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const scripts = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/src="([^"]+)"/g).map(s => s.slice(5, -1));
+const scripts = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/<script src="[^"]+"/g).map(s => s.slice(13, -1)); // only scripts: images have src too
 
 function el() {
   return { textContent: '', innerHTML: '', value: '', dataset: {}, scrollTop: 0, children: [], firstChild: null,

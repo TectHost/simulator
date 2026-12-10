@@ -55,7 +55,6 @@ Object.assign(A, {
   settingsTab(k) {
     $$('#settingsMenu [data-pane]').forEach(p => { p.hidden = p.dataset.pane !== k; });
     $$('.stabs [data-arg]').forEach(b => b.classList.toggle('on', b.dataset.arg === k));
-    $('#surl').textContent = `blockhost://settings/${k}`;
   },
   mailKind(k) {
     mailOff[k] = !mailOff[k];

@@ -55,11 +55,10 @@
     <button id="advBtn" data-tab="adv" title="Advancements">Advancements <i id="advN"></i></button>
     <button id="settingsBtn" data-act="settingsMenu" title="Music, sound and language">Settings</button>
     <div id="settingsMenu" class="card" role="dialog" aria-label="Settings">
+      <div class="shead"><h3>Settings</h3><button class="sclose" data-act="settingsMenu" title="Close" aria-label="Close"><img src="assets/ui-close.svg" alt=""></button></div>
       <div class="stabs" role="tablist">
         <button class="on" data-act="settingsTab" data-arg="audio">Audio</button><button data-act="settingsTab" data-arg="lang">Language</button><button data-act="settingsTab" data-arg="mail">Mail</button><button data-act="settingsTab" data-arg="head">Header</button><button data-act="settingsTab" data-arg="saves">Saves</button>
-        <span class="swin" aria-hidden="true"><i>_</i><i>&#9633;</i></span><button class="sclose" data-act="settingsMenu" title="Close" aria-label="Close">X</button>
       </div>
-      <div class="saddr" aria-hidden="true"><i>&lt;</i><i>&gt;</i><i>&#8635;</i><span id="surl" translate="no">blockhost://settings/audio</span></div>
       <div class="spane" data-pane="audio">
         <div class="vol"><b>Music</b><button data-act="music">On</button><input type="range" min="0" max="100" data-vol="musicVol" aria-label="Music volume"><i data-volv="musicVol"></i></div>
         <div class="vol"><b>Sound</b><button data-act="sound">On</button><input type="range" min="0" max="100" data-vol="sfxVol" aria-label="Sound effects volume"><i data-volv="sfxVol"></i></div>

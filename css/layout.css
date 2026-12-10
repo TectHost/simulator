@@ -71,21 +71,14 @@ table.tight button { padding: 1px 7px; }
 /* header settings menu (audio, language) and nav badges */
 /* opens centred over a dimmed page like a dialog; clicking the dim area closes it (audio.js) */
 #settingsMenu { display: none; position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 30; width: min(620px, calc(100% - 32px)); padding: 0; }
-/* a blocky browser window: title bar with tabs and window buttons, address bar, page */
-.stabs { display: flex; align-items: flex-end; gap: 4px; padding: 8px 8px 0; background: var(--edge); }
-.stabs [data-arg] { display: flex; align-items: center; gap: 8px; min-width: 110px; font-family: 'Silkscreen', monospace; padding: 8px 14px;
-  color: var(--mute); background: var(--panel2); border-bottom: 0; box-shadow: none; }
-.stabs [data-arg]::before { content: ''; width: 8px; height: 8px; background: var(--line); } /* pixel favicon */
-.stabs [data-arg].on { color: var(--grass); background: #2a2e26; }
-.stabs [data-arg].on::before { background: var(--grass); }
-.stabs button:active:not(:disabled) { transform: none; box-shadow: none; }
-.swin { margin-left: auto; display: flex; gap: 4px; align-self: center; margin-bottom: 8px; }
-.swin i, .saddr i { font-style: normal; width: 28px; height: 26px; display: grid; place-items: center; color: var(--mute); background: var(--panel2); border: 2px solid var(--edge); }
-.stabs .sclose { align-self: center; margin: 0 0 8px 4px; width: 28px; height: 26px; padding: 0; }
-.stabs .sclose:hover { background: var(--red); }
-.saddr { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: #2a2e26; border-bottom: 2px solid var(--edge); }
-#surl { flex: 1; margin-left: 4px; padding: 3px 10px; background: var(--bg); border: 2px solid var(--edge); color: var(--text); font-size: 13px; }
-.spane { min-height: 300px; padding: 20px 24px; }
+/* laid out like the game's dialogs: title and close button, a row of tab buttons (wraps, never overflows), the page */
+.shead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 12px 20px; border-bottom: 2px solid var(--line); }
+.shead h3 { margin: 0; }
+.sclose { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; flex: none; }
+.sclose img { width: 20px; height: 20px; image-rendering: pixelated; display: block; } /* assets/ui-close.svg: 2 screen pixels per art pixel */
+.sclose:hover:not(:disabled) { background: var(--red); filter: none; }
+.stabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 20px 0; }
+.spane { min-height: 260px; padding: 16px 20px 20px; }
 .spane > p:first-child { margin: 0 0 14px; }
 .spane .vol { margin: 10px 0; }
 .srow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }

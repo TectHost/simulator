@@ -16,7 +16,7 @@ Object.assign(global, {
 const failed = [];
 console.assert = (ok, msg) => { if (!ok) failed.push(msg); };
 
-const scripts = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/src="([^"]+)"/g).map(s => s.slice(5, -1));
+const scripts = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/<script src="[^"]+"/g).map(s => s.slice(13, -1)); // only scripts: images have src too
 const bot = require('./bot')(days, start) + `
 for (const t in VIEWS) VIEWS[t](); // every tab must render without throwing
 const round = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v)]));
