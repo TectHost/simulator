@@ -6,6 +6,7 @@ header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; h
 .brand small { color: var(--mute); }
 #stats { display: flex; flex-wrap: wrap; gap: 6px 22px; flex: 1; }
 .stat { display: flex; flex-direction: column; position: relative; }
+.stat[hidden] { display: none; } /* Settings > Header */
 .stat small { color: var(--mute); font-size: 11px; text-transform: uppercase; }
 .stat b { font-size: 16px; }
 #money { color: var(--gold); }

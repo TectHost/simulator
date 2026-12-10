@@ -21,7 +21,7 @@ const VIEWS = {
       || (S.stage >= 1 && !S.domain ? 'You left the upstream marketplace: register a domain and build a website in <b>Business</b>. Without a domain you get 40% fewer sign-ups.' : '');
     return `${tip ? `<p class="card tip">${tip}</p>` : ''}
     ${S.over ? `<p class="card bad">Game over: you went bankrupt. ${btn('reset', '', 'Start over')}</p>` : ''}
-    <div class="grid">
+    <div class="grid">${statusCard()}
       <div class="card"><h3>Month ${month()} so far</h3>Day ${dayOfMonth()} of ${MONTH} ${bar(dayOfMonth() / MONTH, false)}
         Earned <b class="good">${money(S.ledger.rev)}</b> · Spent <b class="bad">${money(S.ledger.cost)}</b><br>
         Paid out at month end: <b class="${S.ledger.rev - S.ledger.cost >= 0 ? 'good' : 'bad'}">${money(S.ledger.rev - S.ledger.cost)}</b></div>

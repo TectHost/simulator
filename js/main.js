@@ -75,6 +75,8 @@ Good luck!`);
 startI18n(); // before any game text is written, so the first render is already translated
 $('#langs').innerHTML = langButtons();
 $('#mailKinds').innerHTML = mailKinds();
+$('#headStats').innerHTML = headStats();
+applyHead();
 $('#ver').textContent = 'v' + VERSION;
 S = load();
 const returning = !!S;

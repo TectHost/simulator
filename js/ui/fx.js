@@ -2,10 +2,10 @@
 function renderStats() {
   $('#coName').textContent = S.name;
   $('#coDomain').textContent = S.domain || 'no domain yet';
-  $('#date').textContent = `M${month()} · Day ${dayOfMonth()}/${MONTH} · ${String(S.hour % 24).padStart(2, '0')}:00`;
+  $('#date').textContent = dateText(); // js/ui/header.js
   navBadges(); // js/ui/nav.js
   const due = S.ledger.rev - S.ledger.cost;
-  $('#pending').textContent = `${due >= 0 ? '+' : ''}${money(due)} in ${MONTH - dayOfMonth() + 1}d`;
+  $('#pending').textContent = paydayText();
   $('#pending').className = due >= 0 ? 'good' : 'bad';
   $('#rep').textContent = S.rep.toFixed(0) + '/100';
   $('#custs').textContent = S.customers.length;

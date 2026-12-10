@@ -35,13 +35,13 @@
 <header>
   <div class="brand"><b id="coName" translate="no"></b><small id="coDomain"></small></div>
   <div id="stats">
-    <div class="stat"><small>Balance</small><b id="money"></b></div>
-    <div class="stat" title="Revenue minus costs so far this month. It is paid into your balance on day 30."><small>Payday</small><b id="pending"></b></div>
-    <div class="stat"><small>Date</small><b id="date"></b></div>
-    <div class="stat"><small>Reputation</small><b id="rep"></b></div>
-    <div class="stat"><small>Customers</small><b id="custs"></b></div>
-    <div class="stat"><small>RAM used</small><b id="ram"></b></div>
-    <div class="stat"><small>Stage</small><b id="stage"></b></div>
+    <div class="stat" data-stat="money"><small>Balance</small><b id="money"></b></div>
+    <div class="stat" data-stat="pending" title="Revenue minus costs so far this month. It is paid into your balance on day 30."><small>Payday</small><b id="pending"></b></div>
+    <div class="stat" data-stat="date"><small>Date</small><b id="date"></b></div>
+    <div class="stat" data-stat="rep"><small>Reputation</small><b id="rep"></b></div>
+    <div class="stat" data-stat="custs"><small>Customers</small><b id="custs"></b></div>
+    <div class="stat" data-stat="ram"><small>RAM used</small><b id="ram"></b></div>
+    <div class="stat" data-stat="stage"><small>Stage</small><b id="stage"></b></div>
   </div>
   <div id="speed">
     <button data-act="speed" data-arg="0" title="Pause / resume (Space)">||</button>
@@ -56,7 +56,7 @@
     <button id="settingsBtn" data-act="settingsMenu" title="Music, sound and language">Settings</button>
     <div id="settingsMenu" class="card" role="dialog" aria-label="Settings">
       <div class="stabs" role="tablist">
-        <button class="on" data-act="settingsTab" data-arg="audio">Audio</button><button data-act="settingsTab" data-arg="lang">Language</button><button data-act="settingsTab" data-arg="mail">Mail</button><button data-act="settingsTab" data-arg="saves">Saves</button>
+        <button class="on" data-act="settingsTab" data-arg="audio">Audio</button><button data-act="settingsTab" data-arg="lang">Language</button><button data-act="settingsTab" data-arg="mail">Mail</button><button data-act="settingsTab" data-arg="head">Header</button><button data-act="settingsTab" data-arg="saves">Saves</button>
         <span class="swin" aria-hidden="true"><i>_</i><i>&#9633;</i></span><button class="sclose" data-act="settingsMenu" title="Close" aria-label="Close">X</button>
       </div>
       <div class="saddr" aria-hidden="true"><i>&lt;</i><i>&gt;</i><i>&#8635;</i><span id="surl" translate="no">blockhost://settings/audio</span></div>
@@ -66,6 +66,7 @@
       </div>
       <div class="spane" data-pane="lang" hidden><p class="muted">Language of the whole game.</p><span id="langs" translate="no"></span></div>
       <div class="spane" data-pane="mail" hidden><p class="muted">Hidden emails never reach your inbox. SLA credits, renewals and statements still happen.</p><div id="mailKinds"></div></div>
+      <div class="spane" data-pane="head" hidden><p class="muted">Choose what the header shows. Hidden stats still count: the Status card on the Dashboard shows them all.</p><div id="headStats"></div></div>
       <div class="spane" data-pane="saves" hidden><p class="muted">Every game autosaves daily in this browser as its own profile.</p>
         <button data-act="exportSave" data-arg="" title="Download this game as a file">Export</button> <button data-act="importSave" title="Add a save file as a new profile">Import</button></div>
       <p class="muted ver" id="ver" translate="no"></p>
@@ -114,6 +115,7 @@
 <script src="js/lang/es/web.js"></script>
 <script src="js/lang/es/advancements.js"></script>
 <script src="js/ui/audio.js"></script>
+<script src="js/ui/header.js"></script>
 <script src="js/ui/fx.js"></script>
 <script src="js/ui/modal.js"></script>
 <script src="js/ui/pager.js"></script>
