@@ -26,6 +26,7 @@ function sellPane(l) {
     <table class="kv"><tr><td>Buyer interest</td><td>${tag(i.label, i.cls)} ${i.why}</td></tr>
     <tr><td>Your list price</td><td>${[1, 10, 100].map(g => `${g} Gbps ${tsKw(tsOffer(l, g))}`).join(' · ')}</td></tr>
     <tr><td>Your transit costs</td><td>~${tsKw(cost)} of capacity</td></tr>
+    <tr><td>Carrier costs</td><td>${money(tsCostMo(l))}/mo: edge routers ${money(tsCfg(l).on || tsBuyers(l).length ? TS_POP_MO : 0)} + ${tsBuyers(l).length} port(s)</td></tr>
     <tr><td>Sold</td><td>${tsSold(l)} Gbps committed · ${tsUse(l).toFixed(1)} Gbps used · <b class="good">${money(tsRev(l))}/mo</b></td></tr>
     <tr><td>Transit used</td><td>${bwUsed(l).toFixed(1)} / ${capN.toFixed(1)} Gbps ${bar(capN ? bwUsed(l) / capN : 1)}</td></tr></table>
     ${tsBuyerRows('tsl' + l.id, cheapest(tsBuyers(l), s => s.until), 15)}`;

@@ -15,10 +15,11 @@ function tsalesView() {
   }).join('');
   const all = cheapest(S.tsales, s => s.until);
   return `<h2>IP transit sales</h2><div class="card">
-    <p class="muted">Buyers pick PoPs in big markets, in carrier hotels, with 3+ upstream carriers (an IX port helps) and a good reputation. Where you sell, small buyers
+    <p class="muted">New carriers win few buyers: ISPs trust you more after a year of selling. Buyers pick PoPs in big markets, in carrier hotels, with 3+ upstream carriers (an IX port helps) and a good reputation. Where you sell, small buyers
       sign at your list price; elsewhere they ask in the Inbox, and big 10-100 Gbps buyers always do. Contracts run 12-36 months, billed at the 95th percentile.</p>
     ${tsSettings(null, tsPolicy(), 'co:')}
-    <p>Sold ${sum(S.locs, tsSold)} Gbps to ${S.tsales.length} buyer(s) · <b class="good">${money(sum(S.locs, tsRev))}/mo</b></p>
+    <p>Sold ${sum(S.locs, tsSold)} Gbps to ${S.tsales.length} buyer(s) · <b class="good">${money(sum(S.locs, tsRev))}/mo</b> ·
+      carrier costs <b class="bad">${money(sum(S.locs, tsCostMo))}/mo</b> (edge routers ${money(TS_POP_MO)}/mo at each PoP that sells, a port per buyer)</p>
     ${custom ? `<p>${custom} PoP(s) use custom settings. ${btn('tsAllPolicy', '', 'Use the policy everywhere')}</p>` : ''}
     <table class="tight"><tr><th>PoP</th><th>Buyer interest</th><th>Transit used</th><th>Committed</th><th>Revenue</th><th>Selling</th><th>Add transit</th></tr>${rows}</table>${pops.bar}
     <p>${btn('trBestAll', '', 'Add transit at every PoP')}</p></div>

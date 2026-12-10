@@ -11,7 +11,7 @@ addLang('es', 'Español', {
     'Spread your transit over several carriers: when one fails, the others must carry its traffic.': 'Reparte tu tránsito entre varios operadores: cuando uno cae, los demás tienen que llevar su tráfico.', 'Buyers': 'Compradores', 'Buyer': 'Comprador', 'Type': 'Tipo', 'Commit': 'Compromiso', '95th pct': 'Percentil 95',
     '$/Mbps': '$/Mbps', 'Bill': 'Factura', 'Ends': 'Termina', 'Breaches': 'Incumplimientos', 'No buyers here yet.': 'Aún no hay compradores aquí.',
     'High': 'Alto', 'Medium': 'Medio', 'Low': 'Bajo', 'None': 'Ninguno', 'needs a paid carrier': 'necesita un operador de pago', 'small market': 'mercado pequeño',
-    'Your list price': 'Tu precio de lista', 'Your transit costs': 'Tu coste de tránsito',
+    'Your list price': 'Tu precio de lista', 'Your transit costs': 'Tu coste de tránsito', 'Carrier costs': 'Costes de operador', 'Carrier ops': 'Operación de red', 'carrier costs': 'costes de operador',
     'Regional ISP': 'ISP regional', 'Hosting company': 'Empresa de hosting', 'Enterprise / campus': 'Empresa / campus', 'CDN / content network': 'CDN / red de contenidos',
     'outage': 'caída', 'congestion': 'congestión', 'did not renew after outages': 'no renovó tras las caídas', 'found a better price': 'encontró un precio mejor',
     'Transit sold:': 'Tránsito vendido:', 'Transit cancelled:': 'Tránsito cancelado:', 'Transit contract signed:': 'Contrato de tránsito firmado:',
@@ -22,8 +22,8 @@ addLang('es', 'Español', {
     'Custom settings at this PoP.': 'Ajustes propios en este PoP.', 'Use the company policy': 'Usar la política de la empresa',
     'Follows the company policy on the Transit tab. Changing a value here makes it custom.': 'Sigue la política de la empresa de la pestaña Tránsito. Si cambias un valor aquí, pasa a tener ajustes propios.',
     'Follows the company policy on the Transit tab, where selling is off. Changing a value here makes it custom.': 'Sigue la política de la empresa de la pestaña Tránsito, donde la venta está apagada. Si cambias un valor aquí, pasa a tener ajustes propios.',
-    'Buyers pick PoPs in big markets, in carrier hotels, with 3+ upstream carriers (an IX port helps) and a good reputation. Where you sell, small buyers sign at your list price; elsewhere they ask in the Inbox, and big 10-100 Gbps buyers always do. Contracts run 12-36 months, billed at the 95th percentile.':
-      'Los compradores eligen PoP en mercados grandes, en carrier hotels, con 3 o más operadores (un puerto IX ayuda) y buena reputación. Donde vendes, los compradores pequeños firman a tu precio de lista; en el resto piden en el Correo, y los grandes de 10-100 Gbps siempre lo hacen. Los contratos duran 12-36 meses y se facturan al percentil 95.',
+    'New carriers win few buyers: ISPs trust you more after a year of selling. Buyers pick PoPs in big markets, in carrier hotels, with 3+ upstream carriers (an IX port helps) and a good reputation. Where you sell, small buyers sign at your list price; elsewhere they ask in the Inbox, and big 10-100 Gbps buyers always do. Contracts run 12-36 months, billed at the 95th percentile.':
+      'Los operadores nuevos consiguen pocos compradores: los ISP confían más en ti tras un año vendiendo. Los compradores eligen PoP en mercados grandes, en carrier hotels, con 3 o más operadores (un puerto IX ayuda) y buena reputación. Donde vendes, los compradores pequeños firman a tu precio de lista; en el resto piden en el Correo, y los grandes de 10-100 Gbps siempre lo hacen. Los contratos duran 12-36 meses y se facturan al percentil 95.',
   },
   pat: {
     'ISPs, hosts and companies buy transit at {} on 12-36 month contracts, billed at the 95th percentile. They rarely use their whole commit, so you can sell more than you have, but a congested or offline PoP owes SLA credits, and {#} breaches in a term lose the buyer.':
@@ -32,6 +32,8 @@ addLang('es', 'Español', {
     '{} · Custom': '{0} · Propia', '{} · Policy': '{0} · Política', '{#} carrier(s): buyers want {#}': '{0} operador(es): los compradores quieren {1}',
     "{}: few carriers' customers here": '{0}: aquí hay pocos clientes de operadores', '~{}/Mbps of capacity': '~{0}/Mbps de capacidad',
     '{#} Gbps committed · {#} Gbps used ·': '{0} Gbps comprometidos · {1} Gbps usados ·', 'Sold {#} Gbps to {#} buyer(s) ·': 'Vendidos {0} Gbps a {1} comprador(es) ·',
+    '{}/mo: edge routers {} + {#} port(s)': '{0}/mes: routers de borde {1} + {2} puerto(s)',
+    '(edge routers {}/mo at each PoP that sells, a port per buyer)': '(routers de borde {0}/mes en cada PoP que vende, un puerto por comprador)',
     '{} PoP(s) use custom settings.': '{0} PoP con ajustes propios.', '+{#} Gbps · {}/mo': '+{0} Gbps · {1}/mes', 'Building up: {}': 'Ganando alcance: {0}',
     'One unit of the cheapest carrier per Gbps at each of {#} PoP(s): +{}/mo in total.': 'Una unidad del operador más barato por Gbps en cada uno de {0} PoP: +{1}/mes en total.',
     // Inbox requests

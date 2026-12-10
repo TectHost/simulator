@@ -75,3 +75,27 @@ test('old saves keep their buyers on running terms', () => {
   assert.equal(g('S.locs[0].ts.on'), true);
   assert.ok(g('S.locs[0].ts.pct') >= 50);
 });
+
+test('the transit market is shared: more PoPs widen your reach but do not multiply buyers', () => {
+  const { g } = setup('fra', { stage: 4, money: 5e6 });
+  ready(g);
+  const one = g('Math.sqrt(tsDraw(L))');
+  g("A.sel('ams'); A.open(facilitiesIn('ams').find(([, F]) => F.type === 'hotel')[0]); var M = locIn('ams'); M.tr = { ...L.tr }");
+  const two = g('Math.sqrt(tsDraw(L) + tsDraw(M))');
+  assert.ok(two > one && two < one + g('Math.sqrt(tsDraw(M))') - .1, 'two PoPs draw more buyers than one, but less than two separate markets');
+  g('S.tsFrom = day()');
+  assert.equal(g('tsBrand()'), .4, 'a new carrier starts at 40% of the buyers');
+  g('S.tsFrom = day() - TS_BRAND');
+  assert.equal(g('tsBrand()'), 1);
+});
+
+test('selling transit has carrier costs: edge routers per PoP and a port per buyer', () => {
+  const { g } = setup('fra', { stage: 4, money: 5e6 });
+  ready(g);
+  assert.equal(g('tsCostMo(L)'), 0, 'nothing while you do not sell');
+  g("A.tsSet('pop:on')");
+  assert.equal(g('tsCostMo(L)'), g('TS_POP_MO'));
+  g("tsAdd(L, 'isp', 'X Net', 10, .15, 12, .5)");
+  assert.equal(g('tsCostMo(L)'), g('TS_POP_MO + TS_PORT[10]'));
+  assert.equal(g("locCosts(L)['Carrier ops']"), g('tsCostMo(L)'));
+});

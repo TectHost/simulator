@@ -17,7 +17,14 @@ const TS_GROWTH = .0006;
 const TS_FAC = { hotel: 1, own: .9, green: .35, budget: .12 };
 // paid upstream carriers you have there: nobody buys transit from a single-homed network
 const TS_HOMED = [0, .25, .7, 1];
-const TS_RATE = .07; // small buyers a day at a big hub carrier hotel with 3+ carriers, fair price and reputation 70 (about 2-4 a month)
-const TS_DEAL = .035; // chance a day of a big-buyer offer in the Inbox, times your best PoP's interest (max 1)
+// small buyers a day for the whole company: TS_RATE x carrier brand x sqrt(sum of every PoP's interest). The market is shared, so more PoPs
+// widen your reach but don't multiply it: one big hub ~2 a month, eight ~5 a month.
+const TS_RATE = .05;
+const TS_BRAND = 360; // days of selling before ISPs trust you fully: buyers start at 40% and grow to 100%
+const TS_DEAL = .025; // chance a day of a big-buyer offer in the Inbox, times your best PoP's interest (max 1)
+// what selling transit costs you on top of the transit itself: a redundant pair of carrier edge routers at every PoP that sells
+// (~$100k over 4 years, plus BGP support and NOC), and a router port with optics per buyer, by commit size
+const TS_POP_MO = 2000;
+const TS_PORT = { 1: 30, 2: 30, 5: 60, 10: 120, 20: 250, 40: 400, 100: 700 };
 const TS_CREDIT = .1; // SLA credit: share of a buyer's monthly bill per breach (outage or congestion)
 const TS_CHRONIC = 3; // breaches in one contract term that let a buyer walk away early (chronic outage clause)

@@ -99,12 +99,12 @@ function locCosts(l) {
   const srv = srvAt(l), own = srv.filter(s => s.kind === 'own');
   return { 'Rented hardware': sum(srv, srvMo) - sum(own, srvMo), Power: sum(own, srvMo), 'Space & racks': (FAC[l.fac].fee + l.racks * FAC[l.fac].rack) * rentMult(l) + l.racks * ampMo(l),
     'IP transit': sum(Object.entries(l.tr), ([k, n]) => trMo(l, k) * n), Cables: sum(cablesAt(l), cableMo) / 2,
-    Services: DDOS[l.ddos].mo + redMo(l) + NETCORE[l.core ?? 0].mo + FIREDET[l.smoke ?? 0].mo + BACKUPS[S.backups].perGb * sum(srv, s => s.used) + PANELS[S.panel].perSrv * srv.length };
+    'Carrier ops': tsCostMo(l), Services: DDOS[l.ddos].mo + redMo(l) + NETCORE[l.core ?? 0].mo + FIREDET[l.smoke ?? 0].mo + BACKUPS[S.backups].perGb * sum(srv, s => s.used) + PANELS[S.panel].perSrv * srv.length };
 }
 // costs not tied to a location
 const companyCosts = () => ({ Staff: sum(Object.entries(S.staff), ([k, n]) => STAFF[k].mo * n), Marketing: sum(Object.keys(MKT).filter(k => S.mkt[k]), k => MKT[k].mo), Website: webMo(), Interest: S.debt * LOAN_RATE });
 function costs() {
-  const c = { 'Rented hardware': 0, Power: 0, 'Space & racks': 0, 'IP transit': 0, Cables: 0, Staff: 0, Marketing: 0, Website: 0, Services: 0, Interest: 0 };
+  const c = { 'Rented hardware': 0, Power: 0, 'Space & racks': 0, 'IP transit': 0, 'Carrier ops': 0, Cables: 0, Staff: 0, Marketing: 0, Website: 0, Services: 0, Interest: 0 };
   for (const l of S.locs) for (const [k, v] of Object.entries(locCosts(l))) c[k] += v;
   return Object.assign(c, companyCosts());
 }

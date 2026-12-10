@@ -161,14 +161,19 @@ Tier 2 Carrier costs $750,000 and 5,000 customers. Loan limit $10M, DDoS 30 Gbps
 - **Buyers** (`S.tsales`, kinds in `TS_KINDS`): regional ISPs, hosting companies, enterprises/campuses, CDNs. Each commits to a port size on a 12/24/36-month term
   and is billed at the 95th percentile: `max(commit, traffic) × 1000 × price`. Traffic starts at 15-85% of the commit (by kind) and grows 0.06% a day (~25%/year).
   Only traffic counts in `bwUsed`, so commits can add up to more than your transit (overselling); congestion is the risk.
-- **Small buyers** (1-10 Gbps): each PoP, each day, chance `0.07 × interest × (pct/100)^-sensitivity`. Interest = market size (datacenters in the metro / 6, 0.3-1.5)
-  × building (hotel 1, own 0.9, green 0.35, budget 0.12) × paid carriers (0, 0.25, 0.7, 1 for 3+; ×1.2 with an IX port) × rep/70 (0.3-1.4) × (1 + 0.1 × sales staff).
+- **Small buyers** (1-10 Gbps): one shared market for the whole company. Each day a buyer comes with chance
+  `0.05 × brand × sqrt(Σ over PoPs of interest × (pct/100)^-sensitivity)` and picks a PoP weighted by that same pull, so more PoPs widen your reach
+  but don't multiply buyers (one big hub ~2 a month, eight ~5). Brand = 40% when you start selling, growing to 100% over 360 days (`S.tsFrom`).
+  Interest = market size (datacenters in the metro / 6, 0.3-1.5) × building (hotel 1, own 0.9, green 0.35, budget 0.12)
+  × paid carriers (0, 0.25, 0.7, 1 for 3+; ×1.2 with an IX port) × rep/70 (0.3-1.4) × (1 + 0.1 × sales staff).
   Where selling is on they sign if their expected traffic fits under `bwCap × (1 − keep%) − bwUsed`; where it is off they send an Inbox request.
-- **Big buyers** (10-100 Gbps): Inbox offers at 85-100% of the market, chance `0.035 × min(1, best interest)` a day, needing spare transit for their traffic and 2-3 paid carriers.
+- **Big buyers** (10-100 Gbps): Inbox offers at 85-100% of the market, chance `0.025 × brand × min(1, best interest)` a day, needing spare transit for their traffic and 2-3 paid carriers.
   Haggling asks +8%; price-hungry kinds (hosts, CDNs) accept less often and walk away more.
 - **SLA**: an outage, a DDoS that knocks the PoP offline or a congested day (`bwUsed > bwCap + cable spare`) credits every buyer there 10% of a month's bill.
   3 breaches in one term end the contract at once (chronic outage clause).
 - **Renewal**: chance `stay × (price/market)^-sensitivity (max 1.15) × 0.7^breaches`, max 97% (ISP 0.88, host 0.72, enterprise 0.92, CDN 0.55). A buyer whose traffic passed 90% of the commit moves up a size. The new term uses your current list price.
+- **Carrier costs** (`Carrier ops` in the cost breakdown): $2,000/mo of edge routers at each PoP that sells (selling on, or buyers left), plus a router port per buyer:
+  $30 (1-2G), $60 (5G), $120 (10G), $250 (20G), $400 (40G), $700 (100G). Simulated, 8 hub PoPs lose money for ~18 months and earn ~18% after transit and carrier costs in year 3.
 - **Selling settings** `{ on, keep, pct }`: the company policy `S.tsell` (Transit tab) or a PoP's own `l.ts` (Sell tab). keep = % of transit never sold (default 30), pct = price as % of the market (50-200).
 
 Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).

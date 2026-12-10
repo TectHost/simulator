@@ -14,6 +14,9 @@ const tsSold = l => sum(tsBuyers(l), s => s.gbps);
 const tsUse = l => sum(tsBuyers(l), s => s.gbps * s.use);
 const tsBill = s => Math.max(1, s.use) * s.gbps * 1000 * s.price; // 95th percentile above the commit is billed too
 const tsRev = l => sum(tsBuyers(l), tsBill);
+// carrier costs at a PoP: edge routers once it sells (selling on, or any buyer left), and a port per buyer
+const tsCostMo = l => (tsCfg(l).on || tsBuyers(l).length ? TS_POP_MO : 0) + sum(tsBuyers(l), s => TS_PORT[s.gbps] ?? 120 * s.gbps / 10);
+const tsBrand = () => .4 + .6 * Math.min(1, (day() - (S.tsFrom ?? day())) / TS_BRAND);
 const tsRoom = l => bwCap(l) * (1 - tsCfg(l).keep / 100) - bwUsed(l); // traffic you may still sell here
 const midUse = K => (K.use[0] + K.use[1]) / 2;
 const TS_SIZES = [1, 2, 5, 10, 20, 40, 100];
@@ -59,6 +62,14 @@ function tsRenew(s) {
   mail(s.name, 'Transit contract renewed', `We renewed our transit in ${city(l.city).name} for ${s.months} months at $${price.toFixed(3)}/Mbps${up}.`, null, 'transit');
 }
 
+function tsNewBuyer(l, kind, gbps) {
+  const K = TS_KINDS[kind];
+  if (!tsCfg(l).on) return tsDealMail(l, kind, gbps, tsOffer(l, gbps));
+  const s = tsAdd(l, kind, tsName(K), gbps, tsOffer(l, gbps), pick(K.months), K.use[0] + Math.random() * (K.use[1] - K.use[0]));
+  log(`<span class="good">Transit sold:</span> ${s.name} buys ${gbps} Gbps in ${city(l.city).name} for ${s.months} months.`);
+  mail(s.name, `New transit customer: ${gbps} Gbps in ${city(l.city).name}`, `We signed up for ${gbps} Gbps of IP transit in ${city(l.city).name} at $${s.price.toFixed(3)}/Mbps (${money(tsBill(s))}/mo) for ${s.months} months, billed at the 95th percentile.\n\nLooking forward to working with you.`, null, 'transit');
+}
+
 function tsDaily() {
   for (const s of [...S.tsales]) {
     s.base = Math.min(1.5, s.base * (1 + TS_GROWTH));
@@ -66,20 +77,18 @@ function tsDaily() {
     if (day() >= s.until) tsRenew(s);
   }
   if (S.stage < 4) return;
-  for (const l of S.locs) {
-    if (tsBuyers(l).length && bwUsed(l) > bwCap(l) + cableSpare(l)) tsBreach(l, 'congestion');
-    const kind = pickWeighted(Object.entries(TS_KINDS).filter(([, k]) => k.small.length).map(([k, x]) => [k, x.w])), K = TS_KINDS[kind];
-    if (Math.random() > TS_RATE * tsDraw(l) * clamp((tsCfg(l).pct / 100) ** -K.price, .02, 3)) continue;
-    // selling on: they sign at your list price if it fits under your headroom; off: they ask in the Inbox
+  S.tsFrom ??= day();
+  for (const l of S.locs) if (tsBuyers(l).length && bwUsed(l) > bwCap(l) + cableSpare(l)) tsBreach(l, 'congestion');
+  // one shared market: a buyer shows up for the whole company and picks a PoP by its interest and your price there
+  const kind = pickWeighted(Object.entries(TS_KINDS).filter(([, k]) => k.small.length).map(([k, x]) => [k, x.w])), K = TS_KINDS[kind];
+  const pull = S.locs.map(l => [l, tsDraw(l) * clamp((tsCfg(l).pct / 100) ** -K.price, .02, 3)]).filter(e => e[1] > 0);
+  if (pull.length && Math.random() < TS_RATE * tsBrand() * Math.sqrt(sum(pull, e => e[1]))) {
+    const l = pickWeighted(pull);
+    // selling on: they sign at your list price if it fits under your headroom (else they go elsewhere); off: they ask in the Inbox
     const sizes = tsCfg(l).on ? K.small.filter(g => g * midUse(K) <= tsRoom(l)) : K.small;
-    if (!sizes.length) continue;
-    const gbps = pick(sizes), use = K.use[0] + Math.random() * (K.use[1] - K.use[0]);
-    if (!tsCfg(l).on) { tsDealMail(l, kind, gbps, tsOffer(l, gbps)); continue; }
-    const s = tsAdd(l, kind, tsName(K), gbps, tsOffer(l, gbps), pick(K.months), use);
-    log(`<span class="good">Transit sold:</span> ${s.name} buys ${gbps} Gbps in ${city(l.city).name} for ${s.months} months.`);
-    mail(s.name, `New transit customer: ${gbps} Gbps in ${city(l.city).name}`, `We signed up for ${gbps} Gbps of IP transit in ${city(l.city).name} at $${s.price.toFixed(3)}/Mbps (${money(tsBill(s))}/mo) for ${s.months} months, billed at the 95th percentile.\n\nLooking forward to working with you.`, null, 'transit');
+    if (sizes.length) tsNewBuyer(l, kind, pick(sizes));
   }
-  if (Math.random() < TS_DEAL * Math.min(1, Math.max(0, ...S.locs.map(tsDraw)))) tsDealMail();
+  if (Math.random() < TS_DEAL * tsBrand() * Math.min(1, Math.max(0, ...S.locs.map(tsDraw)))) tsDealMail();
 }
 
 // transit requests in the Inbox, handled like hosting deals: big buyers (10-100 Gbps, below the market, more requirements) anywhere,
@@ -122,5 +131,6 @@ function tsMigrate() {
     const l = loc(s.loc), price = l?.ts?.price ?? (l ? old(l) : .25);
     Object.assign(s, { id: S.nid++, kind: 'isp', base: .6, use: .6, price, months: 12, until: day() + 1 + Math.floor(Math.random() * 360), hits: 0 });
   }
+  if (S.tsales.length) S.tsFrom ??= day() - TS_BRAND; // already an established carrier
   for (const l of S.locs) if (l.ts && !('keep' in l.ts)) l.ts = { on: l.ts.cap > 0, keep: 20, pct: clamp(Math.round(l.ts.price / old(l) * 20) * 5, 50, 200) };
 }
