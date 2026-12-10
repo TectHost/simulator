@@ -11,6 +11,8 @@ addLang('es', 'Español', {
     'Spread your transit over several carriers: when one fails, the others must carry its traffic.': 'Reparte tu tránsito entre varios operadores: cuando uno cae, los demás tienen que llevar su tráfico.', 'Buyers': 'Compradores', 'Buyer': 'Comprador', 'Type': 'Tipo', 'Commit': 'Compromiso', '95th pct': 'Percentil 95',
     '$/Mbps': '$/Mbps', 'Bill': 'Factura', 'Ends': 'Termina', 'Breaches': 'Incumplimientos', 'No buyers here yet.': 'Aún no hay compradores aquí.',
     'High': 'Alto', 'Medium': 'Medio', 'Low': 'Bajo', 'None': 'Ninguno', 'needs a paid carrier': 'necesita un operador de pago', 'small market': 'mercado pequeño',
+    'Biggest commit that signs by itself': 'Mayor compromiso que se firma solo', 'bigger buyers ask in the Inbox': 'los compradores más grandes piden en el Correo',
+    'Profit per buyer': 'Beneficio por comprador', 'Estimated profit:': 'Beneficio estimado:',
     'Your list price': 'Tu precio de lista', 'Your transit costs': 'Tu coste de tránsito', 'Carrier costs': 'Costes de operador', 'Carrier ops': 'Operación de red', 'carrier costs': 'costes de operador',
     'Regional ISP': 'ISP regional', 'Hosting company': 'Empresa de hosting', 'Enterprise / campus': 'Empresa / campus', 'CDN / content network': 'CDN / red de contenidos',
     'outage': 'caída', 'congestion': 'congestión', 'did not renew after outages': 'no renovó tras las caídas', 'found a better price': 'encontró un precio mejor',
@@ -26,6 +28,9 @@ addLang('es', 'Español', {
       'Los operadores nuevos consiguen pocos compradores: los ISP confían más en ti tras un año vendiendo. Los compradores eligen PoP en mercados grandes, en carrier hotels, con 3 o más operadores (un puerto IX ayuda) y buena reputación. Donde vendes, los compradores pequeños firman a tu precio de lista; en el resto piden en el Correo, y los grandes de 10-100 Gbps siempre lo hacen. Los contratos duran 12-36 meses y se facturan al percentil 95.',
   },
   pat: {
+    'At your list price, with traffic at {#}% of the commit, after transit and the router port. Edge routers and SLA credits not included.':
+      'A tu precio de lista, con tráfico al {0}% del compromiso, tras el tránsito y el puerto del router. Sin contar los routers de borde ni los créditos de SLA.',
+    'with their traffic at {} of the commit, after your transit and the router port': 'con su tráfico al {0} del compromiso, tras tu tránsito y el puerto del router',
     'ISPs, hosts and companies buy transit at {} on 12-36 month contracts, billed at the 95th percentile. They rarely use their whole commit, so you can sell more than you have, but a congested or offline PoP owes SLA credits, and {#} breaches in a term lose the buyer.':
       'ISPs, hosts y empresas compran tránsito en {0} con contratos de 12-36 meses, facturados al percentil 95. Casi nunca usan todo su compromiso, así que puedes vender más del que tienes, pero un PoP congestionado o caído debe créditos de SLA, y con {1} incumplimientos en un plazo pierdes al comprador.',
     '{#}% of transit': '{0}% del tránsito', '{#}% of the local market': '{0}% del mercado local', '{} / {} Gbps': '{0} / {1} Gbps', '{} Gbps': '{0} Gbps', '{}/mo': '{0}/mes',

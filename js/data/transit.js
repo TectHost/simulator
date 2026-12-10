@@ -2,6 +2,11 @@
 // Market price at 1 Gbps; bigger commits pay less per Mbps (TeleGeography 2026: ~$0.30 for a 1G port from a small carrier,
 // ~$0.12 at 10G, ~$0.05 at 100G in the big US/EU hubs). Times the city's transit index (max 3) and the market's transit multiplier.
 const TS_BASE = .30, TS_VOLUME = .35; // $/Mbps = TS_BASE x Gbps^-TS_VOLUME
+// the market never prices transit below what it costs locally: the cheapest carrier per Mbps in the building, plus this margin
+// (every seller there buys from the same carriers). Matters for big commits and buildings without cheap 10G carriers.
+const TS_FLOOR = 1.15;
+// estimates on the Sell tab and in offers: a typical buyer's traffic as a share of the commit (ISP midpoint)
+const TS_EST_USE = .63;
 // Buyers commit to a port size and pay for max(commit, their 95th-percentile traffic): bursting over the commit is billed at the same rate.
 // use: their 95th percentile as a share of the commit when they sign; it grows with internet traffic (TS_GROWTH a day, ~25% a year).
 // stay: chance they renew at a fair price with no outages; price: how hard they react to your price against the market (exponent).

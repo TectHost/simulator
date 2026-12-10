@@ -11,7 +11,11 @@ function tsInterest(l) {
 const tsSettings = (l, c, arg) => `<table class="kv"><tr><td>Selling</td><td>${c.on ? '<b class="good">On</b>' : '<b class="bad">Off: buyers ask in the Inbox</b>'}
     ${btn('tsSet', arg + 'on', c.on ? 'Stop selling' : 'Sell here', true, c.on ? '' : 'primary')}</td></tr>
   <tr><td>Keep free for your servers</td><td>${c.keep}% of transit ${btn('tsSet', arg + 'keep:-5', '-', c.keep > 0)}${btn('tsSet', arg + 'keep:5', '+', c.keep < 90)}</td></tr>
-  <tr><td>Price</td><td>${c.pct}% of the local market ${btn('tsSet', arg + 'pct:-5', '-', c.pct > 50)}${btn('tsSet', arg + 'pct:5', '+', c.pct < 200)}${btn('tsSet', arg + 'pct:market', 'Market')}</td></tr></table>`;
+  <tr><td>Price</td><td>${c.pct}% of the local market ${btn('tsSet', arg + 'pct:-5', '-', c.pct > 50)}${btn('tsSet', arg + 'pct:5', '+', c.pct < 200)}${btn('tsSet', arg + 'pct:market', 'Market')}</td></tr>
+  <tr><td>Biggest commit that signs by itself</td><td>${c.max ?? 100} Gbps ${btn('tsSet', arg + 'max:-1', '-', (c.max ?? 100) > 1)}${btn('tsSet', arg + 'max:1', '+', (c.max ?? 100) < 100)}
+    <span class="muted">bigger buyers ask in the Inbox</span></td></tr></table>`;
+// estimated profit per buyer size at your list price, green or red
+const tsMarginRow = l => [1, 10, 40, 100].map(g => { const m = tsMargin(l, g, tsOffer(l, g)); return `${g} Gbps <b class="${m >= 0 ? 'good' : 'bad'}">${m >= 0 ? '+' : ''}${money(m)}/mo</b>`; }).join(' · ');
 const tsBuyerRows = (key, all, per = 25) => { const { items: list, bar: pg } = paged(key, all, per); return list.length ? `${pg}<table class="tight"><tr><th>Buyer</th><th>Type</th><th>Commit</th><th>95th pct</th><th>$/Mbps</th><th>IP space</th><th>Bill</th><th>Ends</th><th>Breaches</th></tr>
   ${list.map(s => `<tr><td>${s.name}</td><td>${TS_KINDS[s.kind].name}</td><td>${s.gbps} Gbps</td><td class="${s.use > 1 ? 'good' : ''}">${pct(s.use)}</td><td>${tsKw(s.price)}</td><td>${tsIpText(s)}</td>
     <td class="good">${money(tsBill(s) + tsIpBill(s))}/mo</td><td>day ${s.until}</td><td class="${s.hits ? 'bad' : ''}">${s.hits} / ${TS_CHRONIC}</td></tr>`).join('')}</table>${pg}` : '<p class="muted">No buyers here yet.</p>'; };
@@ -26,6 +30,7 @@ function sellPane(l) {
     <table class="kv"><tr><td>Buyer interest</td><td>${tag(i.label, i.cls)} ${i.why}</td></tr>
     <tr><td>Your list price</td><td>${[1, 10, 100].map(g => `${g} Gbps ${tsKw(tsOffer(l, g))}`).join(' · ')}</td></tr>
     <tr><td>Your transit costs</td><td>~${tsKw(cost)} of capacity</td></tr>
+    <tr><td>Profit per buyer</td><td>${tsMarginRow(l)}<br><span class="muted">At your list price, with traffic at ${Math.round(TS_EST_USE * 100)}% of the commit, after transit and the router port. Edge routers and SLA credits not included.</span></td></tr>
     <tr><td>Carrier costs</td><td>${money(tsCostMo(l))}/mo: edge routers ${money(tsCfg(l).on || tsBuyers(l).length ? TS_POP_MO : 0)} + ${tsBuyers(l).length} port(s)</td></tr>
     <tr><td>Sold</td><td>${tsSold(l)} Gbps committed · ${tsUse(l).toFixed(1)} Gbps used · <b class="good">${money(tsRev(l))}/mo</b></td></tr>
     <tr><td>Transit used</td><td>${bwUsed(l).toFixed(1)} / ${capN.toFixed(1)} Gbps ${bar(capN ? bwUsed(l) / capN : 1)}</td></tr></table>
@@ -37,6 +42,7 @@ function tsDealBox(m) {
   const d = m.deal, chk = tsDealCheck(d), open = d.status === 'open';
   return `<div class="deal"><h3>Offer: ${money(d.gbps * 1000 * d.price)}/mo for ${d.months} months</h3>
     <table class="kv">${chk.rows.map(([label, ok, opt]) => `<tr><td class="${ok ? 'good' : opt ? 'muted' : 'bad'}">${ok ? 'OK' : opt ? '-' : 'NO'}</td><td>${label}</td></tr>`).join('')}</table>
+    ${chk.loc ? (m => `<p>Estimated profit: <b class="${m >= 0 ? 'good' : 'bad'}">${m >= 0 ? '+' : ''}${money(m)}/mo</b> <span class="muted">with their traffic at ${pct(d.use)} of the commit, after your transit and the router port</span></p>`)(tsMargin(chk.loc, d.gbps, d.price, d.use)) : ''}
     <p class="muted">${d.gbps} Gbps at ${tsKw(d.price)}, market ${chk.loc ? tsKw(tsMarket(chk.loc, d.gbps)) : '-'} for this size.${d.v4 ? ` IP space, if you provide it: up to ${money(d.v4 * d.v4p + d.v6p)}/mo more.` : ''}</p>
     ${open ? `${btn('accept', m.id, 'Accept contract', chk.ok, 'primary')} ${btn('haggle', m.id, 'Ask for +8%', !d.haggled)} ${btn('decline', m.id, 'Decline')}
       <p class="muted">Expires day ${d.deadline}.</p>` : dealChip(d)}</div>`;
@@ -62,6 +68,7 @@ Object.assign(A, {
     const c = { ...(l ? tsCfg(l) : tsPolicy()) };
     if (k === 'on') c.on = !c.on;
     else if (k === 'keep') c.keep = clamp(c.keep + +v, 0, 90);
+    else if (k === 'max') { const i = TS_SIZES.indexOf(c.max ?? 100); c.max = TS_SIZES[clamp(i + +v, 0, TS_SIZES.length - 1)]; }
     else c.pct = v === 'market' ? 100 : clamp(c.pct + +v, 50, 200);
     if (l) l.ts = c; else S.tsell = c;
   },

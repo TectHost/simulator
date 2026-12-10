@@ -4,8 +4,16 @@
 // too far congests the PoP, and congestion and outages are SLA breaches: credits, and after TS_CHRONIC in one term the buyer walks away.
 // Selling settings { on, keep, pct }: the company policy S.tsell (Transit tab), or a PoP's own l.ts (Sell tab in the map drawer).
 // keep: % of the PoP's transit never sold (headroom for your servers), pct: your price as a % of the local market.
-const tsMarket = (l, gbps = 1) => TS_BASE * gbps ** -TS_VOLUME * Math.min(3, city(l.city).tr) * S.market.tr;
-const TS_POLICY = { on: false, keep: 30, pct: 100 };
+// local market $/Mbps: the volume curve times the city's transit index, never below the local wholesale cost plus TS_FLOOR
+const tsMarket = (l, gbps = 1) => Math.max(TS_BASE * gbps ** -TS_VOLUME * city(l.city).tr * S.market.tr, tsWholesale(l) * TS_FLOOR);
+// cheapest carrier at the building, $/Mbps a month (bestTr: lowest $/Gbps on site)
+const tsWholesale = l => { const k = bestTr(l); return k ? trMo(l, k) / CARRIERS[k].gbps / 1000 : 0; };
+// what your transit at the PoP costs you per Gbps now (paid carriers), or the cheapest carrier there if you have none
+const tsCostG = l => { const paid = sum(Object.entries(l.tr), ([k, n]) => CARRIERS[k].gbps * n); return paid ? locCosts(l)['IP transit'] / paid : tsWholesale(l) * 1000; };
+// estimated monthly profit of one buyer: their bill minus the transit their traffic uses and their router port (edge routers and SLA credits not included)
+const tsMargin = (l, gbps, price, use = TS_EST_USE) => gbps * 1000 * price - gbps * use * tsCostG(l) - (TS_PORT[gbps] ?? 120 * gbps / 10);
+// max: the biggest commit (Gbps) that signs by itself; bigger buyers ask in the Inbox
+const TS_POLICY = { on: false, keep: 30, pct: 100, max: 100 };
 const tsPolicy = () => S.tsell ?? TS_POLICY;
 const tsCfg = l => l.ts ?? tsPolicy();
 const tsOffer = (l, gbps) => tsMarket(l, gbps) * tsCfg(l).pct / 100;
@@ -86,7 +94,7 @@ function tsDaily() {
   if (pull.length && Math.random() < TS_RATE * tsBrand() * Math.sqrt(sum(pull, e => e[1]))) {
     const l = pickWeighted(pull);
     // selling on: they sign at your list price if it fits under your headroom (else they go elsewhere); off: they ask in the Inbox
-    const sizes = tsCfg(l).on ? K.small.filter(g => g * midUse(K) <= tsRoom(l)) : K.small;
+    const sizes = tsCfg(l).on ? K.small.filter(g => g * midUse(K) <= tsRoom(l) && g <= (tsCfg(l).max ?? 100)) : K.small;
     if (sizes.length) tsNewBuyer(l, kind, pick(sizes));
   }
   if (Math.random() < TS_DEAL * tsBrand() * Math.min(1, Math.max(0, ...S.locs.map(tsDraw)))) tsDealMail();

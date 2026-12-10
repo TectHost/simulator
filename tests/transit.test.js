@@ -10,11 +10,29 @@ test('the Sell tab is locked until Tier 2 Carrier', () => {
   assert.equal(g('STAGES[4].name'), 'Tier 2 Carrier');
 });
 
-test('bigger commits pay less per Mbps', () => {
+test('bigger commits pay less per Mbps, but never less than local transit costs', () => {
   const { g } = setup('fra', { stage: 4 });
-  const p = [1, 10, 100].map(n => g(`tsMarket(S.locs[0], ${n})`));
+  g("var H = { id: 99, city: 'fra', fac: facOfType('fra', 'hotel'), tr: {}, racks: 0 }");
+  const p = [1, 10, 100].map(n => g(`tsMarket(H, ${n})`));
   assert.ok(p[0] > p[1] && p[1] > p[2]);
   assert.ok(Math.abs(p[1] / p[0] - 10 ** -.35) < 1e-9);
+  assert.ok(Math.abs(p[2] - g('tsWholesale(H) * TS_FLOOR')) < 1e-9, '100G sits on the floor');
+  // a budget colo with only 1G carriers: the floor sets the price at every size
+  assert.ok(g('[1, 10, 100].every(n => tsMarket(S.locs[0], n) >= tsWholesale(S.locs[0]) * TS_FLOOR - 1e-12)'));
+  // no cap on the city index: Seoul prices follow its expensive transit
+  g("var K = { id: 98, city: 'sel', fac: facOfType('sel', 'hotel'), tr: {}, racks: 0 }");
+  assert.ok(g('tsMarket(K, 1)') > g('TS_BASE * 3'));
+});
+
+test('at the market price a typical buyer of any size makes money, and the Sell tab shows it', () => {
+  const { g } = setup('fra', { stage: 4, money: 5e6 });
+  g("A.sel('dal'); A.open(facOfType('dal', 'hotel')); var H = S.locs[1]; H.tr[bestTr(H)] = 20");
+  for (const n of [1, 10, 40, 100]) assert.ok(g(`tsMargin(H, ${n}, tsMarket(H, ${n}), .7)`) > 0, `${n} Gbps`);
+  assert.ok(g('tsMargin(H, 100, tsMarket(H, 100) * .5, .9)') < 0, 'a deep discount on a heavy user loses money');
+  g("A.sel('dal'); A.tsSet('pop:max:-1'); A.tsSet('pop:max:-1')");
+  assert.equal(g('tsCfg(H).max'), 20);
+  assert.match(g('sellPane(H)'), /Profit per buyer/);
+  assert.match(g('sellPane(H)'), /Biggest commit that signs by itself/);
 });
 
 test('buyers sign on terms, their 95th percentile counts as traffic and stays under the headroom', () => {

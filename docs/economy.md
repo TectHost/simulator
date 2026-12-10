@@ -156,7 +156,9 @@ and borrows up to the cable's capacity of the other end's spare transit against 
 
 ## Selling transit (stage 4, `js/core/transit.js`, data in `js/data/transit.js`)
 Tier 2 Carrier costs $750,000 and 5,000 customers. Loan limit $10M, DDoS 30 Gbps base.
-- **Price** in $/Mbps per month of commit: `tsMarket(l, gbps) = $0.30 × gbps^-0.35 × min(3, transit index) × market transit multiplier`, so 1G $0.30, 10G $0.13, 100G $0.07 at index 1.
+- **Price** in $/Mbps per month of commit: `tsMarket(l, gbps) = max($0.30 × gbps^-0.35 × transit index × market transit multiplier, local wholesale × 1.15)`, so 1G $0.30, 10G $0.13, 100G $0.07 at index 1
+  where carriers are cheap. Local wholesale = the cheapest carrier per Mbps in the building (`tsWholesale`, `TS_FLOOR`): in a budget colo with only 1G carriers it sets the price at every size.
+  Estimated profit per buyer (`tsMargin`, Sell tab and Inbox offers): `bill − commit × use × your transit $/Gbps − router port`, use 63% on the Sell tab.
   Your list price is `pct% × tsMarket` (selling settings below). A buyer's price is fixed for the term.
 - **Buyers** (`S.tsales`, kinds in `TS_KINDS`): regional ISPs, hosting companies, enterprises/campuses, CDNs. Each commits to a port size on a 12/24/36-month term
   and is billed at the 95th percentile: `max(commit, traffic) × 1000 × price`. Traffic starts at 15-85% of the commit (by kind) and grows 0.06% a day (~25%/year).
@@ -174,7 +176,7 @@ Tier 2 Carrier costs $750,000 and 5,000 customers. Loan limit $10M, DDoS 30 Gbps
 - **Renewal**: chance `stay × (price/market)^-sensitivity (max 1.15) × 0.7^breaches`, max 97% (ISP 0.88, host 0.72, enterprise 0.92, CDN 0.55). A buyer whose traffic passed 90% of the commit moves up a size. The new term uses your current list price.
 - **Carrier costs** (`Carrier ops` in the cost breakdown): $2,000/mo of edge routers at each PoP that sells (selling on, or buyers left), plus a router port per buyer:
   $30 (1-2G), $60 (5G), $120 (10G), $250 (20G), $400 (40G), $700 (100G). Simulated, 8 hub PoPs lose money for ~18 months and earn ~18% after transit and carrier costs in year 3.
-- **Selling settings** `{ on, keep, pct }`: the company policy `S.tsell` (Transit tab) or a PoP's own `l.ts` (Sell tab). keep = % of transit never sold (default 30), pct = price as % of the market (50-200).
+- **Selling settings** `{ on, keep, pct, max }` (max: the biggest commit in Gbps that signs by itself; bigger ones ask in the Inbox): the company policy `S.tsell` (Transit tab) or a PoP's own `l.ts` (Sell tab). keep = % of transit never sold (default 30), pct = price as % of the market (50-200).
 
 ## IP addresses (Colocation+, `js/data/ips.js`, `js/core/ips.js`, `js/core/ipmarket.js`)
 Before Colocation, reseller slices and rented servers include their provider's IPs. From Colocation, IPv4 is counted per location:
