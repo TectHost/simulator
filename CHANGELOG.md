@@ -8,6 +8,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-10
+
 ### Added
 - Settings has a **Header** tab: show or hide each header stat (balance, payday, date, reputation, customers, RAM used, stage). The choice is kept per browser. A new **Status** card at the top of the Dashboard always shows all seven. The same tab turns off the red count badges for unread mail, unread news and the inventory, on their page and their section.
 - **Power circuits** for your racks (Servers tab, under Racks): instead of renting another rack just for power, wire bigger circuits. North America uses 208 V circuits loaded to 80% of the breaker (208 V 30 A 3-phase = 8.6 kW, 60 A = 17.3 kW, 415 V 60 A = 34.5 kW); elsewhere 230/400 V (400 V 32 A 3-phase = 22.2 kW). Each extra kW costs about 60% of what it costs in a new rack (Equilux Dallas: 8 to 17.3 kW for +$1,084/mo per rack), plus a one-time install of $500 per rack (times the city's space price). Cooling caps the density: budget colos 9 kW, carrier hotels 25 kW, green campuses 35 kW, your own facility 45 kW (it pays $1,000 per extra kW once instead of a monthly fee). Moving to another datacenter goes back to the standard feed.
@@ -166,7 +168,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ### Added
 - First playable version: run a Minecraft hosting company on a world map.
 
-[Unreleased]: ../../compare/0.9.0...HEAD
+[Unreleased]: ../../compare/0.10.0...HEAD
+[0.10.0]: ../../releases/tag/0.10.0
 [0.9.0]: ../../releases/tag/0.9.0
 [0.8.0]: ../../releases/tag/0.8.0
 [0.7.0]: ../../releases/tag/0.7.0
