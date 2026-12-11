@@ -1,0 +1,101 @@
+// Staff who do routine work for you each day (STAFF in js/data/business.js). The account manager lives in mail.js (autoSign).
+const staffOpen = k => (STAFF[k].stage ?? 0) <= S.stage;
+
+// ---- NOC operator: keeps every location's network S.noc.free % free, buying transit by the player's rules (NOC_DEFAULT) ----
+const NOC_PICKS = { cheap: 'Cheapest per Gbps', quality: 'Best route quality', spread: 'Spread over carriers (least used first)' };
+const nocFull = l => bwUsed(l) > (1 - S.noc.free / 100) * (bwCap(l) + cableSpare(l));
+const paidGbps = (l, k) => sum(Object.entries(l.tr).filter(([x]) => !k || x === k), ([x, n]) => CARRIERS[x].gbps * n);
+
+// next carrier to buy at l, or undefined when the facility sells none that match. Subsea is for reach, never bought automatically
+function nocPick(l) {
+  const n = S.noc, list = FAC[l.fac].carriers.filter(k => k !== 'subsea' && (CARRIERS[k].stage ?? 0) <= S.stage && (!n.size || CARRIERS[k].gbps === n.size));
+  const by = { cheap: k => trMo(l, k) / CARRIERS[k].gbps, quality: k => -CARRIERS[k].q, spread: k => paidGbps(l, k) }[n.pick] ?? (k => k === n.pick ? -1 : trMo(l, k) / CARRIERS[k].gbps);
+  // max share: a carrier may hold at most share % of the paid transit after the buy; if none can (the first units), the least used one goes
+  const ok = list.filter(k => paidGbps(l, k) + CARRIERS[k].gbps <= n.share / 100 * (paidGbps(l) + CARRIERS[k].gbps));
+  return ok.length ? cheapest(ok, by)[0] : cheapest(list, k => paidGbps(l, k))[0];
+}
+
+function nocDaily() {
+  for (const l of S.locs) {
+    const f = bwUsed(l) / (bwCap(l) + cableSpare(l)), got = [];
+    for (let i = 0; i < 20 && nocFull(l); i++) { // shortcut: at most 20 ports a day per location, enough for any one day's growth
+      const k = nocPick(l);
+      if (!k) break;
+      l.tr[k] = (l.tr[k] || 0) + 1; got.push(CARRIERS[k].name);
+    }
+    if (!got.length) continue;
+    log(`NOC: ${city(l.city).name} network was at ${pct(f)}, added ${got.length} port(s): ${[...new Set(got)].join(', ')}.`);
+    netAlert(l);
+  }
+}
+
+function staffDaily() {
+  if (S.staff.noc) nocDaily();
+  if (S.staff.abuse) abuseDaily();
+  if (S.staff.planner) plannerDaily(); // js/core/managers.js
+  if (S.staff.facility) fmDaily();
+  if (S.staff.cfo) cfoDaily(); // last: after everything that spends
+  // field technician: repairs servers bought broken when the odds are 60%+ and the money is there
+  if (S.staff.tech) for (const s of S.servers.filter(s => s.broken && s.fix >= .6 && S.money >= faultCost(s, s.broken))) repairNow(s);
+  // pricing analyst: on the last day of the month, before the bill, every plan matches the market
+  if (S.staff.pricing && dayOfMonth() === MONTH) for (const k in CATS) if (S.plans[k].on) A.match(k);
+}
+
+// one tag per part, so each translates on its own (js/core/i18n.js)
+const nocSummary = () => [`Keeps ${S.noc.free}% free`, S.noc.size ? `${S.noc.size} Gbps ports` : 'any port size', NOC_PICKS[S.noc.pick] ?? CARRIERS[S.noc.pick].name,
+  ...S.noc.share < 100 ? [`max ${S.noc.share}% per carrier`] : []].map(p => `<span>${p}</span>`).join(' · ');
+
+// ---- abuse desk analyst: watches leased IPv4 (js/core/ipdesk.js) by the rules in S.abuse ----
+const ABUSE_BANS = { '': 'Anyone', vpn: 'Everyone but VPN / proxy providers', 'vpn,saas': 'Everyone but VPN / proxy and SaaS / email platforms' };
+const abuseBan = kind => !!S.staff.abuse && S.abuse.ban.split(',').includes(kind);
+const ABUSE_DELIST = { off: 'No delisting', leased: 'Delist blocks on the leasing desk', all: 'Delist every blocklisted block' };
+
+// spam about to get b blocklisted: caught in time (true) half the time; the tenant is warned, or evicted if the rules say so
+function abuseCaught(b) {
+  if (!S.staff.abuse || Math.random() >= ABUSE_CATCH) return false;
+  log(`Abuse desk: caught ${b.out.name} sending spam from ${b.pfx} before any blocklist listed it, ${S.abuse.evict ? 'evicted them' : 'warned them'}.`);
+  if (S.abuse.evict) delete b.out;
+  return true;
+}
+function abuseDaily() {
+  for (const b of S.ipb.filter(b => b.dirty)) {
+    if (S.abuse.evict && b.out?.spam) A.ipdEvict(b.id); // only the tenant who spammed, not one who leased a block bought dirty
+    if (S.abuse.delist === 'all' || S.abuse.delist === 'leased' && b.rent) A.ipDelist(b.id); // checks money and a pending request itself
+  }
+}
+const abuseSummary = () => [S.abuse.evict ? 'Evicts spammers' : 'Warns spammers', ABUSE_DELIST[S.abuse.delist], `Leases to: ${ABUSE_BANS[S.abuse.ban]}`].map(p => `<span>${p}</span>`).join(' · ');
+const STAFF_RULES = { noc: ['nocCfg', nocSummary], abuse: ['abuseCfg', abuseSummary] }; // staff with a Rules button on their card
+
+Object.assign(A, {
+  abuseCfg() {
+    const r = S.abuse;
+    modal({ title: 'Abuse desk rules', ok: 'Save',
+      body: `Delisting costs ${money(IP_DIRTY.delist)} per request and works ${pct(IP_DIRTY.ok)} of the time; refused requests are sent again.`,
+      fields: [
+        { name: 'evict', label: 'Tenants who spam', value: r.evict ? '1' : '', options: [['1', 'Evict them (the abuse clause)'], ['', 'Warn them and keep the lease']] },
+        { name: 'delist', label: 'Blocklisted blocks', value: r.delist, options: Object.entries(ABUSE_DELIST) },
+        { name: 'ban', label: 'Lease to', value: r.ban, options: Object.entries(ABUSE_BANS) },
+      ],
+      onOk({ evict, delist, ban }) {
+        if (!ABUSE_DELIST[delist] || !(ban in ABUSE_BANS)) return 'Pick an option from each list.';
+        S.abuse = { evict: !!evict, delist, ban };
+      } });
+  },
+  nocCfg() {
+    const n = S.noc, carriers = ALL_CARRIERS.filter(k => k !== 'subsea' && (CARRIERS[k].stage ?? 0) <= S.stage);
+    modal({ title: 'NOC operator rules', ok: 'Save',
+      body: 'Every day, each location whose network has less free room than you set here gets more IP transit until it has enough again.',
+      fields: [
+        { name: 'free', label: 'Keep this % of every network free (5-80)', value: String(n.free), max: 2 },
+        { name: 'size', label: 'Port size', value: String(n.size), options: [['0', 'Any'], ['1', '1 Gbps only'], ['10', '10 Gbps only']] },
+        { name: 'pick', label: 'Buy from', value: n.pick, options: [...Object.entries(NOC_PICKS), ...cheapest(carriers, k => CARRIERS[k].mo / CARRIERS[k].gbps).map(k => [k, `${CARRIERS[k].name} first, else cheapest`])] },
+        { name: 'share', label: 'Max share of one carrier at a location, % (10-100)', value: String(n.share), max: 3 },
+      ],
+      onOk({ free, size, pick, share }) {
+        if (!(+free >= 5 && +free <= 80)) return 'Free room must be between 5 and 80%.';
+        if (!(+share >= 10 && +share <= 100)) return 'Max share must be between 10 and 100%.';
+        if (!NOC_PICKS[pick] && !carriers.includes(pick)) return 'Pick a carrier from the list.';
+        S.noc = { free: Math.round(+free), size: +size, pick, share: Math.round(+share) };
+      } });
+  },
+});

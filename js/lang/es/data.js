@@ -12,6 +12,51 @@ addLang('es', 'Español', {
     'Your own network and customers to match. Sell IP transit from your locations to ISPs and other hosts.': 'Tu propia red y clientes a la altura. Vende tránsito IP desde tus ubicaciones a ISPs y otros hosts.',
     'Account manager': 'Gestor de cuentas', 'Signs every contract offer in your Inbox that meets all its requirements, at the listed price. Offers with anything missing stay there for you.':
       'Firma todas las ofertas de contrato de tu Buzón que cumplen todos los requisitos, al precio indicado. Las ofertas a las que les falte algo se quedan ahí para ti.',
+    'Pricing analyst': 'Analista de precios', 'Field technician': 'Técnico de campo', 'NOC operator': 'Operador de NOC',
+    'On the last day of each month, sets every plan you sell to the market price, before the bill goes out.':
+      'El último día de cada mes pone cada plan que vendes al precio de mercado, antes de emitir la factura.',
+    'Repairs servers bought broken when the odds are 60% or better and you have the money. Long shots stay for you.':
+      'Repara los servidores comprados averiados cuando las probabilidades son del 60% o más y tienes el dinero. Los casos difíciles se quedan para ti.',
+    'Watches the network day and night and buys IP transit wherever free room runs low, by the rules you set.':
+      'Vigila la red día y noche y compra tránsito IP donde queda poco margen libre, según las reglas que fijes.',
+    'NOC operator rules': 'Reglas del operador de NOC', 'Rules': 'Reglas', 'Port size': 'Tamaño de puerto', 'Buy from': 'Comprar a',
+    'Any': 'Cualquiera', '1 Gbps only': 'Solo 1 Gbps', '10 Gbps only': 'Solo 10 Gbps', 'any port size': 'cualquier tamaño de puerto',
+    'Cheapest per Gbps': 'El más barato por Gbps', 'Best route quality': 'Mejor calidad de ruta', 'Spread over carriers (least used first)': 'Repartir entre carriers (el menos usado primero)',
+    'Every day, each location whose network has less free room than you set here gets more IP transit until it has enough again.':
+      'Cada día, toda ubicación cuya red tenga menos margen libre del que fijes aquí recibe más tránsito IP hasta tener suficiente.',
+    'Keep this % of every network free (5-80)': 'Mantener libre este % de cada red (5-80)', 'Max share of one carrier at a location, % (10-100)': 'Cuota máxima de un carrier por ubicación, % (10-100)',
+    'Free room must be between 5 and 80%.': 'El margen libre debe estar entre 5 y 80%.', 'Max share must be between 10 and 100%.': 'La cuota máxima debe estar entre 10 y 100%.',
+    'Pick a carrier from the list.': 'Elige un carrier de la lista.',
+    'Abuse desk analyst': 'Analista de abuso', 'Abuse desk rules': 'Reglas del equipo de abuso',
+    'Watches the IPv4 you lease out: catches half of all spam before a blocklist lists the block, and kicks offenders, requests delisting and turns away risky tenants by the rules you set.':
+      'Vigila el IPv4 que alquilas: detecta la mitad del spam antes de que una lista negra incluya el bloque, y expulsa a los infractores, pide la exclusión de listas y rechaza inquilinos de riesgo según las reglas que fijes.',
+    'Anyone': 'Cualquiera', 'Everyone but VPN / proxy providers': 'Todos menos proveedores de VPN / proxy',
+    'Everyone but VPN / proxy and SaaS / email platforms': 'Todos menos VPN / proxy y plataformas SaaS / email',
+    'No delisting': 'Sin exclusión de listas', 'Delist blocks on the leasing desk': 'Sacar de listas los bloques en alquiler', 'Delist every blocklisted block': 'Sacar de listas todos los bloques listados',
+    'Evicts spammers': 'Expulsa a quien envía spam', 'Warns spammers': 'Avisa a quien envía spam',
+    'Tenants who spam': 'Inquilinos que envían spam', 'Evict them (the abuse clause)': 'Expulsarlos (cláusula de abuso)', 'Warn them and keep the lease': 'Avisarles y mantener el alquiler',
+    'Blocklisted blocks': 'Bloques en listas negras', 'Lease to': 'Alquilar a', 'Pick an option from each list.': 'Elige una opción de cada lista.',
+    'CFO': 'Director financiero', 'Capacity planner': 'Planificador de capacidad', 'Facility manager': 'Jefe de instalaciones',
+    'Repays your loans whenever you have cash above the buffer you set, and borrows on the last day of a month that would end overdrawn.':
+      'Devuelve tus préstamos cuando tienes dinero por encima del colchón que fijes, y pide prestado el último día de un mes que acabaría en números rojos.',
+    'Rents servers or reseller slices whenever a plan you sell runs low on free room, within the monthly budget you set.':
+      'Alquila servidores o porciones de reventa cuando un plan que vendes se queda con poco espacio libre, dentro del presupuesto mensual que fijes.',
+    'Keeps power redundancy, core switches and smoke detection at every location at the minimum tiers you set.':
+      'Mantiene la redundancia eléctrica, los switches de núcleo y la detección de humo de cada ubicación en los niveles mínimos que fijes.',
+    'Cheapest per GB, rented or reseller': 'El más barato por GB, alquilado o de reventa', 'Rented dedicated servers only': 'Solo servidores dedicados alquilados', 'Reseller slices only': 'Solo porciones de reventa',
+    'Capacity planner rules': 'Reglas del planificador de capacidad', 'Facility manager rules': 'Reglas del jefe de instalaciones', 'CFO rules': 'Reglas del director financiero',
+    'Every day, each plan you sell that has less free room than you set here gets more servers, until the monthly budget is used.':
+      'Cada día, todo plan que vendes con menos espacio libre del que fijes aquí recibe más servidores, hasta agotar el presupuesto mensual.',
+    "Keep this % of each plan's room free (5-60)": 'Mantener libre este % del espacio de cada plan (5-60)', 'Add': 'Añadir',
+    'Most new monthly cost it may add each month, $': 'Coste mensual nuevo máximo que puede añadir cada mes, $',
+    'Free room must be between 5 and 60%.': 'El espacio libre debe estar entre 5 y 60%.', 'Enter a budget of $0 or more.': 'Introduce un presupuesto de $0 o más.',
+    'Locations below these tiers are raised to them every day. It never lowers a tier you set yourself.': 'Las ubicaciones por debajo de estos niveles se suben a ellos cada día. Nunca baja un nivel que hayas puesto tú.',
+    'Power redundancy at least': 'Redundancia eléctrica mínima', 'Core network at least': 'Red de núcleo mínima', 'Fire detection at least': 'Detección de incendios mínima',
+    "The CFO counts the cash you will have once this month's revenue and costs are paid in.": 'El director financiero cuenta el dinero que tendrás cuando se liquiden los ingresos y costes de este mes.',
+    'Cash to keep before repaying, $': 'Dinero a conservar antes de devolver, $', 'Loans': 'Préstamos', 'Repay anything above the buffer': 'Devolver todo lo que supere el colchón',
+    'Leave them to me': 'Déjamelos a mí', 'A month about to end overdrawn': 'Un mes a punto de acabar en números rojos', 'Borrow up to the buffer': 'Pedir prestado hasta el colchón',
+    'Let it happen': 'Dejar que pase', 'Enter a buffer of $0 or more.': 'Introduce un colchón de $0 o más.', 'Repays loans': 'Devuelve préstamos', 'No repaying': 'Sin devolver',
+    'Borrows to avoid overdraft': 'Pide prestado para evitar números rojos', 'No borrowing': 'Sin pedir prestado', 'Borrowed to cover the month': 'Préstamo para cubrir el mes',
     // plan categories (Bedrock and Premium read the same in Spanish)
     'Budget': 'Económico', 'Standard': 'Estándar', 'Modded': 'Con mods', 'Networks': 'Redes',
     'HDD, or CPU score under 75': 'HDD, o puntuación CPU por debajo de 75', 'SSD + CPU score 75+, below Premium': 'SSD + puntuación CPU 75+, por debajo de Premium',
@@ -61,6 +106,15 @@ addLang('es', 'Español', {
     'an agency building branded Minecraft maps for big companies': 'una agencia que crea mapas de Minecraft para grandes marcas',
   },
   pat: {
+    'Keeps {#}% free': 'Mantiene {0}% libre', '{#} Gbps ports': 'Puertos de {0} Gbps', 'max {#}% per carrier': 'máx. {0}% por carrier', '{} first, else cheapest': 'Primero {0}, si no el más barato',
+    'NOC: {} network was at {}, added {#} port(s): {}.': 'NOC: la red de {0} estaba al {1}, añadidos {2} puerto(s): {3}.',
+    'Leases to: {}': 'Alquila a: {0}', 'Delisting costs {} per request and works {} of the time; refused requests are sent again.': 'Sacar un bloque de las listas cuesta {0} por solicitud y funciona el {1} de las veces; las rechazadas se vuelven a enviar.',
+    'Abuse desk: caught {} sending spam from {} before any blocklist listed it, evicted them.': 'Equipo de abuso: pilló a {0} enviando spam desde {1} antes de que una lista negra lo incluyera; expulsado.',
+    'Abuse desk: caught {} sending spam from {} before any blocklist listed it, warned them.': 'Equipo de abuso: pilló a {0} enviando spam desde {1} antes de que una lista negra lo incluyera; avisado.',
+    'Budget {}/mo, {} used': 'Presupuesto {0}/mes, {1} usado', 'Buffer {}': 'Colchón {0}',
+    'Capacity planner: {} was down to {} free room, added {#} GB in {} for {}/mo.': 'Planificador de capacidad: {0} bajó a {1} de espacio libre, añadidos {2} GB en {3} por {4}/mes.',
+    'Facility manager: {} core network set to {}.': 'Jefe de instalaciones: red de núcleo de {0} puesta en {1}.', 'Facility manager: {} fire detection set to {}.': 'Jefe de instalaciones: detección de incendios de {0} puesta en {1}.',
+    'This month would have ended at {}, so I borrowed {}. Debt is now {}.': 'Este mes habría acabado en {0}, así que pedí prestados {1}. La deuda es ahora {2}.',
     '{} demand {}%': 'Demanda {0} {1}%',
     'NVMe server with {} GB+': 'Servidor NVMe con {0} GB+', 'SSD + CPU score {}+, below Premium': 'SSD + puntuación CPU {0}+, por debajo de Premium', 'SSD + CPU score {}+': 'SSD + puntuación CPU {0}+',
     'NVMe + CPU score {}+': 'NVMe + puntuación CPU {0}+', 'HDD, or CPU score under {}': 'HDD, o puntuación CPU por debajo de {0}',

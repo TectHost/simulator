@@ -27,6 +27,7 @@ test('priced lists render cheapest first', () => {
   const nodes = g("[...resellNodesAt(loc(S.at))].sort((a, b) => a.perGb - b.perGb).map(n => n.cpu + ' node')");
   assert.ok(nodes.length >= 6 && inc(order(g('VIEWS.servers()'), nodes)));
   assert.ok(inc(order(g('VIEWS.staff()'), ['Support agents', 'Sales', 'Account manager', 'Sysadmins', 'Network engineers'])));
+  assert.ok(inc(order(g('VIEWS.staff()'), ['Network engineers', 'Pricing analyst', 'CFO', 'Capacity planner', 'Abuse desk analyst', 'Field technician', 'NOC operator', 'Facility manager'])), 'then by the stage they unlock at');
   const p = g("S.sel = 'fra'; S.locs = []; cityPanel()");
   assert.ok(inc(order(p, ['OVA Cloud', 'Equilux FR'])));
 });

@@ -14,18 +14,20 @@ function ipdDaily() {
   if (!ipOn()) return;
   for (const b of S.ipb.filter(b => b.out)) {
     const t = b.out;
-    if (!b.dirty && Math.random() < IPD_KINDS[t.kind].abuse) {
-      b.dirty = true;
+    if (!b.dirty && Math.random() < IPD_KINDS[t.kind].abuse && !abuseCaught(b)) { // abuse desk staff: js/core/staff.js
+      b.dirty = true; t.spam = true;
       log(`<span class="bad">${b.pfx} blocklisted:</span> ${t.name}, your tenant, sent spam from it.`);
       mail('Abuse desk', `Abuse reports for ${b.pfx}`, `Spam from ${b.pfx}, leased to ${t.name}, has put the block on several blocklists.\n\nThe abuse clause lets you end their lease now. Request delisting on the IP page afterwards.`, null, 'ips');
     }
-    if (day() >= t.until) ipdRenew(b);
+    if (b.out && day() >= t.until) ipdRenew(b);
   }
   const P = ipdPolicy(), kinds = Object.entries(IPD_KINDS).map(([k, x]) => [k, x.w]);
   const free = S.ipb.filter(ipdFree), crowd = 1 / Math.sqrt(Math.max(1, free.length)); // tenants are shared among all the blocks you offer
   for (const b of free) {
     if (ipdOpen(b)) continue;
-    const kind = pickWeighted(kinds), K = IPD_KINDS[kind], pull = clamp((P.pct / 100) ** -K.price, .02, IPD_PULL);
+    const kind = pickWeighted(kinds);
+    if (abuseBan(kind)) continue; // the abuse desk turns this kind away
+    const K = IPD_KINDS[kind], pull = clamp((P.pct / 100) ** -K.price, .02, IPD_PULL);
     if (Math.random() >= IPD_RATE * crowd * Math.sqrt(b.size / 256) * pull * (b.dirty ? IPD_DIRTY : 1)) continue;
     if (b.size >= IPD_BIG || !P.on) { ipdDealMail(b, kind); continue; }
     const name = ipdName(K);

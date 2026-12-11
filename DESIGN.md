@@ -61,7 +61,8 @@ Every list with prices is shown **cheapest first** (ascending), using `cheapest(
 | Rented servers | $/mo |
 | Builder CPUs and storage | purchase cost |
 | Plans, market table, website plan list | market price per GB (website: your price) |
-| Staff, marketing | $/mo |
+| Staff | stage it unlocks at, then $/mo |
+| Marketing | $/mo |
 | Website builders and add-ons | setup + 12 months of fees |
 | SEO vendors | $/mo |
 

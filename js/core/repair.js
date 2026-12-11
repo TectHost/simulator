@@ -75,18 +75,22 @@ Object.assign(A, {
     if (!s?.broken) return;
     const f = FAULTS[s.broken], cost = faultCost(s, s.broken), scrap = s.up * USED.scrap;
     ask(`Repair ${s.name}?`, `${f.name}. Parts and remote hands: <b>${money(cost)}</b> · ${oddsTier(s.fix)[1]}.
-      If it can't be fixed, that money is lost and the server is scrapped for ${money(scrap)}.`, 'Repair', () => {
-      if (S.money < cost) return `Not enough money: the repair costs ${money(cost)}.`;
-      S.money -= cost; pop(-cost);
-      if (Math.random() < s.fix) {
-        s.down = { fault: s.broken, days: f.days || 1 }; delete s.broken; delete s.fix;
-        log(`<span class="good">Repairing ${s.name}:</span> online in ${s.down.days} day(s).`);
-        toast(`Fixable! <b>${s.name}</b> is online in ${s.down.days} day(s)`, 'build');
-        return; // a returned string would show as a dialog error
-      }
-      S.money += scrap; S.servers = S.servers.filter(x => x !== s);
-      log(`<span class="bad">${s.name} is beyond repair.</span> Scrapped for ${money(scrap)}.`);
-      toast(`<b>${s.name}</b> is beyond repair, scrapped for ${money(scrap)}`, true);
-    });
+      If it can't be fixed, that money is lost and the server is scrapped for ${money(scrap)}.`, 'Repair', () => repairNow(s));
   },
 });
+
+// pays the repair of a server bought broken; it comes back online or is scrapped. Returns an error string (shown in the dialog) or nothing
+function repairNow(s) {
+  const f = FAULTS[s.broken], cost = faultCost(s, s.broken), scrap = s.up * USED.scrap;
+  if (S.money < cost) return `Not enough money: the repair costs ${money(cost)}.`;
+  S.money -= cost; pop(-cost);
+  if (Math.random() < s.fix) {
+    s.down = { fault: s.broken, days: f.days || 1 }; delete s.broken; delete s.fix;
+    log(`<span class="good">Repairing ${s.name}:</span> online in ${s.down.days} day(s).`);
+    toast(`Fixable! <b>${s.name}</b> is online in ${s.down.days} day(s)`, 'build');
+    return;
+  }
+  S.money += scrap; S.servers = S.servers.filter(x => x !== s);
+  log(`<span class="bad">${s.name} is beyond repair.</span> Scrapped for ${money(scrap)}.`);
+  toast(`<b>${s.name}</b> is beyond repair, scrapped for ${money(scrap)}`, true);
+}

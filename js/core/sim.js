@@ -191,6 +191,7 @@ function daily() {
   fadeMarket();
   announce();
   dailyMail();
+  staffDaily(); // js/core/staff.js
   checkAdv(); // js/core/advancements.js
   if (dayOfMonth() === MONTH) monthEnd();
   // dashboard charts: one point a day, the last 90 days (older saves start the list here)

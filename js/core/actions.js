@@ -18,6 +18,10 @@ function addServer(l, s, up, key) {
   log(`Added ${s.name} in ${city(l.city).name}.`);
 }
 
+// take a reseller slice or rented server offer (resellAt / rentedAt) at location l: shared by the buttons and the capacity planner
+const takeResell = (l, o) => { const { id, city: _, ...r } = o; addServer(l, { ...r, kind: 'resell' }, 0, 'resell:' + id); };
+const takeRent = (l, r) => { const { id, up, ...spec } = r; addServer(l, { ...spec, kind: 'rent', name: `${r.cpuName} ${r.ram} GB` }, up, 'rent:' + id); };
+
 const A = {
   speed(n) { if (!S.over) speed = +n; },
   go(t) { tab = t; },
@@ -83,15 +87,11 @@ const A = {
   // ---- hardware ----
   resell(id) {
     const l = loc(S.at), o = resellAt(l).find(x => x.id === id);
-    if (!o) return; // offers are local to each building
-    const { id: _, city: __, ...r } = o;
-    addServer(l, { ...r, kind: 'resell' }, 0, 'resell:' + id);
+    if (o) takeResell(l, o); // offers are local to each building
   },
   rent(id) {
     const l = loc(S.at), r = rentedAt(l).find(x => x.id === id);
-    if (!r || S.stage < 1 || S.money < r.up) return; // only what a provider sells in this building
-    const { id: _, up, ...spec } = r;
-    addServer(l, { ...spec, kind: 'rent', name: `${r.cpuName} ${r.ram} GB` }, up, 'rent:' + id);
+    if (r && S.stage >= 1 && S.money >= r.up) takeRent(l, r); // only what a provider sells in this building
   },
   bset(arg) {
     const [k, v] = arg.split(':');
@@ -182,7 +182,7 @@ ${who}`);
     });
   },
   mkt(k) { S.mkt[k] = S.mkt[k] ? false : day(); log(`${MKT[k].name} ${S.mkt[k] ? 'started' : 'stopped'}.`); },
-  hire(k) { if (S.staff[k] < STAFF[k].max) { S.staff[k]++; log(`Hired: ${STAFF[k].name}.`); } },
+  hire(k) { if (S.staff[k] < STAFF[k].max && staffOpen(k)) { S.staff[k]++; log(`Hired: ${STAFF[k].name}.`); } },
   fire(k) { if (S.staff[k] > 0) S.staff[k]--; },
   // DDoS protection is bought per location (the one open in the map drawer)
   ddos(i) {

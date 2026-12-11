@@ -36,11 +36,14 @@ function outageTable(l) {
 Object.assign(A, {
   core(i) { const l = locIn(S.sel); if (l) { l.core = +i; log(`${city(l.city).name}: core network set to ${NETCORE[i].name}.`); } },
   smoke(i) { const l = locIn(S.sel); if (l) { l.smoke = +i; log(`${city(l.city).name}: fire detection set to ${FIREDET[i].name}.`); } },
-  red(i) {
-    const l = locIn(S.sel), cur = l?.red ?? 0, up = l && isOwn(l) ? Math.max(0, REDUNDANCY[i].up - REDUNDANCY[cur].up) : 0;
-    if (!l || +i === cur || S.money < up) return;
-    S.money -= up; if (up) pop(-up);
-    l.red = +i;
-    log(`${city(l.city).name}: power redundancy set to ${REDUNDANCY[i].name}.`);
-  },
+  red(i) { const l = locIn(S.sel); if (l) setRed(l, +i); },
 });
+// in your own facility the plant is built once (the difference to the current tier); rented datacenters bill it monthly. False when money is short
+function setRed(l, i) {
+  const cur = l.red ?? 0, up = isOwn(l) ? Math.max(0, REDUNDANCY[i].up - REDUNDANCY[cur].up) : 0;
+  if (i === cur || S.money < up) return false;
+  S.money -= up; if (up) pop(-up);
+  l.red = i;
+  log(`${city(l.city).name}: power redundancy set to ${REDUNDANCY[i].name}.`);
+  return true;
+}

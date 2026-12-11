@@ -51,7 +51,26 @@ const STAFF = {
   neteng: { name: 'Network engineers', mo: 8000, max: 5, desc: 'Each cuts carrier outage chance by 15%.' },
   acct: { name: 'Account manager', mo: 4500, max: 1, desc: 'Signs every contract offer in your Inbox that meets all its requirements, at the listed price. Offers with anything missing stay there for you.' },
   sales: { name: 'Sales & community', mo: 3500, max: 5, desc: 'Each adds +10% sign-ups.' },
+  // automation (js/core/staff.js); stage: hiring opens at that company stage
+  pricing: { name: 'Pricing analyst', mo: 2500, max: 1, stage: 1, desc: 'On the last day of each month, sets every plan you sell to the market price, before the bill goes out.' },
+  tech: { name: 'Field technician', mo: 3000, max: 1, stage: 2, desc: 'Repairs servers bought broken when the odds are 60% or better and you have the money. Long shots stay for you.' },
+  noc: { name: 'NOC operator', mo: 5000, max: 1, stage: 2, desc: 'Watches the network day and night and buys IP transit wherever free room runs low, by the rules you set.' },
+  abuse: { name: 'Abuse desk analyst', mo: 2000, max: 1, stage: 2, desc: 'Watches the IPv4 you lease out: catches half of all spam before a blocklist lists the block, and kicks offenders, requests delisting and turns away risky tenants by the rules you set.' },
+  // js/core/managers.js
+  cfo: { name: 'CFO', mo: 3000, max: 1, stage: 1, desc: 'Repays your loans whenever you have cash above the buffer you set, and borrows on the last day of a month that would end overdrawn.' },
+  planner: { name: 'Capacity planner', mo: 3500, max: 1, stage: 1, desc: 'Rents servers or reseller slices whenever a plan you sell runs low on free room, within the monthly budget you set.' },
+  facility: { name: 'Facility manager', mo: 7000, max: 1, stage: 3, desc: 'Keeps power redundancy, core switches and smoke detection at every location at the minimum tiers you set.' },
 };
+// capacity planner (S.planner): free: % of each plan's room kept free; src: rent, resell or cheap (either); budget: $/mo of new servers it may add a month
+const PLANNER_DEFAULT = { free: 15, src: 'cheap', budget: 1000 };
+// facility manager (S.fm): minimum REDUNDANCY, NETCORE and FIREDET tier at every location
+const FM_DEFAULT = { red: 1, core: 1, smoke: 1 };
+// CFO (S.cfo): buffer: cash kept before repaying; repay and borrow on or off
+const CFO_DEFAULT = { buffer: 5000, repay: true, borrow: true };
+// abuse desk rules (S.abuse): evict tenants who spam; delist: off, leased (blocks on the leasing desk) or all; ban: tenant kinds turned away (IPD_KINDS keys, comma separated)
+const ABUSE_DEFAULT = { evict: true, delist: 'all', ban: '' }, ABUSE_CATCH = .5;
+// NOC operator rules (S.noc, js/core/staff.js): free: % of each network kept free; size: port Gbps (0 any); pick: cheap, quality, spread or a carrier key; share: max % per carrier
+const NOC_DEFAULT = { free: 15, size: 0, pick: 'cheap', share: 100 };
 
 // Power redundancy per location. cut: share of power and cooling failures it absorbs (INCIDENTS with red). Rented datacenters sell it per rack/mo (mo);
 // in your own facility you build the plant yourself (up, one-time) and run it at OWN_RED x the monthly price.

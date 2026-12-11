@@ -8,6 +8,19 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+### Added
+- **Seven new staff who do routine work for you** (Company → Staff). The Staff page lists staff in the order they unlock (cheapest first within a stage); staff that open at a later stage show the stage they need until then.
+  - **Pricing analyst** ($2,500/mo, from Rented Dedicated): on the last day of each month, sets every plan you sell to the market price, before the bill goes out.
+  - **CFO** ($3,000/mo, from Rented Dedicated): repays loans with any cash above the buffer you set (default $5,000), counting this month's revenue and costs, and borrows up to that buffer on the last day of a month that would end overdrawn, so the bank doesn't close your account. Both can be turned off in its **Rules**.
+  - **Capacity planner** ($3,500/mo, from Rented Dedicated): rents servers or reseller slices whenever a plan you sell has less free room than you set (default 15%), at the location where that plan has the most customers. Its **Rules** set the free room (5-60%), what it adds (cheapest per GB, rented only or reseller slices only) and a monthly budget for the new monthly costs it may add (default $1,000).
+  - **Field technician** ($3,000/mo, from Colocation): repairs servers you bought broken when the odds are 60% or better and you have the money.
+  - **NOC operator** ($5,000/mo, from Colocation): buys IP transit for every location whose network runs low on free room. Its **Rules** button sets how much of each network to keep free (5-80%, default 15%), the port size (any, 1 Gbps only or 10 Gbps only), who to buy from (cheapest per Gbps, best route quality, spread over carriers, or one carrier you name first) and the most one carrier may hold at a location (10-100%, e.g. 50% keeps you on at least two carriers). It buys up to 20 ports per location per day. Subsea Express is never bought automatically.
+  - **Abuse desk analyst** ($2,000/mo, from Colocation): watches the IPv4 you lease out. Half of the spam your tenants send is caught before any blocklist lists the block. Its **Rules** button sets what happens to tenants who spam (evicted under the abuse clause, or warned and kept), which blocklisted blocks get a delisting request ($250 each, sent again if refused: none, blocks on the leasing desk, or all) and who you lease to (anyone, no VPN / proxy providers, or no VPN / proxy and no SaaS / email platforms). Turning tenant kinds away means fewer tenants and emptier blocks.
+  - **Facility manager** ($7,000/mo, from Datacenter Operator): keeps power redundancy, core switches and smoke detection at every location at the minimum tiers set in its **Rules** (default A+B power feeds, dual core switches, VESDA). It never lowers a tier you set yourself, and in your own facility it waits until you can pay for the power plant.
+
+### Fixed
+- Saves from before the Account manager existed can now hire one.
+
 ## [0.11.0] - 2026-12-10
 
 ### Added
