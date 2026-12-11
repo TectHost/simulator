@@ -1,6 +1,14 @@
 // Staff who do routine work for you each day (STAFF in js/data/business.js). The account manager lives in mail.js (autoSign).
 const staffOpen = k => (STAFF[k].stage ?? 0) <= S.stage;
 
+// logs what staff member k did and keeps the last 3 for their card. stuck: it could not act; says so once (log + toast) until the message changes
+function staffLog(k, msg, stuck) {
+  const a = (S.sact ??= {})[k] ||= [];
+  if (stuck && a[0]?.endsWith(`] ${msg}`)) return;
+  log(msg); a.unshift(S.log[0]); a.length = Math.min(a.length, 3);
+  if (stuck) toast(msg, true);
+}
+
 // ---- NOC operator: keeps every location's network S.noc.free % free, buying transit by the player's rules (NOC_DEFAULT) ----
 const NOC_PICKS = { cheap: 'Cheapest per Gbps', quality: 'Best route quality', spread: 'Spread over carriers (least used first)' };
 const nocFull = l => bwUsed(l) > (1 - S.noc.free / 100) * (bwCap(l) + cableSpare(l));
@@ -24,7 +32,7 @@ function nocDaily() {
       l.tr[k] = (l.tr[k] || 0) + 1; got.push(CARRIERS[k].name);
     }
     if (!got.length) continue;
-    log(`NOC: ${city(l.city).name} network was at ${pct(f)}, added ${got.length} port(s): ${[...new Set(got)].join(', ')}.`);
+    staffLog('noc', `NOC: ${city(l.city).name} network was at ${pct(f)}, added ${got.length} port(s): ${[...new Set(got)].join(', ')}.`);
     netAlert(l);
   }
 }
@@ -36,9 +44,16 @@ function staffDaily() {
   if (S.staff.facility) fmDaily();
   if (S.staff.cfo) cfoDaily(); // last: after everything that spends
   // field technician: repairs servers bought broken when the odds are 60%+ and the money is there
-  if (S.staff.tech) for (const s of S.servers.filter(s => s.broken && s.fix >= .6 && S.money >= faultCost(s, s.broken))) repairNow(s);
+  if (S.staff.tech) for (const s of S.servers.filter(s => s.broken && s.fix >= .6)) {
+    if (S.money < faultCost(s, s.broken)) { staffLog('tech', `Field technician: can't afford to repair ${s.name} (${money(faultCost(s, s.broken))}).`, true); break; }
+    repairNow(s); staffLog('tech', `Field technician: repaired ${s.name}.`);
+  }
   // pricing analyst: on the last day of the month, before the bill, every plan matches the market
-  if (S.staff.pricing && dayOfMonth() === MONTH) for (const k in CATS) if (S.plans[k].on) A.match(k);
+  if (S.staff.pricing && dayOfMonth() === MONTH) {
+    const on = Object.keys(CATS).filter(k => S.plans[k].on);
+    on.forEach(k => A.match(k));
+    if (on.length) staffLog('pricing', `Pricing analyst: set ${on.length} plan(s) to the market price.`);
+  }
 }
 
 // one tag per part, so each translates on its own (js/core/i18n.js)
@@ -53,7 +68,7 @@ const ABUSE_DELIST = { off: 'No delisting', leased: 'Delist blocks on the leasin
 // spam about to get b blocklisted: caught in time (true) half the time; the tenant is warned, or evicted if the rules say so
 function abuseCaught(b) {
   if (!S.staff.abuse || Math.random() >= ABUSE_CATCH) return false;
-  log(`Abuse desk: caught ${b.out.name} sending spam from ${b.pfx} before any blocklist listed it, ${S.abuse.evict ? 'evicted them' : 'warned them'}.`);
+  staffLog('abuse', `Abuse desk: caught ${b.out.name} sending spam from ${b.pfx} before any blocklist listed it, ${S.abuse.evict ? 'evicted them' : 'warned them'}.`);
   if (S.abuse.evict) delete b.out;
   return true;
 }

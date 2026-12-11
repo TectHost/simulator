@@ -79,3 +79,11 @@ test('abuse desk rules: evict and delist a listed spammer, turn away banned kind
   g("S.abuse = { evict: false, delist: 'off', ban: '' }; c = addBlock({ src: 'own', prov: 'wait', rir: 'ripe', size: 256, hold: 0 }); ipdLet(c, 'isp', 'Fine ISP', .5, 12); c.dirty = true; staffDaily()");
   assert.equal(g('!!c.out && !c.delist'), true, 'rules off: kept and not delisted');
 });
+
+test('staff keep their last 3 actions and warn about being stuck only once', () => {
+  const { g } = setup('dal');
+  g("for (let i = 1; i <= 4; i++) staffLog('noc', 'NOC: did ' + i)");
+  assert.equal(g("S.sact.noc.length"), 3);
+  g("staffLog('tech', 'Field technician: stuck', true); staffLog('tech', 'Field technician: stuck', true)");
+  assert.equal(g("S.sact.tech.length"), 1, 'same stuck message is not repeated');
+});

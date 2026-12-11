@@ -21,10 +21,11 @@ function plannerDaily() {
       const { ram, free } = planRoom(k);
       if (ram && free >= P.free / 100 * ram) break;
       const o = plannerOffer(k);
-      if (!o || P.used + o[1].mo > P.budget) break;
+      if (!o) { staffLog('planner', `Capacity planner: ${CATS[k].name} is low on room and no server you can afford fits it.`, true); break; }
+      if (P.used + o[1].mo > P.budget) { staffLog('planner', `Capacity planner: ${CATS[k].name} is low on room but this month's budget is used.`, true); break; }
       o[2](o[0], o[1]);
       P.used += o[1].mo;
-      log(`Capacity planner: ${CATS[k].name} was down to ${ram ? pct(free / ram) : '0%'} free room, added ${o[1].ram} GB in ${city(o[0].city).name} for ${money(o[1].mo)}/mo.`);
+      staffLog('planner', `Capacity planner: ${CATS[k].name} was down to ${ram ? pct(free / ram) : '0%'} free room, added ${o[1].ram} GB in ${city(o[0].city).name} for ${money(o[1].mo)}/mo.`);
     }
   }
 }
@@ -32,9 +33,9 @@ function plannerDaily() {
 // ---- facility manager ----
 function fmDaily() {
   for (const l of S.locs) {
-    if ((l.red ?? 0) < S.fm.red) setRed(l, S.fm.red); // js/ui/redundancy.js; waits for the money in your own facility
-    if ((l.core ?? 0) < S.fm.core) { l.core = S.fm.core; log(`Facility manager: ${city(l.city).name} core network set to ${NETCORE[l.core].name}.`); }
-    if ((l.smoke ?? 0) < S.fm.smoke) { l.smoke = S.fm.smoke; log(`Facility manager: ${city(l.city).name} fire detection set to ${FIREDET[l.smoke].name}.`); }
+    if ((l.red ?? 0) < S.fm.red && !setRed(l, S.fm.red)) staffLog('facility', `Facility manager: waiting for money to raise power redundancy in ${city(l.city).name}.`, true); // js/ui/redundancy.js
+    if ((l.core ?? 0) < S.fm.core) { l.core = S.fm.core; staffLog('facility', `Facility manager: ${city(l.city).name} core network set to ${NETCORE[l.core].name}.`); }
+    if ((l.smoke ?? 0) < S.fm.smoke) { l.smoke = S.fm.smoke; staffLog('facility', `Facility manager: ${city(l.city).name} fire detection set to ${FIREDET[l.smoke].name}.`); }
   }
 }
 
@@ -45,7 +46,7 @@ function cfoDaily() {
     const n = Math.min(C.buffer - cash(), LOAN_LIMIT[S.stage] - S.debt);
     if (n > 0) { A.borrow(Math.ceil(n)); mail('CFO', 'Borrowed to cover the month', `This month would have ended at ${money(cash() - Math.ceil(n))}, so I borrowed ${money(Math.ceil(n))}. Debt is now ${money(S.debt)}.`, null, 'bank'); }
   }
-  if (C.repay && S.debt > 0 && cash() - C.buffer >= 100) A.repay(Math.floor(Math.min(cash() - C.buffer, S.money)));
+  if (C.repay && S.debt > 0 && cash() - C.buffer >= 100) { const n = Math.floor(Math.min(cash() - C.buffer, S.money)); if (n > 0) { A.repay(n); staffLog('cfo', `CFO: repaid ${money(n)} of the loan.`); } }
 }
 
 const plannerSummary = () => [`Keeps ${S.planner.free}% free`, PLANNER_SRC[S.planner.src], `Budget ${money(S.planner.budget)}/mo, ${money(S.planner.m === month() ? S.planner.used || 0 : 0)} used`].map(p => `<span>${p}</span>`).join(' · ');

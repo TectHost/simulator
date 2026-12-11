@@ -67,7 +67,7 @@ const VIEWS = {
     return `<h2>Team</h2><div class="grid">${cheapest(Object.entries(STAFF), ([, s]) => s.mo).sort(([, a], [, b]) => (a.stage ?? 0) - (b.stage ?? 0)).map(([k, s]) => `<div class="card${staffOpen(k) ? '' : ' locked'}"><h3>${s.name}</h3>
       <span class="big">${S.staff[k]}</span> / ${s.max} · ${money(s.mo)}/mo each<br><span class="muted">${s.desc}</span><br><br>
       ${staffOpen(k) ? `${btn('hire', k, 'Hire', S.staff[k] < s.max, 'primary')} ${btn('fire', k, 'Let go', S.staff[k] > 0)}`
-        : `<span class="muted">Unlocks at <b>${STAGES[s.stage].name}</b></span>`}${STAFF_RULES[k] && staffOpen(k) ? `<br><br><span class="muted">${STAFF_RULES[k][1]()}</span><br>${btn(STAFF_RULES[k][0], '', 'Rules')}` : ''}</div>`).join('')}</div>
+        : `<span class="muted">Unlocks at <b>${STAGES[s.stage].name}</b></span>`}${STAFF_RULES[k] && staffOpen(k) ? `<br><br><span class="muted">${STAFF_RULES[k][1]()}</span><br>${btn(STAFF_RULES[k][0], '', 'Rules')}` : ''}${S.staff[k] ? (S.sact?.[k] || []).map(l => `<div class="muted">${l}</div>`).join('') : ''}</div>`).join('')}</div>
       <p class="muted">Payroll ${money(costs().Staff)}/mo. Support load: ${(S.customers.length / (S.staff.support * 500 + 150) * 100).toFixed(0)}% of what your team can handle.</p>`;
   },
 
