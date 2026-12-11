@@ -15,7 +15,10 @@ const tsMargin = (l, gbps, price, use = TS_EST_USE) => gbps * 1000 * price - gbp
 // max: the biggest commit (Gbps) that signs by itself; bigger buyers ask in the Inbox
 const TS_POLICY = { on: false, keep: 30, pct: 100, max: 100 };
 const tsPolicy = () => S.tsell ?? TS_POLICY;
-const tsCfg = l => l.ts ?? tsPolicy();
+// the company policy sells only where carriers' customers shop (TS_FAC 0.9+: carrier hotels, your own facility); a weaker building
+// pays the same edge routers for a fraction of the buyers, so it sells only when turned on there (its own settings)
+const tsHubBldg = l => TS_FAC[FAC[l.fac].type] >= .9;
+const tsCfg = l => l.ts ?? (tsHubBldg(l) ? tsPolicy() : { ...tsPolicy(), on: false });
 const tsOffer = (l, gbps) => tsMarket(l, gbps) * tsCfg(l).pct / 100;
 const tsBuyers = l => S.tsales.filter(s => s.loc === l.id);
 const tsSold = l => sum(tsBuyers(l), s => s.gbps);
@@ -23,6 +26,8 @@ const tsUse = l => sum(tsBuyers(l), s => s.gbps * s.use);
 const tsBill = s => Math.max(1, s.use) * s.gbps * 1000 * s.price; // 95th percentile above the commit is billed too
 const tsRev = l => sum(tsBuyers(l), s => tsBill(s) + tsIpBill(s)); // IP space bought with transit: js/core/ipdesk.js
 // carrier costs at a PoP: edge routers once it sells (selling on, or any buyer left), and a port per buyer
+// estimated monthly profit of selling at a PoP: sales minus carrier costs and the transit its buyers' traffic uses there
+const tsProfit = l => tsRev(l) - tsCostMo(l) - tsUse(l) * tsCostG(l);
 const tsCostMo = l => (tsCfg(l).on || tsBuyers(l).length ? TS_POP_MO : 0) + sum(tsBuyers(l), s => TS_PORT[s.gbps] ?? 120 * s.gbps / 10);
 const tsBrand = () => .4 + .6 * Math.min(1, (day() - (S.tsFrom ?? day())) / TS_BRAND);
 const tsRoom = l => bwCap(l) * (1 - tsCfg(l).keep / 100) - bwUsed(l); // traffic you may still sell here

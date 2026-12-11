@@ -7,7 +7,7 @@ test('the policy turns selling on at every PoP without custom settings', () => {
   g("A.sel('ams'); A.open(facilitiesIn('ams')[0][0])");
   assert.equal(g('S.locs.some(l => tsCfg(l).on)'), false, 'off by default');
   g("A.tsSet('co:on'); A.tsSet('co:pct:10')");
-  assert.ok(g('S.locs.every(l => tsCfg(l).on && tsCfg(l).pct === 110)'));
+  assert.ok(g('S.locs.every(l => tsCfg(l).on === tsHubBldg(l) && tsCfg(l).pct === 110)'), 'on at hubs only');
   assert.ok(Math.abs(g('tsOffer(S.locs[0], 10)') - g('tsMarket(S.locs[0], 10)') * 1.1) < 1e-12);
   g("A.sel(city(S.locs[0].city).id); A.tsSet('pop:keep:5')");
   assert.ok(g('!!S.locs[0].ts'), 'changing the Sell tab makes it custom');
@@ -57,4 +57,19 @@ test('long lists are split into pages', () => {
   assert.match(g('VIEWS.transit()'), /Page 3 of 3 · 51-60 of 60/);
   g("A.page('tsbuy:9')");
   assert.match(g('VIEWS.transit()'), /Page 3 of 3/, 'out of range pages clamp');
+});
+
+test('the policy sells from carrier hotels only; a budget colo sells when turned on there, and every PoP shows its profit', () => {
+  const { g } = setup('fra', { stage: 4, money: 5e6 });
+  const open = (c, type) => g(`A.sel('${c}'); A.open(Object.keys(FAC).find(f => FAC[f].city === '${c}' && FAC[f].type === '${type}'))`);
+  open('ams', 'hotel'); open('lon', 'budget');
+  g("A.tsSet('co:on'); H = locIn('ams'); B = locIn('lon')");
+  assert.equal(g('tsCfg(H).on'), true);
+  assert.equal(g('tsCfg(B).on'), false, 'budget colo stays off');
+  assert.equal(g('tsCostMo(B)'), 0, 'and pays no edge routers');
+  g("A.sel('lon'); A.tsSet('pop:on')");
+  assert.equal(g('tsCfg(B).on'), true, 'turned on in its Sell tab');
+  g("tsAdd(H, 'isp', 'X Net', 1, .3, 12, .5)");
+  assert.ok(Math.abs(g('tsProfit(H)') - g('tsRev(H) - tsCostMo(H) - .5 * tsCostG(H)')) < 1e-9);
+  assert.match(g('VIEWS.transit()'), /Profit/);
 });

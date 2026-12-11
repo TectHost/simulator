@@ -8,10 +8,10 @@ function tsalesView() {
     const c = tsCfg(l), capN = bwCap(l), used = bwUsed(l), k = bestTr(l), i = tsInterest(l);
     return `<tr><td>${city(l.city).name}</td><td>${tag(i.label, i.cls)} <span class="muted">${i.why}</span></td>
       <td>${used.toFixed(1)} / ${capN.toFixed(1)} Gbps ${bar(capN ? used / capN : 1)}</td>
-      <td>${tsSold(l)} Gbps <span class="muted">(${capN ? (tsSold(l) / capN).toFixed(1) : '-'}x)</span></td><td class="good">${money(tsRev(l))}/mo</td>
+      <td>${tsSold(l)} Gbps <span class="muted">(${capN ? (tsSold(l) / capN).toFixed(1) : '-'}x)</span></td><td class="good">${money(tsRev(l))}/mo</td><td>${tsProfitText(tsProfit(l))}</td>
       <td>${c.on ? 'On' : 'Off'} · ${l.ts ? `Custom ${btn('tsAuto', l.id, 'Use policy')}` : 'Policy'}</td>
       <td class="nowrap">${k ? btn('trBest', l.id, `+${CARRIERS[k].gbps} Gbps · ${money(trMo(l, k))}/mo`) : ''} ${btn('trPick', l.city, 'Carriers')}</td></tr>
-      <tr><td></td><td colspan="6">${failText(l)}</td></tr>`;
+      <tr><td></td><td colspan="7">${failText(l)}</td></tr>`;
   }).join('');
   const all = cheapest(S.tsales, s => s.until);
   return `<h2>IP transit sales</h2><div class="card">
@@ -19,9 +19,10 @@ function tsalesView() {
       sign at your list price; elsewhere they ask in the Inbox, and big 10-100 Gbps buyers always do. Contracts run 12-36 months, billed at the 95th percentile.</p>
     ${tsSettings(null, tsPolicy(), 'co:')}
     <p>Sold ${sum(S.locs, tsSold)} Gbps to ${S.tsales.length} buyer(s) · <b class="good">${money(sum(S.locs, tsRev))}/mo</b> ·
-      carrier costs <b class="bad">${money(sum(S.locs, tsCostMo))}/mo</b> (edge routers ${money(TS_POP_MO)}/mo at each PoP that sells, a port per buyer)</p>
+      carrier costs <b class="bad">${money(sum(S.locs, tsCostMo))}/mo</b> (edge routers ${money(TS_POP_MO)}/mo at each PoP that sells, a port per buyer) · profit ${tsProfitText(sum(S.locs, tsProfit))}</p>
+    <p class="muted">The policy sells from carrier hotels and your own facilities. Budget colos and green campuses draw few transit buyers, so selling stays off there unless you turn it on in their Sell tab.</p>
     ${custom ? `<p>${custom} PoP(s) use custom settings. ${btn('tsAllPolicy', '', 'Use the policy everywhere')}</p>` : ''}
-    <table class="tight"><tr><th>PoP</th><th>Buyer interest</th><th>Transit used</th><th>Committed</th><th>Revenue</th><th>Selling</th><th>Add transit</th></tr>${rows}</table>${pops.bar}
+    <table class="tight"><tr><th>PoP</th><th>Buyer interest</th><th>Transit used</th><th>Committed</th><th>Revenue</th><th>Profit</th><th>Selling</th><th>Add transit</th></tr>${rows}</table>${pops.bar}
     <p>${btn('trBestAll', '', 'Add transit at every PoP')}</p></div>
 
     ${tsipCard()}

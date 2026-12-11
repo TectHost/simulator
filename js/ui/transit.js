@@ -1,5 +1,6 @@
 // Drawer tab "Sell" (Tier 2 Carrier): one PoP's transit sales, its own settings or the company policy, and its buyers.
 // Also the Inbox box for transit requests. Company-wide view: js/ui/tsales.js.
+const tsProfitText = p => `<b class="${p >= 0 ? 'good' : 'bad'}">${p >= 0 ? '+' : ''}${money(p)}/mo</b>`;
 const tsKw = v => `$${v.toFixed(3)}/Mbps`;
 // why a PoP draws few buyers: the weakest of its factors (js/core/transit.js)
 function tsInterest(l) {
@@ -25,7 +26,7 @@ function sellPane(l) {
   const c = tsCfg(l), i = tsInterest(l), capN = bwCap(l), cost = capN ? locCosts(l)['IP transit'] / capN / 1000 : 0;
   return `<h2>Sell IP transit</h2><p class="muted">ISPs, hosts and companies buy transit at ${city(l.city).name} on 12-36 month contracts, billed at the 95th percentile.
     They rarely use their whole commit, so you can sell more than you have, but a congested or offline PoP owes SLA credits, and ${TS_CHRONIC} breaches in a term lose the buyer.</p>
-    <p>${l.ts ? `Custom settings at this PoP. ${btn('tsAuto', l.id, 'Use the company policy')}` : `Follows the company policy on the Transit tab${tsPolicy().on ? '' : ', where selling is off'}. Changing a value here makes it custom.`}</p>
+    <p>${l.ts ? `Custom settings at this PoP. ${btn('tsAuto', l.id, 'Use the company policy')}` : `Follows the company policy on the Transit tab${tsPolicy().on ? '' : ', where selling is off'}.${tsHubBldg(l) ? '' : ` Selling stays off in this ${FAC_TYPES[FAC[l.fac].type].label}: it draws few transit buyers for the same ${money(TS_POP_MO)}/mo of edge routers. Turn it on here if you want it.`} Changing a value here makes it custom.`}</p>
     ${tsSettings(l, c, 'pop:')}
     <table class="kv"><tr><td>Buyer interest</td><td>${tag(i.label, i.cls)} ${i.why}</td></tr>
     <tr><td>Your list price</td><td>${[1, 10, 100].map(g => `${g} Gbps ${tsKw(tsOffer(l, g))}`).join(' · ')}</td></tr>
@@ -33,6 +34,7 @@ function sellPane(l) {
     <tr><td>Profit per buyer</td><td>${tsMarginRow(l)}<br><span class="muted">At your list price, with traffic at ${Math.round(TS_EST_USE * 100)}% of the commit, after transit and the router port. Edge routers and SLA credits not included.</span></td></tr>
     <tr><td>Carrier costs</td><td>${money(tsCostMo(l))}/mo: edge routers ${money(tsCfg(l).on || tsBuyers(l).length ? TS_POP_MO : 0)} + ${tsBuyers(l).length} port(s)</td></tr>
     <tr><td>Sold</td><td>${tsSold(l)} Gbps committed · ${tsUse(l).toFixed(1)} Gbps used · <b class="good">${money(tsRev(l))}/mo</b></td></tr>
+    <tr><td>Transit profit</td><td>${tsProfitText(tsProfit(l))}<br><span class="muted">Sales minus carrier costs and the transit your buyers' traffic uses at ~${tsKw(tsCostG(l) / 1000)}. SLA credits not included.</span></td></tr>
     <tr><td>Transit used</td><td>${bwUsed(l).toFixed(1)} / ${capN.toFixed(1)} Gbps ${bar(capN ? bwUsed(l) / capN : 1)}</td></tr></table>
     ${tsBuyerRows('tsl' + l.id, cheapest(tsBuyers(l), s => s.until), 15)}`;
 }

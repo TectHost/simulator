@@ -31,7 +31,7 @@ test('NOC operator follows port size, carrier and max share', () => {
   busy(g, 30, '{ size: 10 }');
   assert.ok(g('Object.keys(L.tr).every(k => CARRIERS[k].gbps === 10)'), '10 Gbps ports only');
   ({ g } = setup('dal'));
-  busy(g, 4, "{ size: 1, pick: 't1' }");
+  busy(g, 4, "{ size: 1, pick: 't1', share: 100 }");
   assert.equal(g('Object.keys(L.tr).join()'), 't1', 'the chosen carrier first');
   ({ g } = setup('dal'));
   busy(g, 8, '{ size: 1, share: 50 }');

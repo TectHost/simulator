@@ -18,6 +18,11 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
   - **Abuse desk analyst** ($2,000/mo, from Colocation): watches the IPv4 you lease out. Half of the spam your tenants send is caught before any blocklist lists the block. Its **Rules** button sets what happens to tenants who spam (evicted under the abuse clause, or warned and kept), which blocklisted blocks get a delisting request ($250 each, sent again if refused: none, blocks on the leasing desk, or all) and who you lease to (anyone, no VPN / proxy providers, or no VPN / proxy and no SaaS / email platforms). Turning tenant kinds away means fewer tenants and emptier blocks.
   - **Facility manager** ($7,000/mo, from Datacenter Operator): keeps power redundancy, core switches and smoke detection at every location at the minimum tiers set in its **Rules** (default A+B power feeds, dual core switches, VESDA). It never lowers a tier you set yourself, and in your own facility it waits until you can pay for the power plant.
 
+### Changed
+- **Selling IP transit loses less money.** The company policy now sells only from carrier hotels and your own facilities. Budget colos and green campuses drew about a tenth of the buyers for the same $2,000/mo of edge routers, so 8 budget-colo PoPs lost about $16,000 a month; selling there now stays off unless you turn it on in that PoP's Sell tab.
+- The Sell tab and the Transit tab show each PoP's **transit profit**: sales minus carrier costs and the transit your buyers' traffic uses. The Transit tab also shows the total.
+- The NOC operator now lets one carrier hold at most **50%** of a location's paid transit by default. Buying only the cheapest carrier piled everything onto Cyclone Electric, which fails 10 times more often than Arelia, and each failure congested the PoP and breached every transit buyer there.
+
 ### Fixed
 - Saves from before the Account manager existed can now hire one.
 

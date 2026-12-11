@@ -177,6 +177,8 @@ Tier 2 Carrier costs $750,000 and 5,000 customers. Loan limit $10M, DDoS 30 Gbps
 - **Carrier costs** (`Carrier ops` in the cost breakdown): $2,000/mo of edge routers at each PoP that sells (selling on, or buyers left), plus a router port per buyer:
   $30 (1-2G), $60 (5G), $120 (10G), $250 (20G), $400 (40G), $700 (100G). Simulated, 8 hub PoPs lose money for ~18 months and earn ~18% after transit and carrier costs in year 3.
 - **Selling settings** `{ on, keep, pct, max }` (max: the biggest commit in Gbps that signs by itself; bigger ones ask in the Inbox): the company policy `S.tsell` (Transit tab) or a PoP's own `l.ts` (Sell tab). keep = % of transit never sold (default 30), pct = price as % of the market (50-200).
+  The company policy sells only from carrier hotels and your own facilities (`tsHubBldg`: building interest 0.9+); a budget colo or green campus sells only with its own settings turned on, so the policy never makes a weak building pay edge routers.
+- **Profit per PoP** (`tsProfit`, Sell tab and Transit tab): sales − carrier costs − the buyers' traffic × your transit $/Gbps there (`tsCostG`). SLA credits not included.
 
 ## IP addresses (Colocation+, `js/data/ips.js`, `js/core/ips.js`, `js/core/ipmarket.js`)
 Before Colocation, reseller slices and rented servers include their provider's IPs. From Colocation, IPv4 is counted per location:

@@ -21,6 +21,9 @@ addLang('es', 'Español', {
     'Looking forward to working with you.': 'Encantados de trabajar con vosotros.', 'IP transit buyers (requests, sign-ups, renewals)': 'Compradores de tránsito IP (peticiones, altas, renovaciones)',
     "That's above what we pay elsewhere. Our original offer stands.": 'Eso es más de lo que pagamos en otros sitios. Nuestra oferta original sigue en pie.',
     "Transit is a commodity for us, and another carrier quoted less. We're going with them.": 'Para nosotros el tránsito es un producto básico, y otro operador nos ofreció menos. Nos vamos con ellos.',
+    'Transit profit': 'Beneficio del tránsito',
+    'The policy sells from carrier hotels and your own facilities. Budget colos and green campuses draw few transit buyers, so selling stays off there unless you turn it on in their Sell tab.':
+      'La política vende desde carrier hotels y tus propios datacenters. Los colos económicos y los campus verdes atraen pocos compradores de tránsito, así que allí no se vende salvo que lo actives en su pestaña Vender.',
     'Custom settings at this PoP.': 'Ajustes propios en este PoP.', 'Use the company policy': 'Usar la política de la empresa',
     'Follows the company policy on the Transit tab. Changing a value here makes it custom.': 'Sigue la política de la empresa de la pestaña Tránsito. Si cambias un valor aquí, pasa a tener ajustes propios.',
     'Follows the company policy on the Transit tab, where selling is off. Changing a value here makes it custom.': 'Sigue la política de la empresa de la pestaña Tránsito, donde la venta está apagada. Si cambias un valor aquí, pasa a tener ajustes propios.',
@@ -28,6 +31,11 @@ addLang('es', 'Español', {
       'Los operadores nuevos consiguen pocos compradores: los ISP confían más en ti tras un año vendiendo. Los compradores eligen PoP en mercados grandes, en carrier hotels, con 3 o más operadores (un puerto IX ayuda) y buena reputación. Donde vendes, los compradores pequeños firman a tu precio de lista; en el resto piden en el Correo, y los grandes de 10-100 Gbps siempre lo hacen. Los contratos duran 12-36 meses y se facturan al percentil 95.',
   },
   pat: {
+    'Sales minus carrier costs and the transit your buyers\' traffic uses at ~{}. SLA credits not included.': 'Ventas menos costes de carrier y el tránsito que usa el tráfico de tus compradores a ~{0}. Sin contar créditos SLA.',
+    'Follows the company policy on the Transit tab. Selling stays off in this {}: it draws few transit buyers for the same {}/mo of edge routers. Turn it on here if you want it. Changing a value here makes it custom.':
+      'Sigue la política de la empresa de la pestaña Tránsito. En este {0} no se vende: atrae pocos compradores de tránsito por los mismos {1}/mes de routers de borde. Actívalo aquí si lo quieres. Si cambias un valor aquí, pasa a ser propio.',
+    'Follows the company policy on the Transit tab, where selling is off. Selling stays off in this {}: it draws few transit buyers for the same {}/mo of edge routers. Turn it on here if you want it. Changing a value here makes it custom.':
+      'Sigue la política de la empresa de la pestaña Tránsito, donde la venta está desactivada. En este {0} no se vende: atrae pocos compradores de tránsito por los mismos {1}/mes de routers de borde. Actívalo aquí si lo quieres. Si cambias un valor aquí, pasa a ser propio.',
     'At your list price, with traffic at {#}% of the commit, after transit and the router port. Edge routers and SLA credits not included.':
       'A tu precio de lista, con tráfico al {0}% del compromiso, tras el tránsito y el puerto del router. Sin contar los routers de borde ni los créditos de SLA.',
     'with their traffic at {} of the commit, after your transit and the router port': 'con su tráfico al {0} del compromiso, tras tu tránsito y el puerto del router',

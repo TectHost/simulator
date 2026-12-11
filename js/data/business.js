@@ -70,7 +70,7 @@ const CFO_DEFAULT = { buffer: 5000, repay: true, borrow: true };
 // abuse desk rules (S.abuse): evict tenants who spam; delist: off, leased (blocks on the leasing desk) or all; ban: tenant kinds turned away (IPD_KINDS keys, comma separated)
 const ABUSE_DEFAULT = { evict: true, delist: 'all', ban: '' }, ABUSE_CATCH = .5;
 // NOC operator rules (S.noc, js/core/staff.js): free: % of each network kept free; size: port Gbps (0 any); pick: cheap, quality, spread or a carrier key; share: max % per carrier
-const NOC_DEFAULT = { free: 15, size: 0, pick: 'cheap', share: 100 };
+const NOC_DEFAULT = { free: 15, size: 0, pick: 'cheap', share: 50 }; // 50%: never all eggs in one (flaky) carrier
 
 // Power redundancy per location. cut: share of power and cooling failures it absorbs (INCIDENTS with red). Rented datacenters sell it per rack/mo (mo);
 // in your own facility you build the plant yourself (up, one-time) and run it at OWN_RED x the monthly price.
