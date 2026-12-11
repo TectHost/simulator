@@ -8,6 +8,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-11
+
 ### Added
 - **Seven new staff who do routine work for you** (Company → Staff). The Staff page lists staff in the order they unlock (cheapest first within a stage); staff that open at a later stage show the stage they need until then.
   - **Pricing analyst** ($2,500/mo, from Rented Dedicated): on the last day of each month, sets every plan you sell to the market price, before the bill goes out.
@@ -211,7 +213,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ### Added
 - First playable version: run a Minecraft hosting company on a world map.
 
-[Unreleased]: ../../compare/0.11.0...HEAD
+[Unreleased]: ../../compare/0.12.0...HEAD
+[0.12.0]: ../../releases/tag/0.12.0
 [0.11.0]: ../../releases/tag/0.11.0
 [0.10.0]: ../../releases/tag/0.10.0
 [0.9.0]: ../../releases/tag/0.9.0
