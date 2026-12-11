@@ -1,6 +1,6 @@
 // Game state, save/load, lookups and the money math every view and the sim share.
 const SAVE = 'mchost-save-v6';
-const VERSION = '0.11.0'; // the newest released version in CHANGELOG.md (tests/changelog.test.js checks they match)
+const VERSION = '0.12.0'; // the newest released version in CHANGELOG.md (tests/changelog.test.js checks they match)
 let S, speed = 1, tab = 'map', wiping = false;
 
 function fresh() {
