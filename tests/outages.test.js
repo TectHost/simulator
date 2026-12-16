@@ -47,7 +47,7 @@ test('dual core switches absorb a core switch failure', () => {
 test('every guard together leaves only fire and the unabsorbed rest; offsite backups fail over to free room elsewhere', () => {
   const { g } = setup('fra', { stage: 1 });
   g('L = S.locs[0]; L.red = 3; L.core = 1; L.tr = { mid: 1, gtx: 1 }; S.staff.sysadmin = 10');
-  const left = 1 - (55 * 1 + 15 * .97 + 15 * 1 + 10 * .75) / 100; // fire (5%, no VESDA here) and what each guard misses
+  const left = 1 - (55 * 1 + 15 * .97 + 25 * 1 + 10 * .75) / 110; // fire (5 of 110, no VESDA here) and what each guard misses
   assert.ok(Math.abs(g('outageRisk(L) / baseRisk(L)') - left) < 1e-9);
   g("A.resell(pickResell(32)); A.sel('ams'); A.open(facilitiesIn('ams')[0][0]); S.at = S.locs[1].id; A.resell(pickResell(32))");
   g('S.servers[0].used = 64'); // pretend: twice the free room at Amsterdam is in use at Frankfurt
@@ -60,7 +60,7 @@ test('VESDA early smoke detection absorbs a fire alarm; staff "Let go" still wor
   const { g } = setup('fra');
   g('L = S.locs[0]; S.sel = L.city; A.smoke(1); S.rep = 60');
   assert.equal(g('L.smoke'), 1);
-  g(seq([0, .99, 0])); // facility incident, last cause (fire), absorbed
+  g(seq([0, .88, 0])); // facility incident, fire (the 95-100 share of 110), absorbed
   g('incidents(L)');
   assert.equal(g('S.rep'), 60);
   assert.match(g('S.log[0]'), /fire alarm and gas suppression, but your VESDA early smoke detection kept every server running/);

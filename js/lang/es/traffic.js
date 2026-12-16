@@ -1,0 +1,33 @@
+// Spanish: bandwidth billing, 95th percentile, commit and terms, peering, traffic mix, latency, anycast. Format: see js/core/i18n.js.
+addLang('es', 'Español', {
+  exact: {
+    'Billing and traffic': 'Facturación y tráfico', 'Average now': 'Media ahora', '95th percentile (30 days)': 'Percentil 95 (30 días)', 'what carriers bill': 'lo que facturan los operadores',
+    'Peak day': 'Día pico', 'a short DDoS lifts the peak, not the 95th percentile': 'un DDoS corto sube el pico, no el percentil 95', 'Commit': 'Compromiso', 'Term': 'Plazo',
+    'Monthly': 'Mensual', 'Saving vs flat ports': 'Ahorro frente a puertos fijos', 'Traffic by type': 'Tráfico por tipo', 'Latency to players': 'Latencia a los jugadores',
+    'Gameplay packets': 'Paquetes de juego', 'Map & mod downloads': 'Descargas de mapas y mods', 'Web & panel': 'Web y panel', 'Backups': 'Copias de seguridad', 'Contracts': 'Contratos', 'Sold transit': 'Tránsito vendido',
+    'No traffic yet.': 'Aún no hay tráfico.', 'Peering share': 'Cuota de peering', 'needs your ASN and an IX port here': 'necesita tu ASN y un puerto IX aquí',
+    'flat ports, no burst fees': 'puertos fijos, sin recargo por ráfagas',
+    'Longer terms are cheaper, and lock the ports in.': 'Los plazos largos son más baratos y bloquean los puertos.',
+    'Minecraft packets are small: most of your transit is map and mod downloads, the panel and backups.': 'Los paquetes de Minecraft son pequeños: la mayor parte de tu tránsito son descargas de mapas y mods, el panel y las copias.',
+    'About 1 ms per 100 km of fibre plus 10 ms. Under 50 ms everyone signs up; farther away fewer do.': 'Unos 1 ms por cada 100 km de fibra más 10 ms. Con menos de 50 ms se apunta todo el mundo; más lejos, menos.',
+    'Anycast': 'Anycast', 'BGP sites:': 'Sitios con BGP:', '· Off': '· Apagado', 'Turn on': 'Activar', 'Turn off': 'Desactivar', 'Active': 'Activo',
+    'With 3+ locations announcing your own prefixes (BGP), every attack on one of them is spread over all of them. $350/mo per site.': 'Con 3 o más ubicaciones que anuncian tus propios prefijos (BGP), cada ataque a una se reparte entre todas. $350/mes por sitio.',
+    'Bandwidth fair use': 'Uso justo del ancho de banda', 'Cap': 'Tope', 'Overage': 'Exceso', 'customers over the cap ·': 'clientes por encima del tope ·',
+    'Burst fees': 'Recargos por ráfagas', 'Transit discounts': 'Descuentos de tránsito', 'Bandwidth overage': 'Exceso de ancho de banda',
+  },
+  pat: {
+    '{#}% of {#} Gbps': '{0}% de {1} Gbps', '{#} Gbps': '{0} Gbps', '{#} Gbps · {#}%': '{0} Gbps · {1}%', '{#} mo · {#}% off': '{0} meses · {1}% menos',
+    '{#}/mo for the commit, burst {#} Gbps at {#}x = {#}/mo': '{0}/mes por el compromiso, ráfaga de {1} Gbps a {2}x = {3}/mes',
+    'Ends day {#}. Leaving early or dropping a port costs {#}% of the discounted months left.': 'Termina el día {0}. Salir antes o quitar un puerto cuesta el {1}% de los meses con descuento que quedan.',
+    '{#}/mo': '{0}/mes', '{#} ms': '{0} ms', '{#}% of players sign up': '{0}% de los jugadores se apuntan',
+    'of traffic · {#} peers': 'del tráfico · {0} pares', 'of traffic · {#} peers (needs {#})': 'del tráfico · {0} pares (necesita {1})',
+    '(need {#})': '(necesitas {0})', ': attacks shrink to 1/{#}': ': los ataques se reducen a 1/{0}',
+    'Plans include a monthly traffic allowance per GB of RAM; heavy servers use 4x the average. Past the cap you bill overage, and those customers leave {#}% faster.': 'Los planes incluyen un tráfico mensual por GB de RAM; los servidores pesados usan 4 veces la media. Pasado el tope cobras el exceso, y esos clientes se van un {0}% más rápido.',
+    '{#} GB per GB RAM': '{0} GB por GB de RAM', '{#}/GB': '{0}/GB', '{#} customers over the cap ·': '{0} clientes por encima del tope ·',
+    '{}: the attack is spread over {#} anycast sites.': '{0}: el ataque se reparte entre {1} sitios anycast.',
+    '{}: {#} early-exit fee on the transit term.': '{0}: {1} de penalización por salida anticipada del plazo de tránsito.',
+    '{}: transit term renewed for {#} months.': '{0}: plazo de tránsito renovado por {1} meses.',
+    '{}: transit term of {#} months, {#}% off.': '{0}: plazo de tránsito de {1} meses, {2}% menos.',
+    '{}: transit back to month to month.': '{0}: tránsito de nuevo mes a mes.',
+  },
+});

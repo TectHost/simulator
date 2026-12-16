@@ -7,6 +7,9 @@ addLang('es', 'Español', {
     'Paris': 'París', 'Warsaw': 'Varsovia', 'Istanbul': 'Estambul', 'Cairo': 'El Cairo', 'Dubai': 'Dubái', 'Mumbai': 'Bombay', 'Singapore': 'Singapur',
     'Jakarta': 'Yakarta', 'Seoul': 'Seúl', 'Tokyo': 'Tokio', 'Sydney': 'Sídney', 'Johannesburg': 'Johannesburgo',
     // cities
+    'Big datacenter market, almost no natural disasters': 'Gran mercado de datacenters, casi sin desastres naturales', 'Desert heat, water limits': 'Calor de desierto, agua limitada',
+    'New York': 'Nueva York', 'Main hub of the US Southeast, fair prices': 'Nodo principal del sureste de EE. UU., precios razonables', 'Storms, humid summers': 'Tormentas, veranos húmedos',
+    'Expensive power and space': 'Electricidad y espacio caros',
     'Cheap hydro power, Pacific cables': 'Hidroeléctrica barata, cables del Pacífico', 'Earthquake zone': 'Zona sísmica',
     'Huge West Coast player base, Pacific gateway': 'Muchísimos jugadores en la Costa Oeste, puerta al Pacífico', 'Pricey power, earthquakes': 'Electricidad cara, terremotos',
     'Cheap power, central US': 'Electricidad barata, centro de EE. UU.', 'Cheap power and land, dry air for free cooling': 'Electricidad y suelo baratos, aire seco para refrigeración gratis', 'Wasatch Fault earthquakes, smaller market': 'Terremotos de la falla de Wasatch, mercado más pequeño', 'Cheap power, centre of the US fiber map': 'Electricidad barata, centro del mapa de fibra de EE. UU.', 'Tornadoes, fewer carriers': 'Tornados, menos operadores', 'Storms and grid strain': 'Tormentas y red eléctrica al límite',
@@ -71,7 +74,7 @@ addLang('es', 'Español', {
   pat: {
     // cities and operators with numbers
     'Smaller market, {} sign-ups': 'Mercado más pequeño, {0} altas', 'Import duties {}, earthquakes': 'Aranceles {0}, terremotos', 'Hardware import taxes {}, pricey transit': 'Impuestos de importación de hardware {0}, tránsito caro',
-    'Import taxes {}': 'Impuestos de importación {0}', 'Huge player base, {} sign-ups': 'Muchísimos jugadores, {0} altas', 'Edge of Europe, {} sign-ups': 'En el extremo de Europa, {0} altas',
+    'Import taxes {}': 'Impuestos de importación {0}', 'Huge player base, {} sign-ups': 'Muchísimos jugadores, {0} altas', 'Huge player base, {} sign-ups, transatlantic cables': 'Muchísimos jugadores, {0} altas, cables transatlánticos', 'Edge of Europe, {} sign-ups': 'En el extremo de Europa, {0} altas',
     'Older buildings, PUE {}': 'Edificios antiguos, PUE {0}', 'Old cooling (PUE {})': 'Refrigeración antigua (PUE {0})', 'Smaller sites, {} kW racks': 'Sitios más pequeños, racks de {0} kW',
     'Hydro power, free-air cooling (PUE {})': 'Hidroeléctrica, refrigeración con aire exterior (PUE {0})', 'Remote site, {} sign-ups': 'Sitio remoto, {0} altas',
     'Built for dense compute, PUE {}, {} kW racks': 'Hecho para cómputo denso, PUE {0}, racks de {1} kW', 'Far from users, only {} carriers': 'Lejos de los usuarios, solo {0} operadores',

@@ -70,9 +70,9 @@ test('building your own server needs rack space and power', () => {
 
 test('power bills follow city power price and the facility PUE', () => {
   const { g } = setup('dal', { stage: 2 });
-  assert.ok(Math.abs(g('kwhPrice(S.locs[0])') - g("city('dal').kwh * FAC['dal-local'].pue")) < 1e-9);
+  assert.ok(Math.abs(g('kwhPrice(S.locs[0])') - g("city('dal').kwh * pueNow(S.locs[0])")) < 1e-9);
   g("S.market.power.NA = 2");
-  assert.ok(Math.abs(g('kwhPrice(S.locs[0])') - 2 * g("city('dal').kwh * FAC['dal-local'].pue")) < 1e-9, 'regional power events apply');
+  assert.ok(Math.abs(g('kwhPrice(S.locs[0])') - 2 * g("city('dal').kwh * pueNow(S.locs[0])")) < 1e-9, 'regional power events apply');
 });
 
 test('hardware market index changes builder prices', () => {

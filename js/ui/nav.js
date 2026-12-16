@@ -7,11 +7,11 @@ const SECTIONS = [
   { id: 'inbox', name: 'Inbox', tabs: ['inbox'] },
   { id: 'infra', name: 'Infrastructure', tabs: ['servers', 'inventory', 'ips', 'ipmkt'] },
   { id: 'sales', name: 'Sales', tabs: ['plans', 'customers', 'transit'] },
-  { id: 'company', name: 'Company', tabs: ['staff', 'business', 'site', 'finance'] },
+  { id: 'company', name: 'Company', tabs: ['staff', 'teamlog', 'business', 'legal', 'site', 'finance'] },
 ];
 // page name and the stage it appears at
 const PAGES = { map: ['Map'], dash: ['Dashboard'], news: ['News'], log: ['Log'], inbox: ['Inbox'], servers: ['Servers'], inventory: ['Inventory', 2], ips: ['IP addresses', 2], ipmkt: ['IP market', 2],
-  plans: ['Plans'], customers: ['Customers'], transit: ['Transit', 4], staff: ['Staff'], business: ['Business'], site: ['Website', 1], finance: ['Finance'], adv: ['Advancements'] };
+  plans: ['Plans'], customers: ['Customers'], transit: ['Transit', 4], staff: ['Staff'], business: ['Business'], site: ['Website', 1], finance: ['Finance'], legal: ['Risk and legal', 1], teamlog: ['Team log', 1], adv: ['Advancements'] };
 // view setting, kept per browser so a reload keeps it too: the page each section opened last
 const PAGES_KEY = 'mchost-pages', lastPage = (() => { try { return JSON.parse(localStorage.getItem(PAGES_KEY)) || {}; } catch { return {}; } })();
 const pageOn = t => S.stage >= (PAGES[t][1] ?? 0) || t === 'inventory' && S.stock?.length > 0;

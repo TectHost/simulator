@@ -39,7 +39,7 @@ const bestTr = l => cheapest(FAC[l.fac].carriers.filter(k => (CARRIERS[k].stage 
 // how much a PoP attracts buyers: market size (datacenters in the metro), building, upstream carriers, reputation and sales staff
 const tsHub = l => clamp(facilitiesIn(l.city).length / 6, .3, 1.5);
 const tsHomed = l => TS_HOMED[Math.min(3, paidCarriers(l))] * (l.tr.ix ? 1.2 : 1);
-const tsDraw = l => tsHub(l) * TS_FAC[FAC[l.fac].type] * tsHomed(l) * clamp(S.rep / 70, .3, 1.4) * (1 + S.staff.sales * .1);
+const tsDraw = l => tsHub(l) * TS_FAC[FAC[l.fac].type] * tsHomed(l) * clamp(S.rep / 70, .3, 1.4) * (1 + staffEff('sales') * .1);
 
 function tsAdd(l, kind, name, gbps, price, months, use) {
   const s = { id: S.nid++, loc: l.id, name, kind, gbps, base: use, use, price, months, until: day() + months * 30, hits: 0 };

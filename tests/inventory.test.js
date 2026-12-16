@@ -16,13 +16,13 @@ test('storing keeps the server and costs nothing; installing puts it back', () =
   assert.equal(g('S.servers.length'), 1); assert.equal(g('S.stock.length'), 0); assert.equal(g('S.servers[0].loc'), g('S.at'));
 });
 
-test('selling from the inventory pays 40% of what was paid; a server with customers or a repair cannot be stored', () => {
+test('selling from the inventory pays 55% of what was paid when new; a server with customers or a repair cannot be stored', () => {
   const { g } = own(), id = g('S.servers[0].id'), up = g('S.servers[0].up');
   g('S.servers[0].used = 4'); g(`A.store(${id})`); assert.equal(g('S.stock.length'), 0);
   g('S.servers[0].used = 0; S.servers[0].down = { fault: "ram", days: 2 }'); g(`A.store(${id})`); assert.equal(g('S.stock.length'), 0);
   g('delete S.servers[0].down'); g(`A.store(${id})`);
   const m = g('S.money'); g(`A.sellStock(${id})`);
-  assert.equal(Math.round(g('S.money') - m), Math.round(up * .4)); assert.equal(g('S.stock.length'), 0);
+  assert.equal(Math.round(g('S.money') - m), Math.round(up * .55)); assert.equal(g('S.stock.length'), 0);
 });
 
 test('install needs rack space in the picked location', () => {

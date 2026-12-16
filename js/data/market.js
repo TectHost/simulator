@@ -3,7 +3,7 @@
 // price/demand: per plan category, hw: hardware purchase prices, tr: transit prices, ip: IPv4 buy/lease prices, power: per-region power prices
 const EVENTS = [
   { title: 'Budget price war', text: 'Several budget hosts slashed their prices to grab market share.', price: { bud: .85, bed: .9 } },
-  { title: 'Big Minecraft update released', text: 'A major game update brings old players back. Everyone wants a fresh server.', demand: { bud: 1.25, std: 1.25, bed: 1.25, mod: 1.25, pre: 1.25, net: 1.25 } },
+  { title: 'Big Minecraft update released', text: 'A major game update brings old players back. Everyone wants a fresh server.', demand: { bud: 1.2, std: 1.2, bed: 1.2, mod: 1.2, pre: 1.2, net: 1.2 }, release: true },
   { title: 'Modpack craze', text: 'A new tech modpack is topping every launcher chart.', demand: { mod: 1.6 }, price: { mod: 1.1 } },
   { title: 'Competitor goes bankrupt', text: 'A large host shut down overnight. Thousands of servers need a new home.', demand: { bud: 1.3, std: 1.4, pre: 1.3 } },
   { title: 'Competitor launches cheap plans', text: 'A well-funded newcomer is selling Standard plans almost at cost.', price: { std: .85, bud: .9 } },
@@ -23,6 +23,8 @@ const EVENTS = [
   { title: 'Summer holidays', text: 'School is out: kids want servers for their friends.', demand: { bud: 1.3, bed: 1.3, std: 1.15 } },
   { title: 'Back to school', text: 'Players have less time. Demand cools down for a while.', demand: { bud: .8, bed: .8, std: .85, mod: .85 } },
 ];
+// the big update is not random: Mojang ships a major one about twice a year (first on day 60, then every RELEASE_EVERY days)
+const RELEASE_EVERY = 180, RELEASE_FIRST = 60;
 const NEWS_GAP = [20, 40]; // days between announcements
 const MARKET_FADE = .015; // daily pull of every effect back toward normal
 const MARKET_DRIFT = .06; // monthly random wobble of plan prices (+-3%)

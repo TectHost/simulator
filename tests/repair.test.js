@@ -5,7 +5,7 @@ const { setup } = require('./load');
 // two own servers with room; one customer on the first
 function rack() {
   const game = setup('dal', { stage: 2, money: 1e6 });
-  game.g(`A.rack(1); S.build = { cpu: 'r5x', ram: 64, sto: 'hdd' }; A.build(); A.build();
+  game.g(`LEAD.local = LEAD.cross = [0, 0]; A.rack(1); S.build = { cpu: 'r5x', ram: 64, sto: 'hdd' }; A.build(); A.build();
     S.customers.push({ id: 999, name: 'C', cat: 'bud', ram: 4, reg: 'NA', price: 2, sid: S.servers[0].id, loc: S.at, since: 1 }); S.servers[0].used = 4`);
   return game;
 }

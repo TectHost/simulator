@@ -1,0 +1,10 @@
+/* keyboard focus: a gold ring on every button, link, field and tooltip term (mouse clicks do not show it) */
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button:focus-visible { outline-offset: -1px; box-shadow: inset 0 0 0 2px var(--edge); }
+abbr.gl { text-decoration: underline dotted var(--mute); text-underline-offset: 3px; cursor: help; }
+.gloss dt { color: var(--gold); margin-top: 8px; } .gloss dd { margin: 2px 0 0; font-size: 13px; }
+/* colour-blind palette (body.cb): blue, yellow and orange stay apart for red-green colour blindness; tiers get a shape too */
+body.cb { --grass: #4aa8ff; --grass-d: #1f5f9e; --red: #ff8a2a; }
+body.cb .t1::before { content: '\25CF\00a0'; }
+body.cb .t2::before { content: '\25C6\00a0'; }
+body.cb .t3::before { content: '\25B2\00a0'; }

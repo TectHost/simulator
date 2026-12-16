@@ -56,9 +56,9 @@ Object.assign(A, {
     log(`Returned ${b.pfx}${b.src === 'lease' ? ` to ${LESSORS[b.prov].name}` : ''}.`);
   },
   ipBuy(id) {
-    const o = S.ipOffers?.buy.find(x => x.id === +id), cost = o && buyCost(o);
-    if (!ipOn() || !o || !member(o.rir) || S.money < cost) return;
-    S.money -= cost; pop(-cost);
+    let o = S.ipOffers?.buy.find(x => x.id === +id), cost = o && buyCost(o);
+    if (!ipOn() || !o || !member(o.rir) || S.money < cost + wireFee(o.id)) return;
+    cost += wireFee(o.id); S.money -= cost; pop(-cost);
     const ready = day() + Math.max(5, rnd(RIRS[o.rir].days) + BROKERS[o.broker].days);
     const b = addBlock({ src: 'own', prov: o.broker, rir: o.rir, size: o.size, dirty: o.dirty, up: cost, ready, hold: ready + RIRS[o.rir].hold[1] });
     S.ipOffers.buy = S.ipOffers.buy.filter(x => x !== o);

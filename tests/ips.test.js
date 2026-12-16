@@ -78,7 +78,7 @@ test('registries: join, ASN, BGP, buying a block and the registry hold', () => {
   assert.equal(g('S.ipb.length'), 0, 'not a RIPE member');
   const m = g('S.money');
   g("A.rirJoin('ripe'); A.asn('ripe'); A.ipBuy(1); var b = S.ipb[0]");
-  assert.ok(Math.abs(m - g('S.money') - (1100 + 512 * 25 * 1.05)) < .01);
+  assert.ok(Math.abs(m - g('S.money') - (1100 + 512 * 25 * 1.05 + g('wireFee(1)'))) < .01, 'registry fees, the block and a bank wire');
   assert.ok(g("costs()['IP registries']") > 140, 'yearly fee billed monthly');
   assert.equal(g('ipLive(b)'), false, 'transfer pending');
   g('b.loc = L.id');

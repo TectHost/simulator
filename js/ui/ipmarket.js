@@ -35,7 +35,7 @@ function rirCard() {
   return `<div class="card"><p class="muted">Members (LIRs) can hold IPv4 bought on the market, get an AS number to announce their own and leased blocks over BGP,
     and get an IPv6 /32 for free. You can hold blocks from any registry you are a member of. Waiting lists give a newcomer one small block after a long wait,
     and that block can't be sold for years. ARIN bills by how much you hold there.</p>
-    <table class="kv"><tr><td>AS number</td><td>${asn}</td></tr></table>
+    <table class="kv"><tr><td>${term('ASN', 'AS number')}</td><td>${asn}</td></tr></table>
     <table class="tight"><tr><th>Registry</th><th>Region</th><th>Join</th><th>Fee</th><th>Status</th><th>Waiting list</th><th></th></tr>${rows}</table></div>`;
 }
 

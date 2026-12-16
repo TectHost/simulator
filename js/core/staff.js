@@ -5,7 +5,7 @@ const staffOpen = k => (STAFF[k].stage ?? 0) <= S.stage;
 function staffLog(k, msg, stuck) {
   const a = (S.sact ??= {})[k] ||= [];
   if (stuck && a[0]?.endsWith(`] ${msg}`)) return;
-  log(msg); a.unshift(S.log[0]); a.length = Math.min(a.length, 3);
+  log(msg); a.unshift(S.log[0]); a.length = Math.min(a.length, 3); teamLog(k, msg); // js/core/owner.js
   if (stuck) toast(msg, true);
 }
 

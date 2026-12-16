@@ -6,32 +6,39 @@ const contractOn = s => S.customers.some(c => c.sid === s.id && c.contract);
 
 // daily: servers under repair count down (their customers may give up), owned and rented servers can break
 function hwDaily() {
+  hw2Daily();
   for (const s of S.servers) {
+    rebuildTick(s);
     if (s.down) {
       if (--s.down.days > 0) { if (s.used) lostAt(loc(s.loc), OUTAGE_LOSS, `${s.name} stayed offline`, s.id); continue; }
       delete s.down;
       log(`<span class="good">${s.name} is repaired and back online.</span>`);
       continue;
     }
-    if (s.broken || s.kind === 'resell') continue;
-    const p = FAIL * (s.kind === 'rent' ? .5 : (CPUS[s.cpu].ecc ? .5 : 1) * (s.worn ? 2 : 1));
+    if (s.broken || s.ship || s.kind === 'resell') continue;
+    const p = FAIL * hwMult(s); // js/core/hw2.js
     if (Math.random() < p) hwFault(s);
   }
 }
 
 function hwFault(s, k = pickFault()) {
-  const f = FAULTS[k], l = loc(s.loc), cost = s.kind === 'own' ? faultCost(s, k) : 0;
-  const head = `${city(l.city).name}: ${s.name}: ${f.name}${cost ? ` (${money(cost)} repair)` : ' (the provider pays)'}`;
+  const f = FAULTS[k], l = loc(s.loc), own = s.kind === 'own', warranty = own && !s.worn && S.hour - (s.since ?? S.hour) < WARRANTY_DAYS * 24;
+  const hands = own && !isOwn(l) && !S.staff.sysadmin ? REMOTE_HANDS * rentMult(l) : 0; // the colo's technician swaps the part
+  const bill = own && !warranty ? faultCost(s, k) : hands; // FAULTS costs already include a visit
+  const back = S.insured && own && !warranty ? Math.max(0, bill - INSURANCE.deductible) * INSURANCE.cover : 0, cost = bill - back;
+  const head = `${city(l.city).name}: ${s.name}: ${f.name}${cost ? ` (${money(cost)} repair${back ? `, insurance paid ${money(back)}` : ''})` : warranty ? ' (under warranty)' : ' (the provider pays)'}`;
   if (cost) { S.money -= cost; pop(-cost); }
+  if (k === 'drive') rebuildStart(s);
   if (!f.days || f.spare?.(s)) return log(`${head}${f.spare?.(s) ? ', the spare part took over' : ''}. No downtime.`);
-  s.down = { fault: k, days: s.kind === 'own' ? f.days : 1 };
+  const kit = own && (l.spares || 0) > 0; if (kit) l.spares--; // a spare kit on the shelf (js/core/power.js)
+  s.down = { fault: k, days: s.kind === 'own' ? (kit ? Math.max(.25, f.days * SPARES.cut) : f.days) : 1 };
   const msg = `${head}, offline for ${s.down.days} day(s).`;
   if (!s.used) return log(`<span class="bad">${msg}</span>`);
   // backups restore the customers onto other servers with room; without them they wait, or lose their data
   const plan = S.backups ? migrationPlan(s) : null;
-  if (plan) { for (const [c, x, ram] of plan) moveCustomer(c, x, ram); return hitRep(1, `${msg} Backups restored ${plan.length} customers on other servers.`); }
+  if (plan) { for (const [c, x, ram] of plan) moveCustomer(c, x, ram); return hitRep(1 + coldRep(), `${msg} Backups restored ${plan.length} customers on other servers.`); }
   if (contractOn(s)) slaBreach(l);
-  if (f.data && !S.backups) { hitRep(8, `${msg} Data lost: no backups!`); return lostAt(l, .6, `data loss on ${s.name}`, s.id); }
+  if (f.data && !S.backups) { hitRep(8 * dataLossCut(), `${msg} Data lost: no backups!`); return lostAt(l, .6 * dataLossCut(), `data loss on ${s.name}`, s.id); }
   hitRep(3, `${msg} Its customers wait offline.`);
 }
 

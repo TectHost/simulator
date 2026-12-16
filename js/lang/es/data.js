@@ -60,7 +60,7 @@ addLang('es', 'Español', {
     // plan categories (Bedrock and Premium read the same in Spanish)
     'Budget': 'Económico', 'Standard': 'Estándar', 'Modded': 'Con mods', 'Networks': 'Redes',
     'HDD, or CPU score under 75': 'HDD, o puntuación CPU por debajo de 75', 'SSD + CPU score 75+, below Premium': 'SSD + puntuación CPU 75+, por debajo de Premium',
-    'Any hardware': 'Cualquier hardware', 'SSD + CPU score 90+': 'SSD + puntuación CPU 90+', 'NVMe + CPU score 95+': 'NVMe + puntuación CPU 95+', 'NVMe server with 128 GB+': 'Servidor NVMe con 128 GB+',
+    'Any hardware': 'Cualquier hardware', 'SSD + CPU score 90+': 'SSD + puntuación CPU 90+', 'SSD + CPU score 80+': 'SSD + puntuación CPU 80+', 'NVMe + CPU score 90+ + 64 GB+': 'NVMe + puntuación CPU 90+ + 64 GB+', 'NVMe + CPU score 95+': 'NVMe + puntuación CPU 95+', 'NVMe server with 128 GB+': 'Servidor NVMe con 128 GB+',
     // website tiers, marketing, staff
     'No website': 'Sin web', 'Basic landing page (freelancer)': 'Landing básica (freelance)', 'Shop + billing system': 'Tienda + sistema de facturación',
     'Full brand site + status page (agency)': 'Web de marca completa + página de estado (agencia)', 'Forum ads': 'Anuncios en foros', 'Server list bids': 'Pujas en listas de servidores',
@@ -102,7 +102,7 @@ addLang('es', 'Español', {
     // client types
     'a minigame network with a few thousand daily players': 'una red de minijuegos con unos miles de jugadores al día', 'a modpack team that hosts official servers for our packs': 'un equipo de modpacks que aloja los servidores oficiales de nuestros packs',
     'an esports organisation running Minecraft tournaments': 'una organización de esports que monta torneos de Minecraft', 'a school district using Minecraft in classrooms': 'un distrito escolar que usa Minecraft en clase',
-    'a group of streamers starting a new SMP season': 'un grupo de streamers que empieza una nueva temporada de SMP', 'a console-first community on Bedrock': 'una comunidad de consola en Bedrock',
+    'a group of streamers starting a new SMP season': 'un grupo de streamers que empieza una nueva temporada de SMP', 'a console-first community on Bedrock': 'una comunidad de consola en Bedrock', 'a small host that resells capacity to its own customers under its own brand': 'un pequeño hosting que revende capacidad a sus propios clientes bajo su marca', 'Panel reseller': 'Revendedor de paneles', 'Reseller left': 'El revendedor se va', 'We are consolidating with another provider and moving our customers away. No hard feelings.': 'Nos estamos pasando a otro proveedor y trasladamos a nuestros clientes. Sin rencores.',
     'an agency building branded Minecraft maps for big companies': 'una agencia que crea mapas de Minecraft para grandes marcas',
   },
   pat: {

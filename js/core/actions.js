@@ -12,10 +12,14 @@ const wasBought = key => (S.bought ?? []).includes(key);
 const buildKey = ram => `build:${S.build.cpu}/${ram}/${S.build.sto}`;
 function addServer(l, s, up, key) {
   S.bought = [key, ...(S.bought ?? []).filter(k => k !== key)].slice(0, 8);
-  S.money -= up; pop(-up);
-  S.servers.push({ id: S.nid, loc: l.id, used: 0, up, ...s, name: `${s.name} #${S.nid++}` });
+  const cash = s.kind === 'own' ? upCash(up) : up; // financing (js/core/equity.js) pays only part up front
+  S.money -= cash; pop(-cash);
+  S.capex = (S.capex || 0) + cash; // hardware bought this tax year, written off against its profit (js/core/tax.js)
+  if (cash < up) eqLoanAdd(up - cash);
+  S.servers.push({ id: S.nid, loc: l.id, used: 0, up, since: S.hour, ...s, name: `${s.name} #${S.nid++}` });
   sfx('buy');
   log(`Added ${s.name} in ${city(l.city).name}.`);
+  shipOrder(S.servers[S.servers.length - 1], l, key); // lead time of own builds and BidBay buys: js/core/events2.js
 }
 
 // take a reseller slice or rented server offer (resellAt / rentedAt) at location l: shared by the buttons and the capacity planner
@@ -33,6 +37,7 @@ const A = {
     if (!F || F.city !== c.id || locIn(S.sel) || S.money < cost || (F.stage ?? 0) > S.stage) return;
     S.money -= cost; pop(-cost);
     const l = { id: S.nid++, city: c.id, fac: f, tr: {}, racks: 0, ddos: 0 };
+    if (F.type === 'own') { l.built = day() + Math.round(CONSTRUCT.days * (PERMIT[c.id] ?? 1)); l.over = Math.round(cost * CONSTRUCT.over * h01(`over${l.id}`)); } // js/core/power.js
     S.locs.push(l); S.at = l.id;
     log(`<span class="good">Opened ${F.name} in ${c.name}.</span>`);
     toast(`Opened <b>${c.name}</b> · ${F.name}`, 'build');
@@ -48,6 +53,7 @@ const A = {
   tr(arg) {
     const [k, d] = arg.split(','), l = locIn(S.sel);
     if (+d > 0 && ((CARRIERS[k].stage ?? 0) > S.stage || !FAC[l.fac].carriers.includes(k))) return;
+    if (+d < 0 && l.tr[k] > 0 && !termExit(l, trMo(l, k) / trPaid(l))) return; // early exit on a transit term: js/core/traffic.js
     l.tr[k] = Math.max(0, (l.tr[k] || 0) + +d);
     if (+d > 0) log(`${city(l.city).name}: added ${CARRIERS[k].gbps} Gbps of ${CARRIERS[k].name}.`);
   },
@@ -77,6 +83,7 @@ const A = {
   },
   rack(d) {
     const l = loc(S.at);
+    if (building(l)) return;
     if (+d > 0) { const up = l.amp ? ampCost(l, l.amp, 1, FAC[l.fac].kw) : 0; if (S.money < up) return; S.money -= up; l.racks++; log(`${city(l.city).name}: rented a rack.`); return; }
     const u = rackUse(l);
     if (l.racks > 0 && u.u <= (l.racks - 1) * 42 && u.w <= (l.racks - 1) * rackKw(l) * 1000) l.racks--;
@@ -100,17 +107,18 @@ const A = {
   },
   build() {
     const l = loc(S.at), b = buildSpec(), u = rackUse(l), c = rackCap(l);
-    const up = b.cost * (city(l.city).imp ?? 1);
-    if (S.stage < 2 || S.money < up || u.u + b.u > c.u || u.w + b.w > c.w || ipFree(l) < 1) return; // each server needs an IPv4 (js/core/ips.js)
+    const up = b.cost * (city(l.city).imp ?? 1), wire = (city(l.city).imp ?? 1) > 1 ? wireFee(`${l.id}:${S.nid}`) : 0; // imported hardware is paid by wire
+    if (S.stage < 2 || building(l) || S.money < upCash(up) + wire || u.u + b.u > c.u || u.w + b.w > c.w || ipFree(l) < 1) return; // each server needs an IPv4 (js/core/ips.js)
     const sto = STORAGE[S.build.sto];
     addServer(l, { kind: 'own', name: `${b.cpu.name} ${b.ram} GB`, cpu: S.build.cpu, ram: b.ram, st: b.cpu.st, sto: S.build.sto,
       cpuName: b.cpu.name, cores: b.cpu.cores, ramType: b.cpu.ramType, disks: `${DRIVES}x ${sto.name} ${sto.kind}` }, up, buildKey(b.ram));
+    if (wire) { S.money -= wire; pop(-wire); }
   },
   intake(id) { const s = S.servers.find(x => x.id === +id); if (s) s.closed = !s.closed; },
   drop(id) {
     const s = S.servers.find(x => x.id === +id);
     if (s.used > 0) return;
-    if (s.kind === 'own') S.money += s.up * .4;
+    if (s.kind === 'own') S.money += resale(s);
     S.servers = S.servers.filter(x => x !== s);
     sfx('sell');
     log(`Removed ${s.name}.`);
@@ -122,7 +130,7 @@ const A = {
     if (!n || S.money < n.cost || S.customers.length < n.req) return;
     S.money -= n.cost; pop(-n.cost); S.stage++;
     log(`<span class="good">Upgraded to ${n.name}!</span>`);
-    toast(`Upgraded to <b>${n.name}</b>`, 'stage');
+    toast(`Upgraded to <b>${n.name}</b>`, 'stage'); stageTip(S.stage); // js/ui/stagetips.js
     if (S.stage === 1 && !S.domain) toast('You left the upstream marketplace: register a domain and build a website in <b>Business</b>', 'bad');
   },
   plan(k) { S.plans[k].on = !S.plans[k].on; },
@@ -182,8 +190,6 @@ ${who}`);
     });
   },
   mkt(k) { S.mkt[k] = S.mkt[k] ? false : day(); log(`${MKT[k].name} ${S.mkt[k] ? 'started' : 'stopped'}.`); },
-  hire(k) { if (S.staff[k] < STAFF[k].max && staffOpen(k)) { S.staff[k]++; log(`Hired: ${STAFF[k].name}.`); } },
-  fire(k) { if (S.staff[k] > 0) S.staff[k]--; },
   // DDoS protection is bought per location (the one open in the map drawer)
   ddos(i) {
     const l = locIn(S.sel);
@@ -192,6 +198,8 @@ ${who}`);
     log(`${city(l.city).name}: DDoS protection set to ${DDOS[i].name}.`);
   },
   backups(i) { S.backups = +i; },
+  oversell(d) { S.oversell = clamp(Math.round((ovs() + +d) * 100) / 100, 1, OVERSELL.max); if (S.oversell === 1) delete S.oversell; },
+  insure() { if (S.stage >= INSURANCE.stage) S.insured = !S.insured; },
   panel(i) {
     const p = PANELS[i];
     if (+i <= S.panel || S.money < p.up) { if (+i < S.panel) S.panel = +i; return; }
@@ -222,9 +230,10 @@ ${who}`);
   profile(id) { if (id !== profile && load(id)) { save(); wiping = true; localStorage.setItem(PROFILE, id); location.reload(); } },
   newGame() {
     modal({ title: 'New game', body: 'Your current game stays saved as its own profile.', ok: 'Start',
-      fields: [{ name: 'name', label: 'Company name', value: localStorage.getItem(NAME) || suggestName() }],
-      onOk({ name }) {
-        if (!name) return 'Enter a name.';
+      fields: [{ name: 'name', label: 'Company name', value: localStorage.getItem(NAME) || suggestName() },
+        { name: 'sandbox', label: 'Game type', value: '0', options: [['0', 'Normal game'], ['1', 'Sandbox: unlimited money, no bankruptcy']] }, ...newFields()],
+      onOk({ name, sandbox, ...v }) {
+        if (!name) return 'Enter a name.'; stashNew(v); localStorage.setItem(SANDBOX_KEY, sandbox === '1' ? '1' : '0'); // js/core/mode.js, sandbox.js
         localStorage.setItem(NAME, name.slice(0, 40));
         const id = String(Math.max(0, ...profiles().map(p => +p.id || 0)) + 1);
         save(); wiping = true; localStorage.setItem(PROFILE, id); location.reload(); // boot founds the company under the remembered name

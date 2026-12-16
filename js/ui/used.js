@@ -1,6 +1,7 @@
 // BidBay (used hardware) on the Servers tab, and the status line of a broken or repairing server in the fleet. Logic: js/core/repair.js.
 function srvStatus(s) {
   if (s.down) return `<div class="bad">Under repair: ${FAULTS[s.down.fault].name} · ${s.down.days} day(s) left</div>`;
+  if (s.ship) return `<div class="bad">In transit: arrives in ${s.ship - day()} day(s)</div>`;
   if (!s.broken) return '';
   const [t, odds] = oddsTier(s.fix), cost = faultCost(s, s.broken);
   return `<div class="bad">Broken: ${FAULTS[s.broken].name}</div><span class="tag ${t}">${odds}</span> ${btn('fix', s.id, `Repair ${money(cost)}`, S.money >= cost)}`;

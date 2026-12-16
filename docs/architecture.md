@@ -43,6 +43,14 @@ js/ui/pops.js           dashboard profit per location: money in (plans, contract
 js/ui/views.js          VIEWS (one per tab), builder()
 js/ui/modal.js          modal()/notice()/ask(): the shared dialog, A.modalOk/A.modalClose
 assets/                 all art: icon.svg (favicon), icon-180.png (touch icon)
+js/data/<topic>.js      newer tables, one per topic: addons, brand, crew, events2, gpu, hw2, hz2 (modes, scenarios, incidents), legal, netsec, power, products2, rivals, traffic (also web, transit, advancements)
+js/core/<topic>.js      newer logic, called from daily()/monthEnd()/costs() in sim.js and state.js; each file's first comment names its data file, state keys and UI card:
+                          money: billing (promo, annual, pay-ahead), tax (income tax, refunds), finance (fees, VAT, insurance, credit), equity (investors, financing, IPO, sale), acquire, addons
+                          market: brand, segments, noisy (TPS, peaks), latency, events2 (offers, regulation, supply, lead times), planner (cost per GB, bulk, presets)
+                          infrastructure: power (PUE, ageing, contracts), hw2, hazards (monitoring, disasters), traffic, netsec, rentals (dedicated rental, SLA stance), gpu
+                          people and risk: crew, legal, security, owner (hours, alerts, team log), agents (marketing manager, procurement), hz2 (pandemic, ransom, bad releases), mode, sandbox
+js/ui/<topic>.js        one card or page per core topic (same names), plus glossary, stagetips, access, share, forecast, regions, ops, header, pager
+css/a11y.css, css/mobile.css   focus rings and colour-blind palette; bottom-sheet drawer below 700px
 js/main.js              render, click delegation, loop, selftest, boot
 ```
 No modules on purpose: the game must run from `file://` and on GitHub Pages without a build.
@@ -65,6 +73,7 @@ Saves from before profiles (plain `SAVE` key) move to profile `1` on boot.
 | `ipb[]`, `rir{}`, `asn`, `ipAddon`, `ipOffers`, `ipAt` | IP blocks (`out`: a tenant, `rent`: offered on the desk), registry memberships (`v6n`: /32s of IPv6), AS number, dedicated IP add-on, market listings, page location (js/core/ips.js) |
 | `ledger`, `history[]` | this month's accrued revenue/cost; past monthly statements |
 | `sel`, `at`, `build` | UI selections that should survive reloads (map city, servers location, builder parts) |
+| optional keys (read with `S.x ??= {}`, so old saves load) | `risk` (lawyer, audits, 2FA, owner hours, alerts), `crew`, `sen`, `ev2` (offers, regulation, supply), `hz`, `fair`, `eq`, `brand`, `acq`, `gpu`, `mode`/`scn`/`seed`/`rng`, `sandbox`, `mm`/`buy` (managers), per-location `tor`, `rt`, `pw`, `cm`, `tm`, `mw` |
 | `lost`, `far`, `log[]`, `nid`, `over` | counters, event log, id counter, bankruptcy flag |
 
 Derived values (costs, capacity, bandwidth, coverage) are always computed from `S`, never stored.
@@ -86,6 +95,8 @@ render: nav (sections + pages, js/ui/nav.js), header stats, #view.innerHTML = VI
 The map is re-rendered from scratch like every other tab; its camera lives in the `view` object (`map.js`),
 which `applyView()` turns into an SVG viewBox. Pins are counter-scaled so they stay the same size on screen.
 Dragging, wheel and keyboard handlers live on `document`, so they survive re-renders.
+
+Seeded runs: `mode.js` replaces `Math.random` use with a generator saved in `S.rng`, so the same seed and choices repeat the same market and events. Sandbox games set `S.sandbox` and are never scored.
 
 ## Self-checks
 `selftest()` in `main.js` runs on every page load before the save is loaded and uses `console.assert`.

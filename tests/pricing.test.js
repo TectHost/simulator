@@ -31,10 +31,10 @@ test('a price rise reaches customers at month end and some leave', () => {
 
 test('stayers pay the new price; a price drop costs nobody', () => {
   const { g } = withCustomers();
-  g('S.plans.bud.price += .5; Math.random = () => .99; reprice()');
+  g('S.plans.bud.price = +(S.plans.bud.price + .5).toFixed(2); Math.random = () => .99; reprice()');
   assert.ok(g('S.customers.every(c => c.price === S.plans.bud.price)'));
   const n = g('S.customers.length');
-  g('S.plans.bud.price -= 1; Math.random = () => 0; reprice()');
+  g('S.plans.bud.price = +(S.plans.bud.price - 1).toFixed(2); Math.random = () => 0; reprice()');
   assert.equal(g('S.customers.length'), n);
   assert.ok(g('S.customers.every(c => c.price === S.plans.bud.price)'));
 });

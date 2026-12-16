@@ -68,6 +68,8 @@ addLang('es', 'Español', {
     'No room to move these clients': 'No hay sitio para mover a estos clientes', 'Move and cancel': 'Mover y cancelar', 'Open': 'Abrir',
   },
   pat: {
+    '{#} yr old · warranty {#} yr left · resale {}': '{0} años · garantía: quedan {1} años · reventa {2}', '{#} yr old · out of warranty · resale {}': '{0} años · sin garantía · reventa {1}', '{#} yr old · no warranty · resale {}': '{0} años · sin garantía · reventa {1}',
+    'Earns {}/mo · costs {}/mo': 'Ingresa {0}/mes · cuesta {1}/mes',
     'Shipping to {}:': 'Envío a {0}:', '{} km: freight {}, handling {}, insurance {}': '{0} km: flete {1}, manipulación {2}, seguro {3}', '{} km: freight {}, handling {}, insurance {}, import duty {}': '{0} km: flete {1}, manipulación {2}, seguro {3}, aranceles {4}', 'Install in {} · {}': 'Instalar en {0} · {1}', "Shipping to {} costs {}: you don't have it.": 'El envío a {0} cuesta {1}: no tienes tanto.', 'Moved {} to {} (shipping {}).': '{0} movido a {1} (envío {2}).', 'Installed {} in {} (shipping {}).': '{0} instalado en {1} (envío {2}).',
     'Move {}': 'Mover {0}', 'No rack space or power left in {}.': 'No queda espacio de rack ni potencia en {0}.', 'Moved {} to {}.': '{0} movido a {1}.',
     'Moved {} to the inventory of {} (shipping {}).': '{0} movido al inventario de {1} (envío {2}).',

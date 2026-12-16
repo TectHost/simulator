@@ -1,7 +1,7 @@
 // Inventory: each location has its own. An owned server you take out of a location waits in that location's inventory (s.fromLoc, s.from = its city) until you install it there,
-// ship it to another location's inventory (you pay the shipping, it is NOT installed) or sell it (40% of the price paid).
+// ship it to another location's inventory (you pay the shipping, it is NOT installed) or sell it (55% of the price paid, 10 points less each year).
 // Rented and reseller servers are subscriptions, so they can only be cancelled. Servers under repair (s.down) can't be stored: their timer runs in S.servers.
-const stockValue = s => s.up * .4;
+const stockValue = resale;
 const canStore = s => s.kind === 'own' && !s.used && !s.down;
 // the way out of a server you no longer need: owned hardware keeps its value in the inventory, anything else is cancelled
 const retire = s => canStore(s) ? A.store(s.id) : A.drop(s.id);

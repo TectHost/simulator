@@ -237,17 +237,17 @@ Traffic: 1 Mbps per GB of hosted RAM (`GBPS_PER_GB`).
 - Builder: CPU $250–8,000, barebone 1U $900 / 2U $3,000, RAM $15/GB ($45 ECC RDIMM: the 2026 DRAM shortage, 64 GB RDIMM $1,500 contract / ~$3,000 spot), 2 drives ($140 HDD, $800 SATA, $1,000 NVMe, $2,300 Gen5: enterprise SSDs ~$0.55/GB after the NAND shortage).
 - Shortage pass-through: rented servers add $0.15/GB/mo (DDR4) or $0.30 (DDR5) to their list price; reseller nodes cost ×1.1 (DDR4) or ×1.2 (DDR5).
 - Moving an owned server to another location (the fleet's "Move to..." installs it there; the Inventory's "Move to..." ships it to that location's inventory without installing) costs shipping (`SHIP` in `js/data/hardware.js`): freight $2/kg + $0.0011/kg/km (great-circle × 1.2; 1U ~16 kg, 2U ~28 kg), $150 handling (remote hands at both sites), 1% insurance, plus the import-duty gap (`imp`) on the server's value when the destination is dearer. Installing a stored server in the location whose inventory holds it is free (inventories are per location). Examples for a 1U server worth $2,300: same city ~$205, Dallas to Frankfurt ~$380, to Sao Paulo ~$380 + $1,400 duty.
-- Selling an owned server returns 40% of its price. "Move clients & cancel" first moves every client to other servers that fit their plan (same location first; contract clients must stay in their location), then cancels or sells it.
+- Selling an owned server returns `RESALE` of its price: 55% new, -10 points a year, floor 10% (`resale()` in state.js). "Move clients & cancel" first moves every client to other servers that fit their plan (same location first; contract clients must stay in their location), then cancels or sells it.
 
 ## Products (`CATS` in `js/data/business.js`)
 | Plan | Market $/GB | Share | Sizes (GB) | Needs |
 |---|---|---|---|---|
-| Budget | 1.75 | 30% | 1–4 | HDD, or CPU under 75 |
-| Standard | 3.5 | 30% | 2–8 | SSD + CPU 75+, not Premium |
-| Bedrock | 2.25 | 8% | 1–4 | any |
-| Modded | 3.5 | 15% | 6–16 | SSD + CPU 90+ |
-| Premium | 5.75 | 12% | 4–12 | NVMe + CPU 95+ |
-| Networks | 2.9 | 6% | 16–48 | NVMe + 128 GB server |
+| Budget | 1.82 | 30% | 1–4 | HDD, or CPU under 75 |
+| Standard | 3.64 | 30% | 2–8 | SSD + CPU 75+, not Premium |
+| Bedrock | 2.34 | 8% | 1–4 | any |
+| Modded | 3.64 | 15% | 6–16 | SSD + CPU 90+ |
+| Premium | 5.98 | 12% | 4–12 | NVMe + CPU 95+ |
+| Networks | 3.02 | 6% | 16–48 | NVMe + 128 GB server |
 
 Budget, Standard and Premium are exclusive grades (`grade()` in `js/data/hardware.js`): each server sells to exactly one of them,
 so a full catalogue needs servers of all three. Bedrock, Modded and Networks overlap with them.
@@ -273,3 +273,114 @@ Every datacenter offers 6–10 reseller nodes and 6–10 dedicated models (`atSi
 - DDoS, per location: $150 / $1,200 / $9,000 per month (absorbs 5 / 50 / 500 Gbps). Backups $0.03 or $0.08 per hosted GB per month.
 - Panels: open-source $300 setup; commercial $1,000 setup + $5/server/mo (×1.2 sign-ups).
 - Loans: 0.8%/month; limit $5k / $50k / $500k / $3M by stage.
+
+## Overheads (`FEES`, `RESALE`, `CROSSCONNECT`, `WARRANTY_DAYS`, `REMOTE_HANDS` in `js/data/business.js`)
+- Card fees: `monthlyRev() × FEES.card[stage]` (0 / 2.9% / 2.2% / 1.6% / 1.6%). Payroll taxes: 12% of salaries. Both are lines of `costs()`.
+- Cross-connect: $150/mo per paid carrier at carrier hotels. Warranty: 1,080 days on built servers (not BidBay): no parts cost; remote hands $100 × space index per fault at rented colos unless a sysadmin is employed.
+- Demand follows `seasonal(day)`: ±12% sine over 360 days, peak day 195, average 1.
+- These cost about 4% of revenue; reference plan prices were raised 4% (Budget 1.75 → 1.82 ...) so `lon` keeps its margin (10 runs of 730 days: about the same median and bankruptcy rate as before).
+- Insurance (`INSURANCE`, optional, `S.insured`): premium `1%/yr × price of owned servers`, repays 80% of `faultCost` above $200 when out of warranty. Expected claims are about the premium (8% fault rate × ~$450).
+- Corporate tax (`TAX`, `js/core/tax.js`): at every 12th payday, `taxOn(profit of the last 12 months − hardware bought that year (S.capex) − loss carried (S.taxLoss))`, rate by region of the first location (NA 21%, EU 22%, AS 20%, OC/AF 25%, SA 30%), half rate on the first $50,000. A negative base is carried as loss. Only cash in the bank is paid; the rest waits in `S.taxDue`. Effective rate for a small host is about 10% of profit; 15-run means of 730-day `lon` runs vary from $9k to $19k with identical settings, so tax cannot be measured against them directly.
+- Regional pricing (`S.reg`, `REGION_PRICE`, `priceFor()`): a customer from region r pays `plan price × factor`; the region draw weight is `share × clamp(factor^-2, .15, 3)`, so a cheaper region takes a bigger slice of the same sign-ups (total demand does not change). Seeded 20-run checks: discounting SA/AF/AS lowers `dal` from $19k to $14.5k, everything -20% to $9k, a +20% premium in NA/EU raises it to $22k (it also sends sign-ups to farther regions, which are often lost to latency).
+- Competitors (`RIVALS`, `js/data/rivals.js`, display only): four fictional hosts whose per-plan factors average exactly 1, so the market price is their average and events move them together. They do not take or give customers; the sign-up maths still uses `marketPrice()`.
+- RAM oversell (`S.oversell`, `OVERSELL`, `freeRam()`): servers accept customers up to `floor(RAM x factor)` GB (whole GB, so the `used` counters stay exact). A server past 100% multiplies its customers' daily churn by `1 + 4 x overshoot`, and `overload()` (GB sold beyond all RAM, as a share of it) subtracts `50 x` that from the reputation target. Seeded 20-run sweeps with the factor forced: 110% `dal` mean $27.4k (baseline $19.0k), 120% $17.0k, 130% $10.6k with 5/20 bankrupt; `lon` stays within $8-12k. The default (100%) reproduces the old results exactly.
+- Backup add-on (`S.bkAddon`, `BK`, `js/core/addons.js`): a new customer buys it with chance `15% x clamp((1.5 / price)^2, .1, 2)` while `S.backups >= 1` and selling is on; it pays `c.bk` a month (`revenues()` line "Backup add-ons") and costs `$0.08 x GB of RAM`. Seeded 20-run sweeps with backups tier 1 forced for the bot: without the add-on `dal` $17.4k / `lon` $7.7k (the tier costs about $1.6k and $2.4k versus no backups: $19.0k / $10.0k); with it `dal` $19.0k / `lon` $18.0k. The `lon` jump is larger than the add-on alone should give (about 1.6% of revenue), so part of it is run-to-run noise; default games (no backups) are unchanged.
+- Contract SLAs (`SLA`, `js/data/clients.js`): 30% of client offers (picked by `hash01(client + day)`, so no random numbers are used) carry a tier: 99.9% for +8% price and a 25% outage credit, or 99.95% for +15% and 50%; plain contracts credit 10%. The location needs `uptime(l)` (js/core/outages.js) at or above the tier to take the contract. Seeded 20-run sweeps: `dal` mean $18.3k (before $19.0k), `lon` $11.3k with 2/20 bankrupt (before $10.0k, 3/20): within noise.
+- Refund requests (`REFUND`, `refunds()` in js/core/tax.js): a non-contract customer in their first 7 days asks for a refund with daily chance `0.2% x clamp(2 - rep/50, .5, 2) x (1 + 4 x overload)` (about 1.4% a week at reputation 50); the refund is the first month's fee (`ram x price`), booked as a cost, and the customer leaves. The draw is `hash01(id, day)`, not `Math.random`, but skipping the churn draw for refunded customers shifts later random numbers, so seeded runs differ from before. Seeded 20-run sweep afterwards: `dal` mean $22.1k, `lon` $11.5k with 2/20 bankrupt, against $18.3k and $11.3k before; the `dal` gap is about 1.6 standard errors of the mean, so I read it as noise, not an effect of refunds.
+- Annual raises (`WAGE_RISE`, `wage(k)` in js/core/state.js): `STAFF[k].mo x 1.03^(completed years)`, used by the Staff and Payroll-tax cost lines and the Team cards; the listed price is year 1. Seeded 20-run sweep: `dal` $21.4k, `lon` $11.5k with 2/20 bankrupt, against $22.1k and $11.5k before: payroll is a small share of cost, so the effect is inside the noise.
+- Finance basics (`js/core/finance.js`, `BANK_FEE`, `CASH`, `OWNER`, `HIRE`): $30/mo account fee; interest `3.5%/12` monthly on cash above $50k, added to the ledger revenue at month end; owner draw is a cost line and a year with profit over $100k and a draw under $3k a month adds 10% to the tax; recruiting costs 0.5 months of pay, letting go 1 month (idea says 1 and 2; at those values `lon` went bankrupt 5/20). 40-seed `lon` sweeps: with the fees $7.6k, 10/40 bankrupt; without $9.1k, 8/40. `lon` sits near the bankruptcy line, so a few dollars flip some seeds; the earlier 20-seed figure of 2/20 was lucky.
+- Billing (`js/core/billing.js`, `PROMO`, `ANNUAL`, `PAY`): promotion +40% demand for 30 days (then 90 days off), first month 30% off, sign-ups churn 1.5x; annual billing share = 4 x discount (max 60%), 0.6x churn, price cut stored in the customer price (`custPrice` keeps it through reprices); contracts pay a month late 5% of months, never 0.5% of months (hash of contract and month, no `Math.random`), collections recovers 50% minus a 20% fee. Seeded 20-run sweeps with the bot forced to use each: annual 10% `dal` $15.5k / `lon` $4.9k, annual 15% $14.6k / $6.3k, promotion always on $14.0k / $3.3k, against $21.6k / $8.1k by default: both options cost money, nothing runs away. Late payers alone: `dal` $21.6k, `lon` $8.1k (unchanged).
+- Risk costs (`CB`, `CYBER`, `chargebacks()`, `cyberCost()` in js/core/finance.js): disputes `0.5% x customers x (average bill + $15)`, x1.5 when support agents x 500 + 150 < customers, halved by a $99/mo filter (break-even about 700 customers at a $42 average bill (about 1,600 at $10)); cyber cover `0.5% of revenue`, $50-$1,500, halves the reputation and customer loss of a no-backup disk failure. First attempt (0.75%, $20) left `lon` at $4.2k, 7/20 bankrupt; with 0.5% / $15 it is $7.3k, 6/20 against $8.1k, 5/20 before. Costs keep adding up on `lon`, which has no slack.
+- Inflation and pay (`INFLATION`, `infl()`, `WAGE_REG`): power and rent x1.025^years, market plan prices the same with a 180-day lag; staff pay x region factor of the first location (NA 1, EU .95, OC 1.05, AS .6, SA .5, AF .45). Seeded 20-run sweeps: `dal` $22.0k, `lon` $7.9k with 4/20 bankrupt (before $21.8k, $7.3k, 6/20), `sao` -$11.4k with 16/20 bankrupt (still a bad start, as intended).
+- Plan add-ons (`EXTRAS`, js/data/addons.js; js/core/addons.js): DDoS $3.50 (take 9%, cost $0.12/GB), cores $6 (5%, $0.30/GB), domain $1 (20%, $0.01/GB), mods $2 (15%, $0.03/GB, Modded/Premium only), take scaled by `(market/price)^2` clamped .1-2, about 3% of revenue at market prices with about 85% margin. Forcing all four on for the bot: at first takes (12/7/30/20%) `dal` $25.0k, `lon` $15.3k (lon doubled because its margin is thin); after trimming takes `dal` $27.6k, `lon` $11.6k with 3/20 bankrupt, against $22.0k and $7.9k (4/20). It is always worth turning on, but modest.
+- Sign-up tools (`ACQ`, `SUPPORT_TIERS`, js/core/acquire.js): trial +30% sign-ups / $4 each, referral up to +20% / $7.50 each from 500 customers, affiliate +60% / half a month each, fees charged in expectation on each sign-up; support tiers $0.15 and $0.45 per customer a month for 0.92x and 0.82x churn. First values (trial +50% for $2) made `lon` $17.2k vs $7.9k, a free win, so they were raised. Forced on for the bot (20 seeds): trial `dal` $17.3k / `lon` $6.9k, affiliate $14.5k / $4.3k, referral about equal, support chat $16.6k / $9.8k, dedicated $18.8k / $8.9k, against $22.0k / $7.9k; run-to-run noise is large, so read them as "not an exploit", not as precise values.
+- Credit (`loanMult()`, `LINE`, js/core/finance.js): loan interest x clamp(1.3 - 0.6 x profitable share of last 12 months, .7, 1.3) once 6 months exist; credit line 1.3%/mo (also x rating) on drawn money, limit half the stage loan limit, draws at payday when the balance is negative, repays above $10k. The bot never borrows so defaults are unchanged (`dal` $22.0k, `lon` $7.9k, 4/20 bankrupt); with the line forced on `lon` is $9.4k with 1/20 bankrupt. Equipment loans and venture debt from the idea list were not built.
+- Equity and exit (`EQUITY`, `EXIT`, js/core/equity.js): investors pay `pct x 2 x annual revenue` for `pct` of each profitable month (billed as a cost in `monthIncome`, so it also lowers the taxable profit, which is not realistic for dividends); max 40%, buy-out 1.5x. Sale price 8x the last 12 months profit, net of investor share and debt; it ends the game. The bot never raises or sells, so the default sweeps are unchanged. Valuation 2x revenue at a 25% margin equals 8x profit, matching the exit multiple.
+- Compliance and currency (`TAXFILE`, `FX`, js/core/finance.js): $25/mo per region with more than $2,000 a month of customer revenue (this is a filing cost only; VAT itself passes through and is not modelled); currency per non-NA region moves by up to 4% a month from a hash of region and month, pulled 3% back toward 1, limited to 0.75-1.3, and multiplies power and rent. Seeded 20-run sweep: `dal` $21.5k, `lon` $6.4k with 4/20 bankrupt (before $22.0k, $7.9k, 4/20).
+- Reviews (`reviews()` in js/ui/forecast.js): display only, 1 + 4 x (35% uptime + 25% support cover + 25% lag + 15% value). Resellers (`RES`, `res` in `CLIENT_KINDS`): contract price x0.6, exit chance 0.13% a day from a hash. Seeded 20-run sweep: `dal` $18.8k, `lon` $10.0k with 3/20 bankrupt (before $21.5k, $6.4k, 4/20): within noise.
+- Noisy neighbours (`NOISY`, js/core/noisy.js): servers at least 85% full, 0.4% a day (hash of server and day), 7 days, customers there churn x1.5, TPS -6; moving the offender needs a server in the same location with enough free RAM. The bot never moves anyone, and 20-seed sweeps give `dal` $17.6k, `lon` $8.9k with 3/20 bankrupt (before $18.8k, $10.0k, 3/20), so a player who reacts loses less than that.
+- Terms and wires (`WIRE`, `receivables()`): contracts invoice `ram x price` a month late (70%) or two (30%); in steady state revenue is the same, only delayed, so a 730-day run ends with one to two months of contract revenue still owed (not counted in final cash). Wire fee $25-45 from a hash. Modpack installer x1.1 Modded demand. Seeded 20-run sweep: `dal` $15.7k, `lon` $6.2k with 1/20 bankrupt (before $17.6k, $8.9k, 3/20); about $1-3k of that gap is unpaid invoices at the end.
+- Tickets and reviews (`TICKETS.churn`, `unanswered()`, `reviewMult()`): churn x (1 + 0.4 x unanswered share); sign-ups x clamp((stars/4.5)^0.5, .97, 1.05), 1 under 20 customers; Lag = RAM-weighted TPS mapped 12-20. A wider penalty (down to -15%) made `lon` go bankrupt 8/20 while the bot grows with few support agents, so reviews mostly reward good service. Seeded 20-run sweep: `dal` $16.1k, `lon` $6.2k with 3/20 bankrupt (before $15.7k, $6.2k, 1/20).
+- Segments (`SEGMENTS`, js/core/segments.js): 45% hobbyist (churn 1.2, 0.10 tickets, 2.5 players a GB), 35% community (0.95, 0.14, 5), 20% business (0.6, 0.28, 8): means churn 0.99, tickets 0.15, 4.5 players a GB; bandwidth `ram x 1 Mbps x density/4.475` keeps the total unchanged. Heavy modpack months double Modded sign-up RAM for 60 days after each update. By then the many small costs had pushed `lon` to 17/40 bankrupt (from 10/40), so plan reference prices went up about 4% (bud 1.89, std 3.79, bed 2.43, mod 3.79, pre 6.22, net 3.14): `lon` 12/40 bankrupt, mean $7.1k; `dal` $20.2k (20 seeds). Idea 37 (single-core CPU) already holds: `st` is the single-thread score and Modded needs 90+, Premium 95+.
+- Peaks (`PEAK`, js/core/noisy.js): peak = max(1, 1.25 - 0.08 x (regions with 15%+ of a location's customers - 1)); stress = max(0, fill x peak - 1.15); TPS -25 per unit of stress, churn x(1 + 0.4 x stress). A full single-zone server: TPS 17.5, +4% churn. Seeded 20-run sweep: `dal` $21.3k, `lon` $7.0k with 4/20 bankrupt (before $20.2k, $7.1k, about 30% of 40).
+- Financing and IPO (`EQLOAN`, `IPO`, js/core/equity.js): 20% down, 80% over 36 months at 8% APR (annuity), only the cash part is written off at once for tax; IPO sells 15% at 12x trailing profit, once, from $200k a year, public holders do not count toward the 40% private cap. With financing forced on for the bot: `dal` $26.5k, `lon` $10.3k with 4/20 bankrupt (against $21.3k and $7.0k); final cash does not subtract loans still owed, so part of that is borrowed money.
+- Other games (`ter`, `val`, `rust` in `CATS`): w .04 / .03 / .03 on top of Minecraft's 1.01 (about +10% demand when all are on, 0 while off), reference prices $1.20 / $2.60 / $3.60 per GB. Bot with all three forced on (20 seeds): `dal` $20.0k, `lon` $10.4k with 4/20 bankrupt, against $18.1k and $9.5k off. Adding categories also changes how many random numbers the market drift uses, so seeded runs differ from before even with the games off.
+- VAT (`VAT`, js/core/finance.js): 7% NA, 21% EU, 18% SA, 10% AS/OC, 15% AF on the revenue of every region over $2,000 a month; collected into the balance, paid out every 3rd month up to the cash you have, 7.5% penalty on the rest. Profit is unchanged; the held cash is a float: the bot ends about $3k richer in cash only because it spends the float (no penalties in test runs). Prepay (`PREPAY`, js/core/billing.js): half of the annual-discount customers prepay a quarter (churn 0.8x) or a year (0.6x); cash arrives up front and at renewals, revenue is recognised monthly, a departing customer is refunded the unused months. Forced on at a 10% discount with a year ahead (20 seeds, half of the discount customers prepaying) the bot ends at `dal` $24.9k and `lon` $28.6k with no bankruptcies, against $21.7k and $12.5k, because it keeps the float, so read it as a growth lever, not extra profit. Trials: conversion = 8% + 3% per support tier + 4% per star over 4 (6-16%); a trial user costs $0.50, so a sign-up costs 0.50 / conversion. Affiliate: 25% x 3 months = 0.75 months of the fee per sign-up, boost +60%; replaces the flat YouTuber sponsorship.
+- Power (`COOL`, `GEN`, `OVER`, `FLAT`, `PPA`, `SPARES`, js/data/power.js): PUE of the day = typical PUE + 0.1 x min(1, lat/40) x season + (0.08 in the tropics, -0.06 beyond 50 degrees); a built server loses 4% CPU score and gains 10% power a year after year 2 (cap 1.4x); flat power bills 70% of the committed kW, overage 1.5x. All of these are neutral for a 730-day bot run (nothing ages past 2 years, metered billing is the default, and the only PUE change is the tropics +0.08 / cold -0.06 on the price per kWh).
+- Brand (`BRAND`, js/data/brand.js): target = 20 + days/10 (max 36) + 8 per marketing channel + customers/40 (max 25), eased 2% a day; sign-ups x(1 + 0.15% per point above 60), clamped 0.98-1.06; outages cost up to 25% less reputation. Viral complaint: reputation -8 in 7 days, sign-ups x0.85 for 30 days, 60-day cool-down, PR $3 a customer ($500-5,000). Closing rival: 5% a month, 30-70 customers, $15 each. Green premium +5% on business customers. Own buildings: 300 days x permit factor, overrun up to 20%. Seeded sweeps are noisy at 20 seeds (the standard error of `lon` is about $3k), so compare 40-seed runs.
+
+## Systems added after 0.12.0 (data in `js/data/*.js`, logic in `js/core/*.js`)
+Billing and pay-ahead, brand, segments, rivals, add-ons, VAT, income tax, investors, IPO, financing, credit, power contracts, seasonal PUE and ageing are described above. The rest:
+
+### Crew (`js/data/crew.js`, `js/core/crew.js`)
+| Item | Value |
+|---|---|
+| Rank (`RANKS`) | junior: 70% pay, 80% effect; senior: 150% pay, 130% effect |
+| Quits (`QUIT`) | 15% a year in support, 10% elsewhere; each 1% raise (`RAISES` 0/5/10%) cuts it 5%; bonus (`BONUS`): 25% of a month's payroll, odds halved for 3 months; offices cut it 10% / 20% |
+| Certificates (`CERTS`) | RHCE $2,500 (sysadmin), CCNA $1,500 (network engineer): +10% effect |
+| Night (`NIGHT`) | 1/3 of incidents start at night and last 1.5x unless a NOC operator, on-call (10% of each sysadmin's pay) or contractor cover is awake; follow the sun (2 regions, 2 sysadmins, 25% of sysadmin + network engineer pay) halves incidents |
+| Contractors (`JOBS`) | audit 12 h x $120 (+2 rep), cover 40 h x $70, fix-up 20 h x $80 |
+| Managed support (`MSP`) | $8 per customer up to 100, $6 up to 300, $4 beyond |
+| Offices (`OFFICES`) | coworking $600/mo (+1 rep), small office $2,500/mo (+2) |
+| Licences (`LICS`, per server/mo) | patch $5 (incidents -10%), hypervisor $12 (sysadmins +15%), Windows $25 (+6% sign-ups) |
+| Hiring | recruiting costs half a month, letting go a full month (`HIRE`); pay rises 3% a year (`WAGE_RISE`) |
+
+### Legal, security, owner time (`js/data/legal.js`)
+| Item | Value |
+|---|---|
+| Legal notices (`LEGAL`) | from 40 customers, chance `(customers - 40) / 3000` a month (max 25%); DMCA $2,000-10,000, GDPR $1,000-6,000; lawyer $500 / $1,500 / $3,000 a month pays 50 / 65 / 80% |
+| Audits (`AUDITS`, `AUDIT`) | SOC 2 $20,000 / 6 months / +2 rep; ISO 27001 $60,000 / 12 months / +3 rep; keep 20% of the price a year; incidents and breaches -35%; unlock School and Enterprise clients (+15% price) |
+| Security (`SEC`) | panel compromise 0.25% a day from 10 customers (-5 rep); 2FA $50/mo halves it; breach 0.5% a year, $50-200 per record, cyber cover pays half |
+| Owner time (`OWNER_TIME`) | 120 h a month + 6 per staff; each action costs hours (`ACT_HRS`); your first 150 customers take some hours (`own`); overwork costs up to -8 reputation, never blocks |
+| Alerts (`ALERTS`) | outage, DDoS knock-out, negative month-end cash can pause the game (off by default) |
+| Managers (`AGENT`) | Marketing manager $3,500/mo (stage 1), Procurement agent $3,000/mo (stage 2); every action is logged in the Team log (last 300) |
+
+### Hardware details (`js/data/hw2.js`, `js/core/hw2.js`)
+| Item | Value |
+|---|---|
+| Rack switch (`TOR`, 36 months) | 1G $1,500 (dies 0.04% a day, rack down that day), 10G $4,000 (0.02%), redundant 25G pair $8,000 (never) |
+| Generators (`GENSET`) | fuel and upkeep 1.5% of the plant a year; test $150; after 30 days untested, start failure +0.4% a day up to 30% |
+| Blade chassis (`CHASSIS 2U4N`) | 4 nodes in 2U ($975 chassis share per node, 0.5U each), faults x1.5 (`BLADE_FAIL`), shared PSUs |
+| RAID (`RAID`) | rebuild 24 h HDD, 6 h SATA / NVMe, 10 h gen5; 6% chance of losing the data during it |
+| Cold backups (`COLD`) | 35% of the price, restores cost 2 reputation |
+| ECC | faults halved, builder shows the fault-rate preview and the ECC price; storage tiers shown as $/TB |
+
+### Products and operations (`js/data/products2.js`, `js/core/rentals.js`, `js/core/hazards.js`)
+| Item | Value |
+|---|---|
+| Dedicated rental (`DED`, Colocation+) | price `12 + 1.2 x GB + 8 x storage tier (+15 at CPU score 90+)`; renter found at 10% a day x (0.4 + rep/100); leaves 0.17% a day |
+| VPS (`CATS.vps`) | 2-16 GB slices, $2.50 per GB, off by default, demand ignores Minecraft news |
+| Monitoring (`MONITOR`) | IPMI $20/mo (outages -20%), KVM + alerts $80 (-35%), full suite $200 (-50%) |
+| SLA stance (`S.slaMax`) | highest promise you accept: 99.9 / 99.95 / 99.99% or none; 99.99% is +22% price and credits 50% per outage; plain contracts credit 10% |
+| Disasters (`DISASTERS`, `DISASTER_K`) | daily chance = city `risk` x 0.03; blackout 12-36 h, flood 48-96 h (15% of own server value lost), quake 72-168 h (20%); equipment insurance pays 80% above $200; -8 reputation |
+| GPU hosting (`GPU`, `js/core/gpu.js`, Datacenter Operator) | node $96,000 (8 GPUs, 6.5 kW); revenue `8 x 720 h x rate x utilisation`; rate $1.40/GPU-h falling 15% a year (floor 40%); utilisation 40-85% around 62%; resale 50% minus 12 points a year (min 10%) |
+
+### Network (`js/data/traffic.js`, `js/data/netsec.js`, `js/core/traffic.js`, `js/core/netsec.js`, `js/core/latency.js`)
+| Item | Value |
+|---|---|
+| Fair use (`BW_GB`, `FAIR_*`) | 40 GB a month per GB of RAM; 1 in 10 servers uses 4x; cap 25-200 GB per GB of RAM, overage $0.005-0.05/GB; payers leave 25% faster (`OVER_CHURN`); off by default |
+| Own transit billing | 95th percentile of the last 30 days (daily swing +-20%); commit 40-100% of ports x1.1, burst at 1.6x |
+| Terms (`TERMS`) | 12 / 24 / 36 months: 5 / 12 / 20% off; leaving early costs `EXIT_FEE` of the discounted months left |
+| Peering (`PEER_*`) | needs ASN, IX port and 5+ peers (10 per hub): 20-40% of traffic off paid transit |
+| Traffic mix (`TRAFFIC_MIX`) | game 12%, map and mod downloads 38%, web and panel 15%, backups 35% (CDN absorbs 30% of web, 15% of downloads) |
+| Anycast (`ANY_*`) | 3+ locations with own prefixes: every attack split across them; $350/mo per site |
+| Latency (`latMs`) | ms = km / 100 + 10 from the region's centre; sign-up share 1 under 50 ms, then `exp(-(ms - 50) / 40)`, floor 0.08 |
+| RPKI (`RPKI`) | $0, 14 days, stops 85% of route leaks; needs your ASN |
+| BGP routers (`ROUTERS`) | edge 500k routes $0 (full table 1.05M +6% a year, crashes 2% a day for 1-3 h), core 1.2M $220/mo, carrier 4M $650/mo |
+| Abuse (`ABUSE`) | 0.03% a day per customer (budget 0.06%, VPS 0.09%, none on contracts); score fades 4% a day; abuse desk cuts the damage to 30% |
+| IPv6 adoption (`V6_ADOPT`) | 45% at start, +3 points a year, max 85%; scales the IPv6 reputation bonus |
+| Maintenance (`MAINT`) | 2 h window announced 3 days ahead; for 45 days 60% fewer change, firmware, leak and fabric incidents |
+
+### Events, modes, tools (`js/data/events2.js`, `js/data/hz2.js`, `js/core/mode.js`, `js/core/planner.js`)
+| Item | Value |
+|---|---|
+| Offers (`OFFER`) | first after day 120, then every 50-90 days; unanswered in 12 days = declined. Buyout: 2 years of profit, -40% customers, -10 rep; exclusive: 6 months upfront, sign-ups x0.85 for 180 days; sponsor: fee for +5 rep |
+| Regulation (`REGS`) | data localisation (30% sign-ups elsewhere, 360 days), power tax +20% (270), CPU export ban hardware +20% (270); every 150-300 days |
+| Supply (`SUPPLY`, `LEAD`) | port strike 45 days (+8% hardware), chip shortage 120 days (+25%); lead time 1-5 days local, 7-21 abroad; first purchase and stock are instant |
+| Pandemic (`PAND`) | first at day 300, then every 600-900 days: sign-ups x1.4 for 90 days, hardware +10% |
+| Ransom (`RANSOM`) | from 40 customers; demand $2,000-10,000 (half a month of sales); pay stops it 40% of the time |
+| Bad release (`GBUG`) | 5% of servers down a day; 70% fixed faster with a sysadmin; corrupted world (`WORLD`) 0.01% a day per customer, $8 of staff time with backups |
+| Modes (`MODES`) | easy: $5,000, churn x0.75, risk x0.8, score x0.7; hard: loans x1.5, risk x1.5, incidents x1.5, score x1.5 |
+| Scenarios (`SCENARIOS`) | garage $1,000; ex-employee $50,000 + one client; failing host $3,000, $25,000 debt, rep 15 |
+| Score (`SCORE`) | `profit of last 12 months / 50 + 8 x customers + up to 1,000 for uptime above 95%`, x the mode; local top 10 (`mchost-board`); sandbox ($5,000,000, no bankruptcy) is never ranked; seeds repeat market and events |
+| Planner | cost per GB spreads owned hardware over 36 months; refresh flags servers over 4 years old that would pay back in power within 36 months; "Match all" has a 10 s undo |

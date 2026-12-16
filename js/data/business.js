@@ -9,12 +9,17 @@ const STAGES = [
 
 // plan categories: what players buy. req(server) decides which hardware can host it.
 const CATS = {
-  bud: { name: 'Budget', ref: 1.75, w: .30, sizes: [1, 2, 3, 4], start: true, need: 'HDD, or CPU score under 75', req: s => grade(s) === 'bud' },
-  std: { name: 'Standard', ref: 3.5, w: .30, sizes: [2, 4, 6, 8], start: true, need: 'SSD + CPU score 75+, below Premium', req: s => grade(s) === 'std' },
-  bed: { name: 'Bedrock', ref: 2.25, w: .08, sizes: [1, 2, 4], need: 'Any hardware', req: () => true },
-  mod: { name: 'Modded', ref: 3.5, w: .15, sizes: [6, 8, 12, 16], need: 'SSD + CPU score 90+', req: s => STORAGE[s.sto].tier >= 1 && s.st >= 90 },
-  pre: { name: 'Premium', ref: 5.75, w: .12, sizes: [4, 6, 8, 12], need: 'NVMe + CPU score 95+', req: s => grade(s) === 'pre' },
-  net: { name: 'Networks', ref: 2.9, w: .06, sizes: [16, 24, 32, 48], need: 'NVMe server with 128 GB+', req: s => STORAGE[s.sto].tier >= 2 && s.ram >= 128 },
+  bud: { name: 'Budget', ref: 1.89, w: .30, sizes: [1, 2, 3, 4], start: true, need: 'HDD, or CPU score under 75', req: s => grade(s) === 'bud' },
+  std: { name: 'Standard', ref: 3.79, w: .30, sizes: [2, 4, 6, 8], start: true, need: 'SSD + CPU score 75+, below Premium', req: s => grade(s) === 'std' },
+  bed: { name: 'Bedrock', ref: 2.43, w: .08, sizes: [1, 2, 4], need: 'Any hardware', req: () => true },
+  mod: { name: 'Modded', ref: 3.79, w: .15, sizes: [6, 8, 12, 16], need: 'SSD + CPU score 90+', req: s => STORAGE[s.sto].tier >= 1 && s.st >= 90 },
+  pre: { name: 'Premium', ref: 6.22, w: .12, sizes: [4, 6, 8, 12], need: 'NVMe + CPU score 95+', req: s => grade(s) === 'pre' },
+  net: { name: 'Networks', ref: 3.14, w: .06, sizes: [16, 24, 32, 48], need: 'NVMe server with 128 GB+', req: s => STORAGE[s.sto].tier >= 2 && s.ram >= 128 },
+  // other games: smaller shares of the same demand, each with its own size and hardware profile
+  ter: { name: 'Terraria', ref: 1.2, w: .04, sizes: [1, 2, 3], need: 'Any hardware', req: () => true },
+  val: { name: 'Valheim', ref: 2.6, w: .03, sizes: [4, 6, 8], need: 'SSD + CPU score 80+', req: s => STORAGE[s.sto].tier >= 1 && s.st >= 80 },
+  vps: { name: 'VPS', ref: 2.5, w: .06, sizes: [2, 4, 8, 16], need: 'SSD + CPU score 70+ + 32 GB+', req: s => STORAGE[s.sto].tier >= 1 && s.st >= 70 && s.ram >= 32 }, // general-purpose, not tied to Minecraft news
+  rust: { name: 'Rust', ref: 3.6, w: .03, sizes: [16, 24, 32], need: 'NVMe + CPU score 90+ + 64 GB+', req: s => STORAGE[s.sto].tier >= 2 && s.st >= 90 && s.ram >= 64 },
 };
 
 // daily cancel chance = base × (their price / market)^elastic × tenure × (0.5 + (100 − rep)/100)
@@ -41,7 +46,6 @@ const MKT = {
   forum: { name: 'Forum ads', mo: 100, add: .3 },
   lists: { name: 'Server list bids', mo: 400, add: .6 },
   discord: { name: 'Discord partnerships', mo: 600, add: .8 },
-  youtube: { name: 'YouTuber sponsors', mo: 2500, add: 1.5 },
   search: { name: 'Search ads', mo: 6000, add: 2.5 },
 };
 
@@ -90,6 +94,8 @@ const INCIDENTS = {
   human: { name: 'botched maintenance', w: 15, h: [.5, 3], guard: 'staff' },
   fiber: { name: 'fiber cut outside the building', w: 10, h: [3, 12], guard: 'paths' },
   fire: { name: 'fire alarm and gas suppression', w: 5, h: [6, 24], guard: 'smoke' },
+  firmware: { name: 'forced firmware reboot window', w: 6, h: [.5, 1], guard: 'staff' },
+  leak: { name: 'BGP route leak by a neighbour', w: 4, h: [.5, 2], guard: 'staff' },
 };
 // core network per location: dual switches absorb most core switch failures. mo: per location
 const NETCORE = [
@@ -126,7 +132,56 @@ const PANELS = [
   { name: 'Commercial panel', perSrv: 5, up: 1000, sign: 1.2, rep: 3, desc: 'Polished panel with one-click modpacks.' },
 ];
 
+// card processor cut of revenue by stage (2.9% retail rate, negotiated down as you grow; Reseller: the upstream bills for you) and employer payroll taxes on top of salaries
+const FEES = { card: [0, .029, .022, .016, .016], payroll: .12 };
+// demand follows the school year: +-12% over 360 days, peaking in mid-summer (day 195), average 1
+const SEASON = .12, seasonal = d => 1 + SEASON * Math.sin(2 * Math.PI * ((d - 1) % 360 - 105) / 360);
+// owned servers resell for 55% of the price at first, minus 10 points a year, never under 10% (new servers lose about 30% in the first year, then a bit less each year)
+const RESALE = { start: .55, year: .1, floor: .1 };
+// carrier hotels bill a cross-connect for every carrier you pay there ($/mo)
+const CROSSCONNECT = 150;
+// equipment insurance (Colocation+): premium per month as a share of what your owned servers cost, pays `cover` of a repair above the deductible.
+// 1%/yr is about what repairs cost on average (8% fault rate x ~$450 a fault), so it evens out the bad years rather than making money
+const INSURANCE = { rate: .01 / 12, cover: .8, deductible: 200, stage: 2 };
+// corporate tax by head-office region (US federal 21%, EU 22-25%, Australia 25%, Brazil about 30%), half rate on the first `small` dollars of a year's taxable profit
+const TAX = { rate: { NA: .21, EU: .22, AS: .20, OC: .25, SA: .30, AF: .25 }, small: 50000, relief: .5 };
+// support desk: each customer files this many tickets a month; you answer the first 150 customers' yourself and each agent covers 500 more
+const TICKETS = { perCust: .15, own: 150, perAgent: 500, churn: .4 };
+// regional pricing: your plan price times a per-region factor (S.reg, default 100%), in steps of REGION_PRICE.step
+const REGION_PRICE = { min: .5, max: 1.5, step: .05 };
+// oversubscription (S.oversell, Business > Services): sell up to this multiple of a server's RAM. A server filled past 100% lags: its customers cancel
+// (1 + churn x overshoot) times as often, and the share of all RAM sold beyond what you own costs rep points.
+// a new customer may ask for their money back in the first `days` days: `daily` chance, more when reputation is low or the server is overloaded; the refund is the first month's fee
+const BANK_FEE = 30; // business account, $/mo
+const CASH = { above: 50000, apr: .035 }; // savings interest on cash above `above`
+const OWNER = { max: 15000, step: 1000, fair: 3000, profit: 100000, penalty: .1 }; // owner draw; a year over `profit` with a draw under `fair` a month pays `penalty` more tax
+const HIRE = { hire: .5, fire: 1 }; // months of pay to recruit / to let someone go
+const PROMO = { days: 30, cool: 90, boost: 1.4, off: .3, churn: 1.5 }; // launch discount: +40% sign-ups for 30 days, 30% off month one, 1.5x churn, then a 90-day wait
+const VAT = { rate: { NA: .07, EU: .21, SA: .18, AS: .10, OC: .10, AF: .15 }, every: 3, penalty: .075 }; // sales tax / VAT passes through: collected from customers, paid to the tax office every 3 months, 7.5% penalty on what you can't pay
+const PREPAY = { q: .8, take: .5 }; // annual-discount customers who prepay a quarter leave 0.8x as often (a year: ANNUAL.churn)
+const ANNUAL = { max: .15, take: 4, maxTake: .6, churn: .6 }; // annual billing: share of new customers = 4 x discount (max 60%), they churn 0.6x
+const PAY = { late: .05, bad: .005, recover: .5, fee: .2 }; // contract clients: share a month late, share that never pay, what collections recovers and keeps
+const CB = { rate: .005, fee: 15, filter: 99, filterCut: .5, thin: 1.5 }; // chargebacks: share of customers a month, fee each, fraud filter price and effect, factor with too little support
+const CYBER = { rate: .005, min: 50, max: 1500, cut: .5 }; // cyber cover: share of revenue, limits, share of a data-loss event you still bear
+const INFLATION = { yr: .025, lag: 180 }; // power and rent rise 2.5% a year; the market's plan prices follow 180 days later
+const WAGE_REG = { NA: 1, EU: .95, OC: 1.05, AS: .6, SA: .5, AF: .45 }; // pay level by the region of your first location
+const WAGE_RISE = .03; // yearly pay rise for every staff member (inflation)
+const REFUND = { days: 7, daily: .002 };
+const OVERSELL ={ max: 1.3, step: .05, churn: 4, rep: 50 };
+const BANKRUPT = -2500; // the bank closes the account below this balance
+// new owned servers have a 3-year parts warranty; a repair at a rented colo needs remote hands ($/visit x space index) unless a sysadmin goes
+const WARRANTY_DAYS = 1080, REMOTE_HANDS = 100;
 const LOAN_RATE = .008; // monthly interest (~10% APR)
+const EQUITY = { stage: 2, step: .05, max: .4, mult: 2, buyback: 1.5 }; // investors: from Colocation, 5% steps up to 40% of profit, priced at 2x yearly revenue, bought out at 1.5x what they paid
+const EXIT = { stage: 4, mult: 8 }; // sale of the company at the top stage: 8x the last 12 months' profit
+const TAXFILE = { above: 2000, fee: 25 }; // sales tax / VAT filing: $/mo for every region whose customers pay you more than this a month
+const FX = { step: .04, pull: .03, min: .75, max: 1.3 }; // currency: monthly move up to 4%, pulled 3% back toward the dollar
+const NOISY = { fill: .85, chance: .004, days: 7, churn: 1.5, tps: 6 }; // noisy neighbour: servers 85% full or more, 0.4% a day, lasts a week, customers there leave 1.5x as often, TPS -6
+const WIRE = { min: 25, max: 45 }; // bank wire fee on hardware imports and IPv4 purchases
+const PEAK = { base: 1.25, per: .08, share: .15, lag: 1.15, churn: .4 }; // evening peak: 1.25x average in one time zone, 0.08 less per extra region with 15%+ of a location's customers; stress above 1.15x RAM; customers leave (1 + 0.4 x stress) as often
+const EQLOAN = { share: .8, apr: .08, months: 36 }; // equipment financing: 80% of a built server over 36 months at 8% a year
+const IPO = { pct: .15, mult: 12, min: 200000 }; // going public: 15% of the company at 12x the year's profit, from $200,000 of profit
+const LINE = { rate: .013, limit: .5, keep: 10000 }; // credit line: monthly interest (~17% APR), share of the loan limit, cash kept before it repays itself
 const LOAN_LIMIT = [5000, 50000, 500000, 3000000, 10000000]; // by stage
 
 const HOST_SUFFIX = ['Host', 'Nodes', 'Servers', 'Cloud', 'Hosting', 'Racks'];

@@ -14,7 +14,7 @@ addLang('es', 'Español', {
     'Announce it at a location with BGP: "Announce..." in Your IPv4 blocks.': 'Anúncialo en una ubicación con BGP: "Anunciar..." en Tus bloques IPv4.',
     'Registries and AS number': 'Registros y número AS', 'Lease IPv4': 'Arrendar IPv4', 'Buy IPv4': 'Comprar IPv4',
     'Blocklisted ranges are cheaper but cost reputation while you use them, until a delisting request works.': 'Los rangos en listas negras son más baratos pero cuestan reputación mientras los usas, hasta que funcione una petición de retirada.',
-    'IP addresses': 'Direcciones IP', 'IP registries': 'Registros IP', 'IP add-ons': 'Extras de IP', 'IPv4 by location': 'IPv4 por ubicación',
+    'IP addresses': 'Direcciones IP', 'IP registries': 'Registros IP', 'Payment fees': 'Comisiones de cobro', 'Cross-connects': 'Interconexiones', 'Payroll taxes': 'Cargas sociales', 'Bank fees': 'Comisiones bancarias', 'Equipment loans': 'Préstamos de equipos', 'Tax compliance': 'Gestoría fiscal', 'Chargebacks': 'Contracargos', 'Cyber cover': 'Ciberseguro', 'Corporate tax': 'Impuesto de sociedades', 'Owner draw': 'Sueldo del propietario', 'IP add-ons': 'Extras de IP', 'IPv4 by location': 'IPv4 por ubicación',
     'Usable': 'Utilizables', 'Used': 'Usadas', 'Free': 'Libres', 'Selected': 'Seleccionada', 'Manage': 'Gestionar',
     'IPv4 used': 'IPv4 usadas', 'IPv4 usable': 'IPv4 utilizables', 'Ready:': 'Listo:', 'Not ready:': 'No listo:',
     'your own and leased blocks can be announced here': 'aquí puedes anunciar tus bloques propios y arrendados',

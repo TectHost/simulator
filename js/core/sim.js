@@ -1,5 +1,5 @@
 // The simulation: customer demand, placement, daily accrual, monthly settlement, incidents and reputation.
-const catRate = k => S.plans[k].on ? CATS[k].w * S.market.cat[k].d * clamp((marketPrice(k) / S.plans[k].price) ** 2, .15, 3) : 0;
+const catRate = k => S.plans[k].on ? CATS[k].w * S.market.cat[k].d * (k === 'mod' && S.extras?.mods?.on ? 1.1 : 1) * clamp((marketPrice(k) / S.plans[k].price) ** 2, .15, 3) : 0;
 // marketing builds up over MKT_RAMP days (S.mkt[k] = day started; true in older saves: already running) and the channels overlap,
 // so the more you run, the less each one adds (same people see every ad)
 const mktRamp = k => S.mkt[k] === true ? 1 : clamp((day() - S.mkt[k]) / MKT_RAMP, 0, 1);
@@ -11,15 +11,15 @@ const presence = () => S.stage === 0 ? MARKETPLACE : webMult() * (S.domain ? 1 :
 // arrivals per hour, before latency filtering
 function demand() {
   return 0.2 * presence() * mktMult() * (0.4 + S.rep / 100) * (1 + S.stage * STAGE_TRUST)
-    * PANELS[S.panel].sign * (1 + S.staff.sales * .1) * sum(Object.keys(CATS), catRate);
+    * PANELS[S.panel].sign * (1 + staffEff('sales') * .1) * crewSign() * seasonal(day()) * promoBoost() * exclMult() * pandMult() * sum(Object.keys(CATS), catRate);
 }
 
 function signChance(reg, l) {
   const c = city(l.city);
-  let r = Math.max(reach(reg, c.reg), c.bridge?.[reg] ?? 0);
+  let r = Math.max(reachTo(reg, c), c.bridge?.[reg] ?? 0); // js/core/latency.js
   if (reg !== c.reg) r += CARRIERS.subsea.reach * Math.min(l.tr.subsea || 0, 2);
-  for (const k of cablesAt(l)) r = Math.max(r, reach(reg, city(cablePeer(k, l).city).reg) * CABLE.reach);
-  return Math.min(1, r * FAC[l.fac].sign * (c.sign ?? 1));
+  for (const k of cablesAt(l)) r = Math.max(r, reachTo(reg, city(cablePeer(k, l).city)) * CABLE.reach);
+  return Math.min(1, r * FAC[l.fac].sign * (c.sign ?? 1) * regLocal(reg, c)); // js/core/events2.js
 }
 const bestChance = reg => Math.max(0, ...S.locs.map(l => signChance(reg, l)));
 const coverage = () => sum(Object.entries(REGIONS), ([r, [, w]]) => w * bestChance(r));
@@ -33,23 +33,25 @@ function pickWeighted(entries) { // [[key, weight]]
 function newCustomer() {
   const cats = Object.keys(CATS).map(k => [k, catRate(k)]).filter(e => e[1] > 0);
   if (!S.locs.length || !cats.length) return;
-  const cat = pickWeighted(cats), reg = pickWeighted(Object.entries(REGIONS).map(([r, [, w]]) => [r, w]));
-  const ram = pick(CATS[cat].sizes), name = `${pick(N1)}${pick(N2)} ${pick(N3)}`;
+  const cat = pickWeighted(cats), reg = pickWeighted(Object.entries(REGIONS).map(([r, [, w]]) => [r, w * clamp(regMult(r) ** -2, .15, 3)])); // a cheaper region draws more of the sign-ups, a dearer one fewer
+  const ram = modRam(cat, pick(CATS[cat].sizes)), name = `${pick(N1)}${pick(N2)} ${pick(N3)}`;
   if (Math.random() > bestChance(reg)) { S.far++; return; } // too much latency, went to a competitor
-  const ipf = ipFreeBy(), ok = s => intake(s) && s.ram - s.used >= ram && fits(s, cat) && ipRoom(s, cat, ipf); // own hardware needs IPv4 (js/core/ips.js)
-  const room = S.locs.map(l => [l, signChance(reg, l), sum(S.servers.filter(s => s.loc === l.id && ok(s)), s => s.ram - s.used)]).filter(e => e[2] > 0);
+  const ipf = ipFreeBy(), ok = s => intake(s) && freeRam(s) >= ram && fits(s, cat) && ipRoom(s, cat, ipf); // own hardware needs IPv4 (js/core/ips.js)
+  const room = S.locs.map(l => [l, signChance(reg, l), sum(S.servers.filter(s => s.loc === l.id && ok(s)), freeRam)]).filter(e => e[2] > 0);
   // locations about as close as the best one share the customer by free room, so equally good sites fill together
   const best = Math.max(0, ...room.map(e => e[1])), near = room.filter(e => e[1] >= best * .9);
   if (near.length) {
     const l = pickWeighted(near.map(e => [e[0], e[2]])), srv = S.servers.find(s => s.loc === l.id && ok(s));
     srv.used += ram;
     netAlert(l);
-    S.customers.push({ id: S.nid++, name, cat, ram, reg, price: S.plans[cat].price, sid: srv.id, loc: l.id, since: day(), ...ipTake(srv, cat, ipf) });
+    S.customers.push({ id: S.nid++, name, cat, ram, reg, price: priceFor(cat, reg), sid: srv.id, loc: l.id, since: day(), ...ipTake(srv, cat, ipf) });
+    (S.coh ??= {})[month()] = (S.coh[month()] || 0) + ram; // GB signed this month, for the retention table
+    onSignup(S.customers[S.customers.length - 1]); // js/core/billing.js
     log(`<span class="good">New ${CATS[cat].name}:</span> ${name} from ${REGIONS[reg][0]} (${ram} GB in ${city(l.city).name})`);
     return;
   }
   S.lost++;
-  const why = S.servers.some(s => intake(s) && s.ram - s.used >= ram && fits(s, cat)) ? 'no free IPv4 on your own servers' : S.servers.some(s => fits(s, cat)) ? 'no free capacity' : `no hardware for ${CATS[cat].name} (${CATS[cat].need})`;
+  const why = S.servers.some(s => intake(s) && freeRam(s) >= ram && fits(s, cat)) ? 'no free IPv4 on your own servers' : S.servers.some(s => fits(s, cat)) ? 'no free capacity' : `no hardware for ${CATS[cat].name} (${CATS[cat].need})`;
   log(`<span class="bad">Lost sale:</span> ${name} wanted ${ram} GB ${CATS[cat].name}: ${why}.`);
   toast(`Lost sale: <b>${name}</b>, ${why}`, true);
 }
@@ -57,9 +59,9 @@ function newCustomer() {
 // ---- churn ----
 const tenureMult = c => { const d = day() - c.since; return d < MONTH ? CHURN.fresh : d > 6 * MONTH ? CHURN.loyal : 1; };
 const repMult = () => .5 + (100 - S.rep) / 100;
-const churnChance = c => CHURN.base * (c.price / marketPrice(c.cat)) ** CHURN.elastic * tenureMult(c) * repMult();
+const churnChance = c => CHURN.base * (c.price / marketPrice(c.cat)) ** CHURN.elastic * tenureMult(c) * repMult() * churnMod(c) * modeOf().churn;
 // chance a customer leaves when their bill moves to now (the plan's current price)
-const hikeChance = (c, now = S.plans[c.cat].price) => now <= c.price ? 0
+const hikeChance = (c, now = custPrice(c)) => now <= c.price ? 0
   : Math.min(1, Math.min(HIKE.max, (now / c.price - 1) * HIKE.rise + Math.max(0, now / marketPrice(c.cat) - 1) * HIKE.over) * tenureMult(c) * repMult());
 
 // month end: plan price changes reach existing customers (contracts keep their price); a rise makes some leave
@@ -67,7 +69,7 @@ function reprice() {
   let moved = 0;
   const left = [];
   S.customers = S.customers.filter(c => {
-    const now = S.plans[c.cat].price;
+    const now = custPrice(c);
     if (c.contract || c.price === now) return true;
     if (Math.random() < hikeChance(c, now)) { removeCustomer(c); left.push(c.name); return false; }
     c.price = now; moved++;
@@ -90,7 +92,7 @@ function moveCustomer(c, to, ram = c.ram) {
 // that meet the plan, same location first (contracts must stay there), then the location that reaches the client's region best;
 // biggest clients first. A game server moves whole; contract RAM may be split over several servers. why.c: the client that didn't fit
 function migrationPlan(s, why = {}) {
-  const free = new Map(S.servers.filter(x => x !== s && intake(x)).map(x => [x, x.ram - x.used])), moves = [];
+  const free = new Map(S.servers.filter(x => x !== s && intake(x)).map(x => [x, freeRam(x)])), moves = [];
   for (const c of S.customers.filter(c => c.sid === s.id).sort((a, b) => b.ram - a.ram)) {
     const ok = [...free.keys()].filter(x => free.get(x) > 0 && fits(x, c.cat) && (x.loc === s.loc || !c.contract))
       .sort((a, b) => (b.loc === s.loc) - (a.loc === s.loc) || signChance(c.reg, loc(b.loc)) - signChance(c.reg, loc(a.loc)));
@@ -114,11 +116,12 @@ const stuckText = (s, { c, gap }) => `<b>${c.name}</b> needs ${c.ram} GB on a ${
 function removeCustomer(c) {
   const s = S.servers.find(x => x.id === c.sid);
   if (s) s.used -= c.ram;
+  if (c.pre) S.money -= c.pre * c.ram * c.price; // unused prepaid months go back
 }
 
 // sysadmins and backups soften incidents
 function hitRep(n, msg) {
-  n = Math.ceil(n * (1 - BACKUPS[S.backups].cut) * (1 - .1 * S.staff.sysadmin));
+  n = Math.ceil(n * (1 - BACKUPS[S.backups].cut) * (1 - .1 * staffEff('sysadmin')) * (1 - brandCushion()));
   S.rep = Math.max(0, S.rep - n);
   log(`<span class="bad">${msg}</span> Reputation -${n}.`);
   toast(`${msg} Rep -${n}`, true);
@@ -153,7 +156,7 @@ function netAlert(l) {
 const ddosCap = l => DDOS[l.ddos].gbps + sum(Object.entries(l.tr), ([k, n]) => (CARRIERS[k].scrub || 0) * n);
 
 // protection absorbs up to its tier's Gbps; the rest must fit in spare transit (plus cable spare) or the location goes down
-function ddosAttack(l, gbps) {
+function ddosAttack(l, gbps) { gbps = bwSpike(l, anyShare(l, gbps)); // js/core/traffic.js
   const c = city(l.city), left = gbps - ddosCap(l), spare = Math.max(0, bwCap(l) - bwUsed(l)) + cableSpare(l), size = `${gbps.toFixed(1)} Gbps`;
   if (left <= 0) return bump('absorbed'), log(`${c.name}: ${size} DDoS attack absorbed by your filtering.`);
   if (left <= spare) return hitRep(1, `${c.name}: ${size} DDoS attack, ${left.toFixed(1)} Gbps got past your filters into spare transit. Some lag.`);
@@ -164,13 +167,15 @@ function ddosAttack(l, gbps) {
 }
 
 function daily() {
-  cableTick();
-  tsDaily(); // js/core/transit.js
-  S.ledger.rev += monthlyRev() / MONTH;
+  const overBy = Object.fromEntries(S.servers.map(s => [s.id, Math.max(0, s.used / s.ram - 1)])); // how far past full each server is
+  cableTick(); noisyDaily(); extraDaily(); trafficDaily(); dedDaily(); disasterDaily(); gpuDaily(); // js/core/noisy.js, brand.js, rentals.js, hazards.js
+  tsDaily(); ev2Daily(); // js/core/transit.js, events2.js (offers, regulation, supply chain, lead times, netsec.js)
+  sandboxDaily(); S.ledger.rev += monthlyRev() / MONTH;
   S.ledger.cost += monthlyCosts() / MONTH;
   S.customers = S.customers.filter(c => {
     if (c.contract) return true; // contract clients leave only when the contract ends
-    if (Math.random() >= churnChance(c)) return true;
+    if (refunds(c, overBy[c.sid] || 0)) return false; // js/core/tax.js
+    if (Math.random() >= churnChance(c) * (1 + OVERSELL.churn * (overBy[c.sid] || 0))) return true;
     removeCustomer(c);
     log(`<span class="bad">Cancelled:</span> ${c.name}`);
     return false;
@@ -180,7 +185,7 @@ function daily() {
     incidents(l); // js/core/outages.js
     netAlert(l);
   }
-  hwDaily();
+  hwDaily(); riskDaily(); // js/core/owner.js
   ipDaily(); // js/core/ips.js
   webDaily(); // js/core/web.js
   usedRefresh();
@@ -202,35 +207,38 @@ function daily() {
 
 // the month's revenue and costs hit the bank account at once
 function monthEnd() {
+  monthIncome(); // js/core/billing.js
   const { rev, cost } = S.ledger, profit = rev - cost;
   S.money += profit;
   pop(profit);
   toast(`Payday: <b>${profit >= 0 ? '+' : ''}${money(profit)}</b> paid into your balance`, profit >= 0 ? 'coin' : 'bad');
   S.history.unshift({ month: month(), rev, cost, customers: S.customers.length });
-  S.history.length = Math.min(S.history.length, 24);
+  S.history.length = Math.min(S.history.length, 24); trackPeak(rev); // js/core/sandbox.js, js/ui/share.js
   S.ledger = { rev: 0, cost: 0 };
-  reprice();
-  driftMarket();
+  taxMonth(); // js/core/tax.js
+  lineMonth(); // js/core/finance.js
+  reprice(); crewMonth(); // js/core/crew.js
+  driftMarket(); modeMonth(); // js/core/mode.js
   mail('Bank', `Statement for month ${month()}: ${profit >= 0 ? '+' : ''}${money(profit)}`,
     `Revenue: ${money(rev)}
 Costs: ${money(cost)}
-Profit: ${money(profit)}
+Profit: ${money(profit)}${statementExtra(rev, cost, S.money)}
 
 New balance: ${money(S.money)}` +
     (S.money < 0 ? `
 
-Your account is overdrawn. Below ${money(-2500)} we will close it.` : ''), null, 'bank');
-  if (S.money < -2500) { S.over = true; speed = 0; log('<span class="bad">Bankrupt.</span> The bank closed your account.'); }
+Your account is overdrawn. Below ${money(BANKRUPT)} we will close it.` : ''), null, 'bank');
+  if (S.money < BANKRUPT && !S.sandbox) { S.over = true; speed = 0; log('<span class="bad">Bankrupt.</span> The bank closed your account.'); }
 }
 
 // players judge DDoS protection where their own server runs
 const ddosRep = () => S.customers.length ? sum(S.customers, c => DDOS[loc(c.loc).ddos].rep) / S.customers.length : 0;
 
 function repTarget() {
-  const load = S.customers.length / (S.staff.support * 500 + 150);
+  const load = S.customers.length / supportCap();
   const q = S.locs.length ? sum(S.locs, quality) / S.locs.length : 0;
-  return clamp(40 + Math.min(25, S.staff.support * 5) - clamp((load - 1) * 10, 0, 25) + ddosRep()
-    + BACKUPS[S.backups].rep + (S.stage === 0 ? 3 : webRep()) + PANELS[S.panel].rep + q + ipRep(), 0, 100);
+  return clamp(40 - OVERSELL.rep * overload() + Math.min(25, crewAgents() * 5) - clamp((load - 1) * 10, 0, 25) + ddosRep()
+    + BACKUPS[S.backups].rep + (S.stage === 0 ? 3 : webRep()) + PANELS[S.panel].rep + q + ipRep() + crewRep() + riskRep(), 0, 100);
 }
 
 function tick() {

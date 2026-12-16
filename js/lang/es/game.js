@@ -4,11 +4,12 @@ addLang('es', 'Español', {
   exact: {
     'power failure': 'fallo eléctrico', 'cooling failure': 'fallo de refrigeración', 'core switch failure': 'fallo del switch troncal',
     'botched maintenance': 'mantenimiento chapucero', 'fiber cut outside the building': 'corte de fibra fuera del edificio',
-    'fire alarm and gas suppression': 'disparo de alarma y extinción por gas',
+    'fire alarm and gas suppression': 'disparo de alarma y extinción por gas', 'forced firmware reboot window': 'ventana de reinicio forzado por firmware', 'BGP route leak by a neighbour': 'fuga de rutas BGP de un vecino',
     'Customers lag until it is back: add a carrier with room for its traffic.': 'Los clientes tendrán lag hasta que vuelva: añade un operador con hueco para su tráfico.',
     'The rest of your transit carries it.': 'El resto de tu tránsito lo absorbe.', 'The rest of your transit barely carries it: add another carrier.': 'El resto de tu tránsito apenas lo absorbe: añade otro operador.',
     "Customers can't connect until it is back: add a second carrier.": 'Los clientes no pueden conectarse hasta que vuelva: añade un segundo operador.',
     'Company founded. Pick a city on the map!': 'Empresa fundada. ¡Elige una ciudad en el mapa!', 'Unnamed Hosting': 'Hosting sin nombre',
+    'Refund:': 'Reembolso:',
     'Cancelled:': 'Bajas:', 'no free capacity': 'sin capacidad libre', ', no free capacity': ', sin capacidad libre', 'Lost sale:': 'Venta perdida:',
     'customers left over your price rise': 'clientes se fueron por tu subida de precios', 'Payday:': 'Día de pago:', 'paid into your balance': 'sumado a tu saldo',
     'Bankrupt.': 'En quiebra.', 'The bank closed your account.': 'El banco ha cerrado tu cuenta.', 'Open a location first': 'Primero abre una ubicación',
@@ -27,11 +28,17 @@ addLang('es', 'Español', {
     'Welcome to BlockHost': 'Bienvenido a BlockHost',
   },
   pat: {
+    'Hardware written off: {}': 'Hardware amortizado: {0}',
+    'Corporate tax, year {#}': 'Impuesto de sociedades, año {0}', 'Profit for the year: {}': 'Beneficio del año: {0}', 'Losses carried forward: {}': 'Pérdidas compensadas: {0}', 'Taxable: {}': 'Base imponible: {0}',
+    'Tax at {#}% (half rate on the first {}): {}': 'Impuesto al {0}% (mitad de tipo en los primeros {1}): {2}', 'Loss carried to next year: {}': 'Pérdida que pasa al año siguiente: {0}',
+    'Paid {} corporate tax.': 'Pagado {0} de impuesto de sociedades.', 'Paid {} corporate tax, {} still due next payday.': 'Pagado {0} de impuesto de sociedades, quedan {1} para el próximo cobro.',
+    'Corporate tax at the end of month {#}: about': 'Impuesto de sociedades al final del mes {0}: unos', '· {} still unpaid': '· {0} sin pagar', '· {} loss carried.': '· {0} de pérdida arrastrada.',
     // emails (line by line)
     'Hi {} team,': 'Hola, equipo de {0}:', "We're {}, {}. We're looking for a new host and would like:": 'Somos {0}, {1}. Buscamos un nuevo proveedor y nos gustaría:',
     '- {} GB of {} servers ({})': '- {0} GB de servidores {1} ({2})', '- hosted {}': '- alojados {0}', 'in {}': 'en {0}', 'somewhere in {}': 'en algún lugar de {0}',
     '- {} Gbps of dedicated bandwidth on top of normal traffic': '- {0} Gbps de ancho de banda dedicado además del tráfico normal',
     '- at least {} DDoS protection at that location': '- al menos protección DDoS {0} en esa ubicación',
+    '- at least {#}% uptime at that location over the last year, with a {#}% credit for every outage (the price includes a {#}% premium)': '- al menos un {0}% de disponibilidad en esa ubicación durante el último año, con un {1}% de abono por cada caída (el precio incluye un {2}% de recargo)',
     'We can pay ${}/GB per month ({}/mo) on a {}-month contract. Please answer by day {}.': 'Podemos pagar ${0}/GB al mes ({1}/mes) con un contrato de {2} meses. Por favor, responded antes del día {3}.',
     'Hosting request: {} GB {} {}': 'Solicitud de hosting: {0} GB {1} {2}', 'Re: {}': 'Re: {0}',
     'OK, you drive a hard bargain. We can do ${}/GB ({}/mo). The offer in the first email is updated. {}': 'Vale, negociáis duro. Podemos llegar a ${0}/GB ({1}/mes). La oferta del primer correo queda actualizada. {2}',
@@ -43,7 +50,7 @@ addLang('es', 'Español', {
     "Welcome aboard, {}. Pick a city on the Map and open a location, then rent reseller slices of our nodes in Servers. Bigger clients will email you here with requests: check their requirements before you accept. Market news shows up in the News tab. Your money is settled at the end of every {}-day month. Good luck!":
       'Bienvenidos, {0}. Elegid una ciudad en el Mapa y abrid una ubicación; luego alquilad porciones de nuestros nodos en Servidores. Los clientes grandes os escribirán aquí con sus peticiones: revisad los requisitos antes de aceptar. Las noticias del mercado salen en la pestaña Noticias. El dinero se liquida al final de cada mes de {1} días. ¡Suerte!',
     // bank statement (line by line)
-    'Statement for month {}: {}': 'Extracto del mes {0}: {1}', 'Revenue: {}': 'Ingresos: {0}', 'Costs: {}': 'Costes: {0}', 'Profit: {}': 'Beneficio: {0}', 'New balance: {}': 'Saldo nuevo: {0}',
+    'Statement for month {}: {}': 'Extracto del mes {0}: {1}', 'Net margin: {}': 'Margen neto: {0}', 'EBITDA: {}': 'EBITDA: {0}', 'Cash runway: {} months at this loss': 'Caja para {0} meses con esta pérdida', 'Revenue: {}': 'Ingresos: {0}', 'Costs: {}': 'Costes: {0}', 'Profit: {}': 'Beneficio: {0}', 'New balance: {}': 'Saldo nuevo: {0}',
     'Your account is overdrawn. Below {} we will close it.': 'Tu cuenta está en descubierto. Por debajo de {0} la cerraremos.',
     // customers and sales
     'New {}:': 'Nuevo {0}:', '{} from {} ({} GB in {})': '{0} desde {1} ({2} GB en {3})', '· {} GB · {}': '· {0} GB · {1}',
@@ -69,7 +76,12 @@ addLang('es', 'Español', {
     'Choose location': 'Elegir ubicación', 'Choose a location': 'Elige una ubicación', 'Recommended': 'Recomendada', 'Free GB': 'GB libres', 'Bandwidth (needs {} Gbps spare)': 'Ancho de banda (necesita {0} Gbps libres)', '{} / {} Gbps used': '{0} / {1} Gbps en uso', 'Select': 'Elegir',
     'Green: meets the request. Only locations that meet every row can be selected.': 'Verde: cumple lo pedido. Solo se pueden elegir ubicaciones que cumplan todas las filas.',
     'Location: {}': 'Ubicación: {0}', 'Location in {}': 'Ubicación en {0}', '{} GB free on {} servers ({}): you have {} GB': '{0} GB libres en servidores {1} ({2}): tienes {3} GB',
-    '{} Gbps of spare bandwidth: you have {}': '{0} Gbps de ancho de banda sobrante: tienes {1}', '{} or better': '{0} o superior',
+    '{#}% uptime over the last year: you have {#}%': '{0}% de disponibilidad en el último año: tienes {1}%',
+    '{} Gbps of spare bandwidth: you have {}':'{0} Gbps de ancho de banda sobrante: tienes {1}', '{} or better': '{0} o superior',
+    '{} asked for their money back,': '{0} pidió que le devolvieran el dinero,',
+    'Noisy neighbour:': 'Vecino ruidoso:', '{} is hogging the CPU on {}': '{0} se está comiendo la CPU en {1}', 'TPS {#}': 'TPS {0}', 'TPS {#} · {} is hogging the CPU': 'TPS {0} · {1} se come la CPU', 'Moved {} to {}.': 'Movido {0} a {1}.', 'No server with {#} GB free': 'Ningún servidor con {0} GB libres', 'to move {} to.': 'para mover a {0}.',
+    'Collections recovered {} from {}.': 'Cobro de deudas recuperó {0} de {1}.',
+    'We have not received the payment of {} for this month and are not answering. You can send it to collections in Finance.': 'No hemos recibido el pago de {0} de este mes y no contestan. Puedes enviarlo a cobro de deudas en Finanzas.',
     '{}, {} GB for {} months.': '{0}, {1} GB durante {2} meses.', '· {}/mo': '· {0}/mes',
     // actions
     'Added {} in {}.': '{0} añadido en {1}.', 'Opened {} in {}.': '{0} abierto en {1}.', 'Closed {}.': '{0} cerrado.', '{}: added {} Gbps of {}.': '{0}: añadidos {1} Gbps de {2}.',

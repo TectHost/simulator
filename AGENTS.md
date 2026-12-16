@@ -8,6 +8,8 @@ It is a static site served by GitHub Pages: HTML, CSS and plain JavaScript, with
 |---|---|
 | Play locally | open `index.html` in a browser (works from `file://`) |
 | Balance check + smoke test | `node tools/simulate.js [days] [startCity]`, e.g. `node tools/simulate.js 730 dal` |
+| Repeatable run | `node tools/simulate.js 730 lon 7` (the last argument is a seed: the same seed plays the same game) |
+| Balance sweep | `node tools/balance.js [days] [seeds] [city ...]`, e.g. `node tools/balance.js 730 20 dal lon` (city `all` sweeps every start city at day 365 and 730): mean, median, min, max and bankruptcies over seeds 1..N. Run it before and after a change and compare |
 | Unit tests | `node --test tests/*.test.js` |
 | Syntax check one file | `node --check js/core/sim.js` |
 | Translation coverage | `node tools/i18n-check.js [lang] [days] [startCity]`, e.g. `node tools/i18n-check.js es 730 dal` |
@@ -20,14 +22,20 @@ Run it after any change to `js/`. `tools/i18n-check.js` plays the same bot (`too
 ```
 index.html          page shell, script order (the nav is drawn by js/ui/nav.js)
 assets/             icons and any other art
-css/                base, layout, map, effects, site  (see DESIGN.md)
-js/data/            pure data tables: world, facilities, hardware, business, market (events), clients (deal templates)
-js/core/            util, state (save + money math), market (events, drift), sim (tick/daily/monthEnd), mail (inbox, contracts), actions, repair (faults, BidBay)
-js/ui/              audio (music + sfx), fx (header, counter, toasts), modal, map (pixel map + city drawer), cables (lay cables on the map),
-                    views (one function per tab), servers (Servers tab + builder), used (BidBay), customers (Customers tab: filter by location, kick)
+js/data/            pure data tables: world, facilities, hardware, business, market (events), clients (deal templates, segments), ips, transit, web, advancements;
+                    addons, brand, crew, events2, gpu, hw2, hz2 (modes, hazards), legal, netsec, power, products2 (VPS, rentals, other games), rivals, traffic
+js/core/            util, state (save + money math), market, sim (tick/daily/monthEnd), mail (inbox, contracts), actions, repair (faults, BidBay), outages, ips/ipmarket/ipdesk, transit, staff/managers/agents (automation);
+                    money: billing (promo, annual, pay-ahead), tax (income tax, VAT), finance (fees, insurance, loans, credit), equity (investors, IPO, sale), acquire (trials, referrals, support tiers), addons;
+                    market: brand (viral, PR, closing rivals), segments, noisy (TPS), latency, events2 (offers, regulation, supply, lead times);
+                    infrastructure: power (PUE season, ageing, contracts), hw2 (switches, generators, RAID, blades), hazards (monitoring, disasters), traffic (fair use, 95th percentile, peering, anycast), netsec (RPKI, BGP, abuse, CDN, maintenance), rentals, gpu;
+                    people and risk: crew (seniority, quits, night shifts, contractors, licences), legal, security, owner (hours, alerts, team log), hz2 (pandemic, ransom, bad releases), mode (difficulty, scenarios, seed, score), sandbox, planner (cost per GB, bulk, presets)
+js/ui/              audio, fx, modal, map, drawer (city drawer), cables, views (one function per tab), nav, servers, used, customers, charts, forecast, inventory, ips/ipmarket/ipdesk, transit, tsales, web, tutorial, saves, header;
+                    one UI file per core topic above (billing, finance, brand, rivals, regions, addons, power, hw2, traffic, netsec, legal, crew, owner, hz2, gpu, planner, events2, ops);
+                    glossary, stagetips, access (focus rings, colour-blind palette), share (summary text)
+css/                base, layout, map, effects, site, a11y (focus rings, colour-blind), mobile (below 700px)
 js/lang/<code>/     one folder per language (Spanish: es/), registered with addLang(); engine in js/core/i18n.js
 js/main.js          render(), click wiring, game loop, self-checks, boot
-tools/              simulate (headless balance run), bot (the strategy it plays), i18n-check (translation coverage)
+tools/              simulate (headless balance run), balance (sweep over seeds), bot (the strategy it plays), i18n-check (translation coverage)
 tests/              node:test unit tests; tests/load.js loads the real scripts into a VM with a fake DOM
 docs/               player and developer docs
 ```
@@ -77,6 +85,7 @@ Details: [docs/architecture.md](docs/architecture.md). Economy formulas: [docs/e
 - Staff, marketing, service tiers: add to `STAFF`, `MKT`, `DDOS`, `BACKUPS` or `PANELS`; their effects are read in `sim.js`.
 - New page: add `VIEWS.x()` returning HTML (`js/ui/views.js` or its own file), list `x` in a section of `SECTIONS` and give it a name in `PAGES` (`js/ui/nav.js`),
   with the stage it unlocks at if it belongs to a later stage. Keep it to six sections: a new page goes inside one.
+- Optional system (insurance, add-on, rule): keep its state in an optional `S` key read through a safe getter (`S.x ??= {}`), so old saves keep loading; constants in a `js/data/` table, logic in `js/core/`, its card in a matching `js/ui/` file.
 - Language: copy `js/lang/es/` to `js/lang/<code>/`, change the code and name in every `addLang()` call, translate the values (keys stay English),
   add the files to `index.html` after `js/core/i18n.js`, then run `node tools/i18n-check.js <code>` until nothing is missing. The settings menu lists it by itself.
 - New text in any language: an `exact` entry for fixed text, a `pat` entry with `{}` slots (`{#}` for numbers only) when it contains numbers or names.

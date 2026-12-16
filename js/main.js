@@ -28,7 +28,7 @@ document.addEventListener('click', e => {
   if (!a || a.disabled) return;
   const act = a.dataset.act, before = tab;
   sfx('click');
-  A[act](a.dataset.arg);
+  A[act](a.dataset.arg); ownerAct(act); // js/core/owner.js
   save();
   render(tab !== before || ['open', 'sel', 'pin', 'fly', 'read'].includes(act));
 });
@@ -60,8 +60,10 @@ document.addEventListener('keydown', e => {
 })();
 
 function found(name) {
+  newGameSetup(); // difficulty, scenario and seed chosen at New game (js/core/mode.js)
   S.name = name.slice(0, 40);
   localStorage.setItem(NAME, S.name);
+  sandboxStart(); // js/core/sandbox.js
   log('Company founded. Pick a city on the map!');
   mail('Upstream Hosting Co.', 'Welcome, new partner!', `Welcome aboard, ${esc(S.name)}.
 
@@ -87,16 +89,18 @@ if (!S) {
   if (known) found(known);
   else {
     speed = 0;
-    modal({ title: 'Name your hosting company', ok: 'Found company', cancel: null, fields: [{ name: 'name', label: 'Company name', value: suggestName() }],
-      onOk({ name }) { if (!name) return 'Enter a name.'; found(name); speed = 1; tut = '0'; } }); // first visit: start the tutorial
+    modal({ title: 'Name your hosting company', ok: 'Found company', cancel: null, fields: [{ name: 'name', label: 'Company name', value: suggestName() }, ...newFields()],
+      onOk({ name, ...v }) { if (!name) return 'Enter a name.'; stashNew(v); found(name); speed = 1; tut = '0'; } }); // first visit: start the tutorial
   }
 }
 S.cables ??= []; S.stock ??= []; S.adv ??= {}; S.stats ??= {}; S.tsales ??= []; tsMigrate(); for (const s of S.stock) if (!loc(s.fromLoc)) s.fromLoc = (S.locs.find(l => l.city === s.from) ?? S.locs[0])?.id; // inventories are per location now
 for (const k in STAFF) S.staff[k] ??= 0; S.noc ??= { ...NOC_DEFAULT }; S.abuse ??= { ...ABUSE_DEFAULT }; S.planner ??= { ...PLANNER_DEFAULT }; S.fm ??= { ...FM_DEFAULT }; S.cfo ??= { ...CFO_DEFAULT }; // saves from before cables, the inventory and newer staff
 for (const k of S.cables) if (!k.kind) Object.assign(k, { kind: "wave", tier: 1, ready: 0, lit: true }); // cables from before kinds: a 100 Gbps wave
+catMigrate(); // js/core/state.js
 migrateSite(); // saves from before the website update
 ipMigrate(); // saves from before IP addresses (js/core/ips.js)
 seenMigrate(); // saves from before the nav sections (js/ui/nav.js)
+rngResume(); // a seeded game carries on its random sequence (js/core/mode.js)
 for (const l of S.locs) l.ddos ??= S.ddos ?? 0; // DDoS protection used to be one global tier
 delete S.ddos;
 if (S.over) speed = 0;

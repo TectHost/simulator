@@ -3,7 +3,7 @@
 
 // ---- capacity planner ----
 const PLANNER_SRC = { cheap: 'Cheapest per GB, rented or reseller', rent: 'Rented dedicated servers only', resell: 'Reseller slices only' };
-const planRoom = k => { const srv = S.servers.filter(s => intake(s) && fits(s, k)); return { ram: sum(srv, s => s.ram), free: sum(srv, s => s.ram - s.used) }; };
+const planRoom = k => { const srv = S.servers.filter(s => intake(s) && fits(s, k)); return { ram: sum(srv, s => s.ram * ovs()), free: sum(srv, freeRam) }; };
 
 // the cheapest offer per GB that can host plan k, at the location with the most of its customers first (anywhere else if none fits there)
 function plannerOffer(k) {

@@ -16,11 +16,11 @@ const FAC_TYPES = {
 // price: multiplies open/fee/rack, risk: multiplies outage risk; pue/kw/max override the type; fmt 'code' names sites like "DA7"
 const OPERATORS = {
   equilux: { name: 'Equilux', type: 'hotel', price: 1.3, risk: .5, pue: 1.35, fmt: 'code', pro: 'Densest interconnection in the metro, premium brand', con: 'Most expensive racks in town',
-    where: ['ash', 'chi', 'dal', 'lax', 'sea', 'mia', 'mtl', 'sao', 'lon', 'ams', 'fra', 'par', 'mad', 'hel', 'waw', 'ist', 'dxb', 'bom', 'sin', 'hkg', 'sel', 'tyo', 'syd'] },
+    where: ['ash', 'atl', 'nyc', 'chi', 'dal', 'lax', 'sea', 'mia', 'mtl', 'sao', 'lon', 'ams', 'fra', 'par', 'mad', 'hel', 'waw', 'ist', 'dxb', 'bom', 'sin', 'hkg', 'sel', 'tyo', 'syd'] },
   realm: { name: 'Digital Realm', type: 'hotel', price: 1.1, risk: .7, kw: 10, fmt: 'code', pro: 'Big wholesale campuses with dense racks', con: 'Long contracts, pricey cross-connects',
-    where: ['ash', 'chi', 'dal', 'lax', 'sea', 'lon', 'ams', 'fra', 'par', 'mad', 'sin', 'hkg', 'tyo', 'syd', 'sao'] },
+    where: ['ash', 'atl', 'nyc', 'phx', 'chi', 'dal', 'lax', 'sea', 'lon', 'ams', 'fra', 'par', 'mad', 'sin', 'hkg', 'tyo', 'syd', 'sao'] },
   corespot: { name: 'CoreSpot', type: 'hotel', price: .95, risk: .8, fmt: 'code', pro: 'US carrier hub at fair prices', con: 'Older buildings, PUE 1.6', pue: 1.6,
-    where: ['lax', 'chi', 'ash', 'mia'] },
+    where: ['lax', 'chi', 'ash', 'nyc', 'mia'] },
   ironsummit: { name: 'Iron Summit', type: 'hotel', price: 1.05, risk: .6, fmt: 'code', pro: 'Hardened, secure buildings', con: 'Fewer peers than the big hotels',
     where: ['ash', 'chi', 'lon', 'ams', 'fra', 'sin'] },
   internexus: { name: 'InterNexus', type: 'hotel', price: 1.05, risk: .7, fmt: 'code', pro: 'European neutral hub, close to the exchanges', con: 'Crowded, waiting lists for power',
@@ -34,7 +34,7 @@ const OPERATORS = {
   colognix: { name: 'Colognix', type: 'hotel', price: .9, risk: .8, fmt: 'code', pro: 'Neutral and affordable carrier hotels', con: 'Smaller sites, 6 kW racks', kw: 6, max: 12,
     where: ['mtl', 'dal', 'kc', 'chi', 'ash'] },
   qtx: { name: 'QTX Data Centers', type: 'green', price: .95, risk: .7, pro: 'Huge efficient campus, room to grow', con: 'Outside the city, fewer carriers',
-    where: ['slc', 'dal', 'kc', 'chi', 'ash', 'ams'] },
+    where: ['slc', 'phx', 'dal', 'kc', 'atl', 'chi', 'ash', 'ams'] },
   hydrobay: { name: 'HydroBay DC', type: 'green', price: .85, pue: 1.1, risk: .8, pro: 'Hydro power, free-air cooling (PUE 1.1)', con: 'Remote site, -10% sign-ups',
     where: ['mtl', 'sea'] },
   vernal: { name: 'Vernal Global', type: 'green', price: .85, pue: 1.08, kw: 15, max: 45, pro: 'Built for dense compute, PUE 1.08, 15 kW racks', con: 'Far from users, only 2 carriers',
@@ -46,7 +46,7 @@ const OPERATORS = {
   hertzberg: { name: 'Hertzberg', type: 'budget', price: .8, pue: 1.3, risk: .6, kw: 5, pro: 'Cheap, efficient German-style budget colo', con: 'No remote hands at night, 2 carriers',
     where: ['fra', 'hel', 'ash', 'sea', 'sin'] },
   leasenet: { name: 'LeaseNet', type: 'budget', price: .9, pue: 1.5, risk: .8, pro: 'Budget colo with a decent network', con: 'Basic facilities',
-    where: ['ams', 'fra', 'lon', 'slc', 'dal', 'ash', 'sin', 'syd', 'tyo', 'hkg'] },
+    where: ['ams', 'fra', 'lon', 'slc', 'phx', 'dal', 'atl', 'nyc', 'ash', 'sin', 'syd', 'tyo', 'hkg'] },
   ova: { name: 'OVA Cloud', type: 'budget', price: .75, pue: 1.25, risk: 1.3, kw: 6, max: 12, pro: 'Very cheap racks, water-cooled', con: 'Packed buildings, fire and outage history',
     where: ['par', 'waw', 'lon', 'fra', 'mtl', 'sin', 'syd', 'bom'] },
   ascendy: { name: 'Ascendy', type: 'hotel', price: 1, risk: .8, fmt: 'code', pro: 'Leading Latin American operator', con: 'Import-heavy, pricey hardware logistics',
@@ -74,7 +74,7 @@ const OPERATORS = {
 };
 
 // two-letter metro codes for site names ("Equilux DA7")
-const METRO = { sea: 'SE', lax: 'LA', slc: 'UT', dal: 'DA', kc: 'KC', chi: 'CH', ash: 'DC', mtl: 'MT', mia: 'MI', mex: 'MX', sao: 'SP', scl: 'SC', bue: 'BA', lon: 'LD', ams: 'AM',
+const METRO = { sea: 'SE', lax: 'LA', slc: 'UT', phx: 'PX', dal: 'DA', kc: 'KC', chi: 'CH', atl: 'AT', nyc: 'NY', ash: 'DC', mtl: 'MT', mia: 'MI', mex: 'MX', sao: 'SP', scl: 'SC', bue: 'BA', lon: 'LD', ams: 'AM',
   fra: 'FR', par: 'PA', mad: 'MD', hel: 'HE', waw: 'WA', ist: 'IS', cai: 'CA', los: 'LG', jnb: 'JN', dxb: 'DX', bom: 'MB', sin: 'SG', jkt: 'JK', hkg: 'HK',
   sel: 'SL', tyo: 'TY', syd: 'SY', akl: 'AK' };
 const LOCAL_SUFFIX = ['Colo', 'Rackhouse', 'Netcenter', 'DataPark', 'Server Hall'];

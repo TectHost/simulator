@@ -14,7 +14,7 @@ const foldSec = (k, title, info, body) => `<h2>${foldBtn(k, title, info)}</h2>${
 
 // stock = free RAM on servers that fit a plan you sell. t3: can't fit its biggest size, t2: fewer than 3 of them
 const liveCats = () => Object.keys(CATS).filter(k => S.plans[k].on);
-const stockFree = (l, k) => sum(srvAt(l).filter(s => intake(s) && fits(s, k)), s => s.ram - s.used);
+const stockFree = (l, k) => sum(srvAt(l).filter(s => intake(s) && fits(s, k)), freeRam);
 const stockTier = (k, free) => { const big = Math.max(...CATS[k].sizes); return free < big ? 't3' : free < 3 * big ? 't2' : 't1'; };
 const stockTags = l => liveCats().map(k => { const f = stockFree(l, k); return `<span class="tag ${stockTier(k, f)}">${CATS[k].name} ${f} GB</span>`; }).join('');
 function stockTable() {
@@ -30,13 +30,16 @@ const srvGroups = list => Object.values(list.reduce((m, s) => {
   const key = online(s) ? [baseName(s), s.kind, !!s.closed, Math.round(srvMo(s))].join('|') : s.id;
   (m[key] ||= []).push(s); return m;
 }, {}));
+// age, warranty and resale value of an owned server
+const ageLine = s => { const d = (S.hour - s.since) / 24, left = WARRANTY_DAYS - d; return `${(d / 360).toFixed(1)} yr old${old(s) > 0 ? ` (CPU score ${Math.round(effSt(s))} against ${s.st} new, draws ${pct(genWatts(s) - 1)} more)` : ''} · ${s.worn ? 'no warranty' : left > 0 ? `warranty ${(left / 360).toFixed(1)} yr left` : 'out of warranty'} · resale ${money(resale(s))}`; };
 // the remove button acts on one server of the group: an empty one if any (sell/cancel), else the least used (move its clients)
 function srvCard(g) {
   const s = g[0], n = g.length, used = sum(g, x => x.used), ram = sum(g, x => x.ram);
   const x = g.find(x => !x.used) ?? cheapest(g, x => x.used)[0], plan = x.used && migrationPlan(x);
   return `<div class="srv" title="${s.cpuName} · ${s.cores} · ${s.ramType} · ${s.disks}">
     <div class="srvtop"><span class="led${online(s) ? '' : ' off'}"></span><b>${n > 1 ? `${baseName(s)} <span class="t2">×${n}</span>` : s.name}</b><span>${money(sum(g, srvMo))}/mo</span></div>
-    <small class="muted">${s.kind === 'own' ? 'Owned' : s.kind === 'rent' ? 'Rented' : 'Reseller'} · CPU score ${s.st} · ${STORAGE[s.sto].kind}</small>
+    <small class="${sum(g, x => srvRev(x)) >= sum(g, srvMo) ? 't1' : 't3'}">Earns ${money(sum(g, srvRev))}/mo · costs ${money(sum(g, srvMo))}/mo</small><br>
+    ${s.kind === 'own' && s.since != null ? `<small class="muted">${ageLine(s)}</small><br>` : ''}${tpsLine(s)}${rebuildTag(s)}<small class="muted">${s.kind === 'own' ? 'Owned' : s.kind === 'rent' ? 'Rented' : 'Reseller'} · CPU score ${s.st} · ${STORAGE[s.sto].kind}</small>
     ${used}/${ram} GB ${bar(used / ram)}<div class="tags">${catTags(s)}</div>${srvStatus(s)}
     ${online(s) ? btn('intake', s.id, s.closed ? 'Provisioning off: turn on' : 'Provisioning on: turn off', true, s.closed ? 'off' : '') : ''}
     ${!x.used ? (canStore(x) ? `${btn('store', x.id, 'To inventory', true, 'primary')} ${btn('moveTo', x.id, 'Move to...', S.locs.length > 1)} ${btn('drop', x.id, `Sell ${money(stockValue(x))}`)}` : btn('drop', x.id, x.kind === 'own' ? `Sell ${money(stockValue(x))}` : 'Cancel'))
@@ -67,7 +70,7 @@ VIEWS.servers = function () {
       <span>${list.length} server(s) · ${used}/${ram} GB</span><b>${money(mo)}/mo</b></button>${bar(used / ram)}<div class="tags">${stockTags(x)}</div>
       ${fold[k] ? '' : `<div class="srvs">${srvGroups(list).map(srvCard).join('')}</div>`}</section>`;
   }).join('');
-  const aside = `<aside class="fleet card">${stockTable()}<h2>Fleet (${S.servers.length})</h2>${fleet || '<p class="muted">No servers yet. Buy one on the left.</p>'}
+  const aside = `<aside class="fleet card">${stockTable()}${bulkCard()}${refreshCard()}<h2>Fleet (${S.servers.length})</h2>${fleet || '<p class="muted">No servers yet. Buy one on the left.</p>'}
     <p class="muted">Only empty servers can be removed; move their clients first. Owned servers go to the Inventory, where they sell for 40% or install in any location.</p></aside>`;
   const from = (list, f) => list.length ? ` · from ${f(list[0])}` : '';
   return `<div class="srvpage"><div><p class="loc-pick">Location: ${pickLoc}</p>
@@ -98,7 +101,7 @@ function builder(l, imp) {
       ${btn('build', '', !fitsRack ? 'No rack space/power' : ipFree(l) < 1 ? 'No free IPv4 here' : 'Build server', S.money >= up && fitsRack && ipFree(l) > 0, 'primary')}</div>
     <div class="card"><h3>Racks in ${city(l.city).name}</h3>${l.racks} rack(s) · ${money(FAC[l.fac].rack * rentMult(l) + ampMo(l))}/mo each · ${rackKw(l)} kW each<br>
       Space ${u.u}/${rc.u} U ${bar(rc.u ? u.u / rc.u : 0)}Power ${(u.w / 1000).toFixed(1)}/${(rc.w / 1000).toFixed(0)} kW ${bar(rc.w ? u.w / rc.w : 0)}
-      ${btn('rack', 1, 'Rent rack', true, 'primary')} ${btn('rack', -1, 'Return rack', l.racks > 0)}</div>${circuitCard(l)}</div>`;
+      ${btn('rack', 1, 'Rent rack', true, 'primary')} ${btn('rack', -1, 'Return rack', l.racks > 0)}</div>${circuitCard(l)}${hwCard(l)}${presetCard(l)}</div>`;
 }
 
 function migrateOff(s, plan) {
@@ -132,3 +135,6 @@ Object.assign(A, {
     if (n < g.length) notice('Some servers stay', `${g.length - n} of ${g.length} servers have no room left for their clients.`);
   },
 });
+
+// TPS on the server card, and the noisy-neighbour warning with its fix
+const tpsLine = s => { const t = tps(s), n = noisyAt(s.id); return `<small class="${t >= 18 ? 'muted' : 'bad'}">TPS ${t.toFixed(1)}${n ? ` · ${esc(n.name)} is hogging the CPU` : ''}</small>${n ? ' ' + btn('moveNoisy', s.id, 'Move offender', true) : ''}<br>`; };

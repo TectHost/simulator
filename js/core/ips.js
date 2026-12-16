@@ -62,7 +62,7 @@ function v6Share() {
 }
 // players notice IPv6 a little; blocklisted ranges in use hurt more (game servers unreachable from some networks, mail bounced)
 const dirtyUsed = () => S.ipb.filter(b => b.dirty && loc(b.loc) && ipRouted(b, loc(b.loc))).length;
-const ipRep = () => ipOn() ? V6.rep * v6Share() - Math.min(IP_DIRTY.repMax, IP_DIRTY.rep * dirtyUsed()) : 0;
+const ipRep = () => (ipOn() ? V6.rep * v6Share() * v6Adopt() - Math.min(IP_DIRTY.repMax, IP_DIRTY.rep * dirtyUsed()) : 0) - abuseHit(); // js/core/netsec.js
 
 // ---- prefixes (made up, in each registry's usual ranges) ----
 function ipPfx(rir, size) {

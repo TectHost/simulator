@@ -30,6 +30,8 @@
 <link rel="stylesheet" href="css/map.css">
 <link rel="stylesheet" href="css/effects.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/a11y.css">
+<link rel="stylesheet" href="css/mobile.css">
 </head>
 <body>
 <header>
@@ -65,9 +67,11 @@
       </div>
       <div class="spane" data-pane="lang" hidden><p class="muted">Language of the whole game.</p><span id="langs" translate="no"></span></div>
       <div class="spane" data-pane="mail" hidden><p class="muted">Hidden emails never reach your inbox. SLA credits, renewals and statements still happen.</p><div id="mailKinds"></div></div>
-      <div class="spane" data-pane="head" hidden><p class="muted">Choose what the header shows. Hidden stats still count: the Status card on the Dashboard shows them all.</p><div id="headStats"></div></div>
+      <div class="spane" data-pane="head" hidden><p class="muted">Choose what the header shows. Hidden stats still count: the Status card on the Dashboard shows them all.</p><div id="headStats"></div>
+        <div class="vol"><b>Colour-blind palette</b><button data-act="cbMode">Off</button></div>
+        <div class="vol"><b>Real-world terms</b><button data-act="glossary">Glossary</button></div></div>
       <div class="spane" data-pane="saves" hidden><p class="muted">Every game autosaves daily in this browser as its own profile.</p>
-        <button data-act="exportSave" data-arg="" title="Download this game as a file">Export</button> <button data-act="importSave" title="Add a save file as a new profile">Import</button></div>
+        <button data-act="exportSave" data-arg="" title="Download this game as a file">Export</button> <button data-act="importSave" title="Add a save file as a new profile">Import</button> <button data-act="share" title="Copy a short summary of this run">Share summary</button></div>
       <p class="muted ver" id="ver" translate="no"></p>
     </div>
   </div>
@@ -84,30 +88,70 @@
 <script src="js/data/facilities.js"></script>
 <script src="js/data/cables.js"></script>
 <script src="js/data/hardware.js"></script>
+<script src="js/data/hw2.js"></script>
 <script src="js/data/business.js"></script>
+<script src="js/data/crew.js"></script>
 <script src="js/data/market.js"></script>
+<script src="js/data/rivals.js"></script>
+<script src="js/data/addons.js"></script>
+<script src="js/data/power.js"></script>
+<script src="js/data/brand.js"></script>
 <script src="js/data/clients.js"></script>
+<script src="js/data/legal.js"></script>
+<script src="js/data/products2.js"></script>
+<script src="js/data/gpu.js"></script>
+<script src="js/data/netsec.js"></script>
+<script src="js/data/events2.js"></script>
+<script src="js/data/hz2.js"></script>
 <script src="js/data/transit.js"></script>
+<script src="js/data/traffic.js"></script>
 <script src="js/data/web.js"></script>
 <script src="js/data/ips.js"></script>
 <script src="js/data/ipsales.js"></script>
 <script src="js/data/advancements.js"></script>
 <script src="js/core/util.js"></script>
+<script src="js/core/sandbox.js"></script>
 <script src="js/core/state.js"></script>
 <script src="js/core/cables.js"></script>
 <script src="js/core/transit.js"></script>
 <script src="js/core/ips.js"></script>
 <script src="js/core/market.js"></script>
+<script src="js/core/tax.js"></script>
 <script src="js/core/sim.js"></script>
 <script src="js/core/outages.js"></script>
 <script src="js/core/mail.js"></script>
 <script src="js/core/actions.js"></script>
+<script src="js/core/addons.js"></script>
+<script src="js/core/finance.js"></script>
+<script src="js/core/equity.js"></script>
+<script src="js/core/billing.js"></script>
+<script src="js/core/latency.js"></script>
+<script src="js/core/traffic.js"></script>
+<script src="js/core/segments.js"></script>
+<script src="js/core/noisy.js"></script>
+<script src="js/core/rentals.js"></script>
+<script src="js/core/hazards.js"></script>
+<script src="js/core/gpu.js"></script>
+<script src="js/core/netsec.js"></script>
+<script src="js/core/events2.js"></script>
+<script src="js/core/hz2.js"></script>
+<script src="js/core/mode.js"></script>
+<script src="js/core/power.js"></script>
+<script src="js/core/brand.js"></script>
+<script src="js/core/acquire.js"></script>
 <script src="js/core/ipmarket.js"></script>
 <script src="js/core/ipdesk.js"></script>
 <script src="js/core/web.js"></script>
 <script src="js/core/repair.js"></script>
+<script src="js/core/hw2.js"></script>
 <script src="js/core/staff.js"></script>
 <script src="js/core/managers.js"></script>
+<script src="js/core/crew.js"></script>
+<script src="js/core/legal.js"></script>
+<script src="js/core/security.js"></script>
+<script src="js/core/owner.js"></script>
+<script src="js/core/agents.js"></script>
+<script src="js/core/planner.js"></script>
 <script src="js/core/advancements.js"></script>
 <script src="js/core/i18n.js"></script>
 <!-- languages: each folder registers itself with addLang(); see js/core/i18n.js -->
@@ -122,11 +166,24 @@
 <script src="js/lang/es/advancements.js"></script>
 <script src="js/lang/es/ips.js"></script>
 <script src="js/lang/es/ipsales.js"></script>
+<script src="js/lang/es/traffic.js"></script>
+<script src="js/lang/es/products2.js"></script>
+<script src="js/lang/es/gpu.js"></script>
+<script src="js/lang/es/events2.js"></script>
+<script src="js/lang/es/hw2.js"></script>
+<script src="js/lang/es/legal.js"></script>
+<script src="js/lang/es/crew.js"></script>
+<script src="js/lang/es/hz2.js"></script>
+<script src="js/lang/es/access.js"></script>
+<script src="js/lang/es/planner.js"></script>
 <script src="js/ui/audio.js"></script>
 <script src="js/ui/header.js"></script>
 <script src="js/ui/fx.js"></script>
 <script src="js/ui/modal.js"></script>
 <script src="js/ui/pager.js"></script>
+<script src="js/ui/power.js"></script>
+<script src="js/ui/hw2.js"></script>
+<script src="js/ui/brand.js"></script>
 <script src="js/ui/nav.js"></script>
 <script src="js/ui/saves.js"></script>
 <script src="js/ui/map.js"></script>
@@ -139,8 +196,22 @@
 <script src="js/ui/redundancy.js"></script>
 <script src="js/ui/charts.js"></script>
 <script src="js/ui/pops.js"></script>
+<script src="js/ui/forecast.js"></script>
+<script src="js/ui/regions.js"></script>
+<script src="js/ui/rivals.js"></script>
+<script src="js/ui/addons.js"></script>
+<script src="js/ui/finance.js"></script>
+<script src="js/ui/billing.js"></script>
+<script src="js/ui/traffic.js"></script>
+<script src="js/ui/gpu.js"></script>
+<script src="js/ui/netsec.js"></script>
+<script src="js/ui/events2.js"></script>
+<script src="js/ui/hz2.js"></script>
+<script src="js/ui/ops.js"></script>
+<script src="js/ui/crew.js"></script>
 <script src="js/ui/views.js"></script>
 <script src="js/ui/servers.js"></script>
+<script src="js/ui/planner.js"></script>
 <script src="js/ui/circuits.js"></script>
 <script src="js/ui/used.js"></script>
 <script src="js/ui/inventory.js"></script>
@@ -150,6 +221,12 @@
 <script src="js/ui/customers.js"></script>
 <script src="js/ui/sitepage.js"></script>
 <script src="js/ui/web.js"></script>
+<script src="js/ui/legal.js"></script>
+<script src="js/ui/owner.js"></script>
+<script src="js/ui/glossary.js"></script>
+<script src="js/ui/access.js"></script>
+<script src="js/ui/stagetips.js"></script>
+<script src="js/ui/share.js"></script>
 <script src="js/ui/tutorial.js"></script>
 <script src="js/ui/whatsnew.js"></script>
 <script src="js/main.js"></script>

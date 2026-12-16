@@ -41,7 +41,7 @@ function ipOrderCard(l) {
   return `<div class="card">
     <table class="kv"><tr><td>IPv4 used</td><td>${own} own server(s) · ${ded} dedicated IP(s) · ${kc} for contracts</td></tr>
     <tr><td>IPv4 usable</td><td>${cap}${ipIncl(l) ? ` (${ipIncl(l)} included with your racks)` : ''}</td></tr>
-    <tr><td>BGP</td><td>${bgp(l) ? '<b class="good">Ready:</b> your own and leased blocks can be announced here' : `<span class="bad">Not ready:</span> ${why}`}</td></tr></table>
+    <tr><td>${term('BGP')}</td><td>${bgp(l) ? '<b class="good">Ready:</b> your own and leased blocks can be announced here' : `<span class="bad">Not ready:</span> ${why}`}</td></tr></table>
     <h4>Provider IPs</h4><p class="muted">Rented by the month from the datacenter or from a carrier you pay here. They only work with that provider: drop the carrier or move out and they go back.
     Providers assign more only once ${Math.round(IP_JUSTIFY * 100)}% of what you have here is in use${cap ? ` (now ${pct(ipUsed(l) / cap)})` : ''}.</p>
     <table class="tight"><tr><th>Provider</th><th>Price</th><th>Have / max</th><th>Order</th></tr>${rows}</table>

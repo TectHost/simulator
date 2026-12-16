@@ -70,6 +70,19 @@ Low reputation means fewer sign-ups and more cancellations.
 The Finance tab breaks down every monthly cost. You can borrow up to a limit set by your stage (about 10% a year in interest).
 If your balance is below -$2,500 after a month is settled, you go bankrupt. The Finance tab keeps your monthly statements. The game autosaves daily in your browser; Business → Reset game starts over.
 
+## Later systems (all optional, most appear with a stage)
+| Topic | What you do |
+|---|---|
+| New game | pick difficulty (Easy, Normal, Hard), a start (Garage, Ex-employee, Failing host), a seed, or Sandbox (no bankruptcy, never scored). Score and a local top 10 are in Business > Services |
+| Money | pay-ahead billing, VAT held for the tax office, yearly income tax, equipment financing, credit line, investors (Finance), go public or sell the company at the top stage |
+| Market | brand and market share on the Dashboard, competitors and regional prices on Plans, add-ons, free trials, referrals, affiliates, support tiers, VPS and other games, customer segments, viral complaints and PR, closing rivals |
+| Hardware | switches, generators and tests, blades, RAID rebuilds, ECC, storage tiers (Servers > Hardware details), power contracts and spare kits (city drawer), servers age and lose resale value, build and import lead times |
+| Network | fair-use caps, 95th percentile and commit, terms, peering, anycast, RPKI and BGP routers, IPv6 adoption, CDN, latency per region, maintenance windows |
+| Products | dedicated server rental, monitoring tools, SLA stance and contract SLAs, GPU hosting (Datacenter Operator, a side business) |
+| People | junior and senior hires, quits, raises and bonuses, certificates, night shifts and follow the sun, contractors, managed support, offices, licences, Marketing manager and Procurement agent, Team log |
+| Risk | lawyer, DMCA and GDPR, SOC 2 and ISO 27001, compromised panels and breaches, owner hours, alert rules that pause the game, disasters, pandemic, ransom emails, bad releases, corrupted worlds, offers with a choice, regulation, supply chain |
+| Tools | cost per GB, new-location calculator, hardware refresh list, bulk actions, saved builds, undo for Match all, history charts, glossary hovers, stage tips, share summary, colour-blind palette, small-screen layout |
+
 ## Tips
 - Start in a `$` city (Dallas, Montreal, Chicago, Ashburn, Helsinki). Expensive cities only pay off for the players they reach.
 - Add a second region early: Europe and North America together cover most players.

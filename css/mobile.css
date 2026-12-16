@@ -1,0 +1,13 @@
+/* small screens: the city drawer becomes a bottom sheet, the nav scrolls sideways, tables scroll instead of overflowing */
+@media (max-width: 700px) {
+  .map { width: 100%; }
+  .drawer { top: auto; left: 0; right: 0; width: auto; max-width: none; height: 58vh; border-left: 0; border-top: 3px solid var(--grass-d);
+    box-shadow: 0 -6px 0 rgba(0,0,0,.3); padding: 12px; }
+  .drawer::before { content: ''; display: block; width: 48px; height: 4px; margin: 0 auto 10px; background: var(--line); }
+  #nav, #subnav { overflow-x: auto; white-space: nowrap; }
+  main { padding: 10px; }
+  .card table, .dpane { display: block; overflow-x: auto; }
+  #toasts { left: 8px; right: 8px; }
+  #tut .tut { bottom: 8px; left: 8px; }
+  .hbar { grid-template-columns: 90px 1fr 70px; }
+}
