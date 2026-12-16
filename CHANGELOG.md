@@ -8,6 +8,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
 ### Added
 - **Phoenix** is a new location in North America: cheap power ($0.08/kWh) and space, 0.3% daily disaster chance, with Digital Realm, a QTX green campus, LeaseNet and a local colo.
 - **New York and Atlanta** are new locations in North America. New York: +10% sign-ups and transatlantic cables, but pricey power ($0.19/kWh) and space, with Equilux, Digital Realm, CoreSpot, LeaseNet and a local colo. Atlanta: fair prices ($0.08/kWh) as the Southeast's hub, 0.5% daily disaster chance (storms), with Equilux, Digital Realm, a QTX green campus, LeaseNet and a local colo.
@@ -338,7 +340,8 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ### Added
 - First playable version: run a Minecraft hosting company on a world map.
 
-[Unreleased]: ../../compare/0.12.0...HEAD
+[Unreleased]: ../../compare/1.0.0...HEAD
+[1.0.0]: ../../releases/tag/1.0.0
 [0.12.0]: ../../releases/tag/0.12.0
 [0.11.0]: ../../releases/tag/0.11.0
 [0.10.0]: ../../releases/tag/0.10.0
