@@ -10,6 +10,7 @@ const CITIES = [
   { id: 'sea', name: 'Seattle', lon: -122.3, lat: 47.6, reg: 'NA', risk: .004, bridge: { AS: .25 }, pro: 'Cheap hydro power, Pacific cables', con: 'Earthquake zone' },
   { id: 'lax', name: 'Los Angeles', lon: -118.2, lat: 34, reg: 'NA', risk: .006, bridge: { AS: .3, OC: .25 }, lbl: 'left', pro: 'Huge West Coast player base, Pacific gateway', con: 'Pricey power, earthquakes' },
   { id: 'slc', name: 'Salt Lake City', lon: -111.9, lat: 40.8, reg: 'NA', risk: .004, pro: 'Cheap power and land, dry air for free cooling', con: 'Wasatch Fault earthquakes, smaller market' },
+  { id: 'lvs', name: 'Las Vegas', lon: -115.1, lat: 36.2, reg: 'NA', risk: .002, sign: .9, lbl: 'up', pro: 'Cheap space, very few natural disasters', con: 'Desert heat, -10% sign-ups' },
   { id: 'phx', name: 'Phoenix', lon: -112.1, lat: 33.4, reg: 'NA', risk: .003, lbl: 'down', pro: 'Big datacenter market, almost no natural disasters', con: 'Desert heat, water limits' },
   { id: 'dal', name: 'Dallas', lon: -96.8, lat: 32.8, reg: 'NA', risk: .006, lbl: 'down', pro: 'Cheap power, central US', con: 'Storms and grid strain' },
   { id: 'kc', name: 'Kansas City', lon: -94.6, lat: 39.1, reg: 'NA', risk: .005, lbl: 'left', pro: 'Cheap power, centre of the US fiber map', con: 'Tornadoes, fewer carriers' },
@@ -49,7 +50,7 @@ const CITIES = [
 // Cheap hubs: Dallas, Montreal, Helsinki, Buenos Aires, Cairo. Pricey: London, Tokyo, Singapore, Lagos, Sydney.
 // transit index: TeleGeography Q2 2026, US/EU hubs ~$0.08/Mbps; Singapore, Hong Kong, Tokyo ~3x; Seoul ~10x (regulated peering); Mumbai ~12x
 const PRICES = {
-  sea: [.06, .9, 1], lax: [.18, 1.3, .9], slc: [.08, .6, 1.1], phx: [.08, .7, 1], dal: [.07, .7, .9], kc: [.07, .6, 1.1], chi: [.09, .9, .8], atl: [.08, .8, .85], nyc: [.19, 1.7, .7], ash: [.09, 1, .7], mtl: [.05, .8, 1], mia: [.11, 1, 1.1], mex: [.12, .7, 2],
+  sea: [.06, .9, 1], lax: [.18, 1.3, .9], slc: [.08, .6, 1.1], lvs: [.09, .7, 1], phx: [.08, .7, 1], dal: [.07, .7, .9], kc: [.07, .6, 1.1], chi: [.09, .9, .8], atl: [.08, .8, .85], nyc: [.19, 1.7, .7], ash: [.09, 1, .7], mtl: [.05, .8, 1], mia: [.11, 1, 1.1], mex: [.12, .7, 2],
   sao: [.14, 1.2, 2.5], scl: [.15, 1, 3], bue: [.08, .6, 3.5],
   lon: [.30, 1.6, .8], ams: [.22, 1.3, .65], fra: [.25, 1.3, .6], par: [.17, 1.2, .9], mad: [.16, 1, 1.2], hel: [.08, .7, 1.2], waw: [.18, .7, 1.1], ist: [.12, .9, 2],
   cai: [.05, .5, 4], los: [.20, 1.2, 6], jnb: [.10, .8, 4],

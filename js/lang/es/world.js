@@ -7,6 +7,7 @@ addLang('es', 'Español', {
     'Paris': 'París', 'Warsaw': 'Varsovia', 'Istanbul': 'Estambul', 'Cairo': 'El Cairo', 'Dubai': 'Dubái', 'Mumbai': 'Bombay', 'Singapore': 'Singapur',
     'Jakarta': 'Yakarta', 'Seoul': 'Seúl', 'Tokyo': 'Tokio', 'Sydney': 'Sídney', 'Johannesburg': 'Johannesburgo',
     // cities
+    'Cheap space, very few natural disasters': 'Espacio barato, muy pocos desastres naturales', 'Desert heat, -10% sign-ups': 'Calor de desierto, -10% de altas',
     'Big datacenter market, almost no natural disasters': 'Gran mercado de datacenters, casi sin desastres naturales', 'Desert heat, water limits': 'Calor de desierto, agua limitada',
     'New York': 'Nueva York', 'Main hub of the US Southeast, fair prices': 'Nodo principal del sureste de EE. UU., precios razonables', 'Storms, humid summers': 'Tormentas, veranos húmedos',
     'Expensive power and space': 'Electricidad y espacio caros',

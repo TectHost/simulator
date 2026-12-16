@@ -6,4 +6,4 @@ const GREEN = { prem: .05 }; // business customers at a green campus pay 5% more
 const MARKET = { gb: 1200000, rivals: { PixelHaven: .12, NodeNook: .09, StoneStack: .07, CubeCloud: .05 } }; // about 1.2 million GB of paid Minecraft RAM; the top four named hosts hold 33%
 const CONSTRUCT = { days: 300, over: .2 }; // an own building takes 300 days times the city's permit factor; the bill overruns by up to 20% when it opens
 const PERMIT = { lon: 1.5, tyo: 1.5, bom: 1.5, ams: 1.4, par: 1.4, lax: 1.4, sel: 1.3, sin: 1.3, syd: 1.3, hkg: 1.3, mex: 1.2, sea: 1.2, ist: 1.2, nyc: 1.5, ash: 1.1, mtl: 1.1,
-  hel: .8, waw: .8, dxb: .7, slc: .7, atl: .8, phx: .7, dal: .6, kc: .6 }; // permit time by city, 1 where not listed
+  hel: .8, waw: .8, dxb: .7, slc: .7, atl: .8, lvs: .7, phx: .7, dal: .6, kc: .6 }; // permit time by city, 1 where not listed

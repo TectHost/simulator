@@ -10,6 +10,7 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ### Added
 - **Backups per location** (Infrastructure > Backups, or the new Backups tab in the city drawer): each location picks None, Local snapshots or Offsite replicated and hot or cold storage, and pays only for the GB hosted there. A location without backups loses data when its drives die even if your other locations are covered; company-wide incidents are softened by the average over your customers. "Use everywhere" sets all of them at once, and existing games keep the setting they had.
+- **Las Vegas** is a new location in North America: cheap space, $0.09/kWh, 0.2% daily disaster chance, but desert heat and -10% sign-ups. It has a QTX green campus, a LeaseNet budget colo and a local colo.
 - **RAM oversell per location** (Infrastructure > Operations): sell 130% in your cheap location and keep 100% where your best customers are.
 
 ### Changed
