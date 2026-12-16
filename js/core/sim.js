@@ -120,8 +120,8 @@ function removeCustomer(c) {
 }
 
 // sysadmins and backups soften incidents
-function hitRep(n, msg) {
-  n = Math.ceil(n * (1 - BACKUPS[S.backups].cut) * (1 - .1 * staffEff('sysadmin')) * (1 - brandCushion()));
+function hitRep(n, msg, l) {
+  n = Math.ceil(n * (1 - (l ? BACKUPS[bkOf(l)].cut : bkAvg('cut'))) * (1 - .1 * staffEff('sysadmin')) * (1 - brandCushion()));
   S.rep = Math.max(0, S.rep - n);
   log(`<span class="bad">${msg}</span> Reputation -${n}.`);
   toast(`${msg} Rep -${n}`, true);
@@ -159,8 +159,8 @@ const ddosCap = l => DDOS[l.ddos].gbps + sum(Object.entries(l.tr), ([k, n]) => (
 function ddosAttack(l, gbps) { gbps = bwSpike(l, anyShare(l, gbps)); // js/core/traffic.js
   const c = city(l.city), left = gbps - ddosCap(l), spare = Math.max(0, bwCap(l) - bwUsed(l)) + cableSpare(l), size = `${gbps.toFixed(1)} Gbps`;
   if (left <= 0) return bump('absorbed'), log(`${c.name}: ${size} DDoS attack absorbed by your filtering.`);
-  if (left <= spare) return hitRep(1, `${c.name}: ${size} DDoS attack, ${left.toFixed(1)} Gbps got past your filters into spare transit. Some lag.`);
-  hitRep(6 + Math.min(10, Math.round(left / 5)), `${c.name}: ${size} DDoS attack knocked the location offline!`);
+  if (left <= spare) return hitRep(1, `${c.name}: ${size} DDoS attack, ${left.toFixed(1)} Gbps got past your filters into spare transit. Some lag.`, l);
+  hitRep(6 + Math.min(10, Math.round(left / 5)), `${c.name}: ${size} DDoS attack knocked the location offline!`, l);
   sfx('alarm'); bump('knocked');
   slaBreach(l);
   lostAt(l, OUTAGE_LOSS, `the attack on ${c.name}`);
@@ -238,7 +238,7 @@ function repTarget() {
   const load = S.customers.length / supportCap();
   const q = S.locs.length ? sum(S.locs, quality) / S.locs.length : 0;
   return clamp(40 - OVERSELL.rep * overload() + Math.min(25, crewAgents() * 5) - clamp((load - 1) * 10, 0, 25) + ddosRep()
-    + BACKUPS[S.backups].rep + (S.stage === 0 ? 3 : webRep()) + PANELS[S.panel].rep + q + ipRep() + crewRep() + riskRep(), 0, 100);
+    + bkAvg('rep') + (S.stage === 0 ? 3 : webRep()) + PANELS[S.panel].rep + q + ipRep() + crewRep() + riskRep(), 0, 100);
 }
 
 function tick() {

@@ -63,7 +63,7 @@ const VIEWS = {
     }).join('');
     return `<h2>Plans</h2><p class="muted">Price is per GB per month. Market prices move with the news. Below market price means more sign-ups and fewer cancellations; above it, the reverse.
       Price changes reach existing customers at the next monthly bill: a rise makes some of them leave, more if you end up above market. Long-time customers are more loyal. Contracts keep their price.<br>Costs take <b>${pct(costShare())}</b> of your sales, so a plan priced under that share of its market price loses money on average.</p>
-      <table><tr><th></th><th>Category</th><th>Needs</th><th>Market</th><th>Your price</th><th>Market share</th><th>Customers</th><th>Free space</th><th>Revenue/mo</th></tr>${rows}</table>${plannerCards()}${rivalsCard()}${regionCard()}`;
+      <table><tr><th></th><th>Category</th><th>Needs</th><th>Market</th><th>Your price</th><th>Market share</th><th>Customers</th><th>Free space</th><th>Revenue/mo</th></tr>${rows}</table>${plannerCards()}`;
   },
 
   staff() {
@@ -75,11 +75,6 @@ const VIEWS = {
   },
 
   business() {
-    const tiers = (list, act, cur, extra) => list.map((t, i) => {
-      const lock = (t.stage ?? 0) > S.stage;
-      return `<div class="tier ${i === cur ? 'cur' : ''}"><b>${t.name}</b> <span class="muted">${extra(t)}</span><br>
-        ${i === cur ? tag('Active', 'ok') : btn(act, i, lock ? `Needs ${STAGES[t.stage].name}` : 'Switch', !lock)}</div>`;
-    }).join('');
     return `<h2>Brand</h2><div class="grid">
       <div class="card"><h3>Company</h3>${esc(S.name)}<br><br>${btn('rename', '', 'Rename')}</div>
       ${S.stage < 1 ? `<div class="card"><h3>Upstream marketplace</h3>Players find you through your upstream's marketplace (×${MARKETPLACE} sign-ups). No domain or website needed yet.</div>
@@ -87,24 +82,8 @@ const VIEWS = {
         `No domain: players only find you on forums (×0.6 sign-ups).<br><br>${btn('domain', '', 'Register domain', true, 'primary')}`}</div>
       <div class="card"><h3>Website</h3>${S.site.builder ? `<b>${BUILDERS[S.site.builder].name}</b> (×${webMult().toFixed(2)} sign-ups)` : 'No website yet.'}<br>
         <span class="muted">Builders, add-ons and SEO are in the Website tab.</span></div></div>`}
-      <h2>Marketing</h2><div class="grid">${cheapest(Object.entries(MKT), ([, m]) => m.mo).map(([k, m]) => `<div class="card"><h3>${m.name}</h3>
-        ${money(m.mo)}/mo · +${m.add * 100}% sign-ups${S.mkt[k] && mktRamp(k) < 1 ? `<br><span class="muted">Building up: ${pct(mktRamp(k))}</span>` : ''}<br><br>${btn('mkt', k, S.mkt[k] ? 'Running · stop' : 'Start', true, S.mkt[k] ? 'on' : '')}</div>`).join('')}</div>
-      <div class="grid">${acqCard()}</div>
-      <h2>Services</h2><div class="grid">
-        <div class="card"><h3>Game panel</h3>${tiers(PANELS, 'panel', S.panel, t => `${t.up ? money(t.up) + ' setup' : 'free'}${t.perSrv ? ` · ${money(t.perSrv)}/server/mo` : ''} · ×${t.sign} sign-ups`)}</div>
-        <div class="card"><h3>DDoS protection</h3>Set per datacenter in the <b>Map</b> drawer.<br><br>${S.locs.map(l => `${city(l.city).name}: <b>${DDOS[l.ddos].name}</b>`).join('<br>') || '<span class="muted">No locations yet.</span>'}</div>
-        ${bkCard()}
-        ${extrasCard()}
-        ${billingCard()}
-        ${fairCard()}
-        ${riskCard()}
-        ${opsCards()}
-        <div class="card"><h3>RAM oversell</h3>Sell up to <b>${pct(ovs())}</b> of each server's RAM. Customers rarely use all they pay for, so every server earns more, but one filled past 100% lags:
-          at ${pct(OVERSELL.max)} full its customers cancel ${(1 + OVERSELL.churn * (OVERSELL.max - 1)).toFixed(1)}× as often, and RAM sold beyond what you own costs reputation.<br>
-          ${S.servers.length ? `Sold now: ${usedAll()} of ${cap()} GB${overload() ? ` · <span class="bad">${pct(overload())} beyond your RAM</span>` : ''}<br>` : ''}<br>
-          ${btn('oversell', '-0.05', '-', ovs() > 1)} <b>${pct(ovs())}</b> ${btn('oversell', '0.05', '+', ovs() < OVERSELL.max)}</div>
-        <div class="card"><h3>Equipment insurance</h3>${pct(INSURANCE.rate * 12)} of your servers' price a year (${money(monthlyIns())}/mo now). Pays ${pct(INSURANCE.cover)} of a repair above ${money(INSURANCE.deductible)}; no cover under warranty.<br><br>${S.stage >= INSURANCE.stage ? btn('insure', '', S.insured ? 'Insured · cancel' : 'Insure', true, S.insured ? 'on' : '') : `<span class="muted">Needs ${STAGES[INSURANCE.stage].name}</span>`}</div>
-        <div class="card"><h3>Backups</h3>${tiers(BACKUPS, 'backups', S.backups, t => `$${t.perGb}/GB/mo · -${pct(t.cut)} incident damage`)}</div></div>
+      ${S.stage < 1 ? '' : `<h2>Offers and events</h2><div class="grid">${offerCard()}${ruleCard()}</div>`}
+      <h2>This game</h2><div class="grid">${modeCard()}</div>
       <h2>Profiles</h2><p class="muted">Every game autosaves daily in this browser as its own profile.</p>
       ${profileTable()}`;
   },

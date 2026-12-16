@@ -1,4 +1,4 @@
-// Business > Services: routing security, abuse and IPv6 / CDN notes, maintenance windows. Logic: js/core/netsec.js.
+// Infrastructure > Network: routing security, abuse and IPv6 / CDN notes, maintenance windows. Logic: js/core/netsec.js.
 function rpkiCard() {
   const st = S.rpki == null ? (asnReady() ? btn('rpki', '', 'Start RPKI signing', true, 'primary') : '<span class="muted">Needs your own ASN (IP page)</span>')
     : rpkiOn() ? tag('Signed', 'ok') : `<span class="muted">Signing: ${S.rpki - day()} day(s) left</span>`;

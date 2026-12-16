@@ -29,7 +29,7 @@ addLang('es', 'Español', {
     'with about {#} Gbps in {#} day(s) unless you pay. Your filtering there absorbs up to {#} Gbps. Paying stops them only {#}% of the time; good filtering makes the threat empty.': 'con unos {0} Gbps dentro de {1} día(s) si no pagas. Tu filtrado allí absorbe hasta {2} Gbps. Pagar solo los detiene el {3}% de las veces; un buen filtrado deja la amenaza vacía.',
     'Pay {} or go offline': 'Paga {0} o te quedas sin conexión',
     'We will flood {} with traffic in {#} days unless you pay {}.': 'Inundaremos {0} de tráfico dentro de {1} días si no pagas {2}.',
-    'Answer on Business > Services.': 'Responde en Negocio > Servicios.',
+    'Answer on Infrastructure > Operations.': 'Responde en Infraestructura > Operaciones.',
     'Ransom demand: {}': 'Petición de rescate: {0}', 'Ransom demand: <b>{}</b>': 'Petición de rescate: <b>{0}</b>', 'Pay {}': 'Pagar {0}',
     'Attackers will flood': 'Los atacantes inundarán',
     'Lockdown: sign-ups +{#}%, shipping delayed, {#} day(s) left.': 'Confinamiento: altas +{0}%, envíos retrasados, quedan {1} día(s).',

@@ -19,7 +19,7 @@ function offersDaily() {
   const k = pick(Object.keys(OFFERS).filter(offerOk));
   if (!k) return void (E.next = day() + 20);
   E.cur = { kind: k, from: pick(OFFER_FROM[k]), v: offerValue(k), until: day() + OFFER.wait };
-  mail(E.cur.from, OFFERS[k].name, `${OFFERS[k].text(E.cur.from)}\n\nWorth ${money(E.cur.v)}. Answer on Business > Services within ${OFFER.wait} days.`, null, 'deal');
+  mail(E.cur.from, OFFERS[k].name, `${OFFERS[k].text(E.cur.from)}\n\nWorth ${money(E.cur.v)}. Answer on Company > Business within ${OFFER.wait} days.`, null, 'deal');
   toast(`${OFFERS[k].name}: <b>${E.cur.from}</b>`, 'news');
 }
 function offerNo() {

@@ -33,7 +33,7 @@ function ranDaily() {
   const amt = Math.round(clamp(monthlyRev() * RANSOM.share, RANSOM.min, RANSOM.max) / 100) * 100;
   const t = pickWeighted(S.locs.map(l => [l, custAt(l).length + 1]));
   H.ran = { amt, until: day() + RANSOM.wait, loc: t.id };
-  mail('Anonymous', `Pay ${money(amt)} or go offline`, `We will flood ${city(t.city).name} with traffic in ${RANSOM.wait} days unless you pay ${money(amt)}.\n\nAnswer on Business > Services.`);
+  mail('Anonymous', `Pay ${money(amt)} or go offline`, `We will flood ${city(t.city).name} with traffic in ${RANSOM.wait} days unless you pay ${money(amt)}.\n\nAnswer on Infrastructure > Operations.`);
   toast(`Ransom demand: <b>${money(amt)}</b>`, 'alarm');
 }
 function ranPay() {
@@ -65,10 +65,10 @@ function worldDaily() {
   const H = HZ();
   for (const c of S.customers.slice()) {
     if (c.contract || Math.random() >= WORLD.rate) continue;
-    if (S.backups) { S.money -= WORLD.fix; H.restored = (H.restored ?? 0) + 1; log(`${c.name}: a modpack corrupted their world. Restored from backups (${money(WORLD.fix)} of staff time).`); continue; }
+    if (bkOf(loc(c.loc))) { S.money -= WORLD.fix; H.restored = (H.restored ?? 0) + 1; log(`${c.name}: a modpack corrupted their world. Restored from backups (${money(WORLD.fix)} of staff time).`); continue; }
     const back = c.ram * c.price; S.money -= back; H.refunded = (H.refunded ?? 0) + 1;
     log(`<span class="bad">${c.name}: a modpack corrupted their world and you had no backups.</span> Refunded ${money(back)}.`);
-    hitRep(WORLD.rep, `${c.name} left a bad review.`);
+    hitRep(WORLD.rep, `${c.name} left a bad review.`, loc(c.loc));
     if (Math.random() < WORLD.gone) { removeCustomer(c); S.customers = S.customers.filter(x => x !== c); }
   }
 }

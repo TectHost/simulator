@@ -1,5 +1,5 @@
 // City drawer on the right of the map: a short city header, then tabs so only one topic shows at a time.
-// Your location: Status, Transit, Protect, Cables, Move. Any other city: Datacenters, City.
+// Your location: Status, Transit, Protect, Backups, Cables, Move. Any other city: Datacenters, City.
 let dtab = 'status';
 // the tab strip scrolls by itself when the tabs do not fit: keep its position across renders and the open tab in view
 function keepTabs(left) {
@@ -13,7 +13,7 @@ function cityPanel() {
   const c = city(S.sel), l = locIn(c.id);
   const jump = S.locs.length ? `<div class="jump">${S.locs.map(x => btn('fly', x.city, city(x.city).name, true, x.city === c.id ? 'on' : '')).join('')}</div>` : '';
   const head = `${jump}<div class="dhead"><h3>${c.name} <span class="muted">· ${REGIONS[c.reg][0]}</span> <span class="t${costTier(c).length}">${costTier(c)}</span></h3>${procon(c.pro, c.con)}</div>`;
-  const tabs = l ? { status: ['Status', () => statusPane(l)], transit: ['Transit', () => transitPane(l)], protect: ['Protect', () => protectPane(l)],
+  const tabs = l ? { status: ['Status', () => statusPane(l)], transit: ['Transit', () => transitPane(l)], protect: ['Protect', () => protectPane(l)], backups: ['Backups', () => bkPanel(l)],
     cables: ['Cables', () => cablePanel(l)], sell: ['Sell', () => sellPane(l)], move: ['Move', () => relocatePanel(l)] }
     : { dcs: ['Datacenters', () => dcsPane(c)], city: ['City', () => cityPane(c)] };
   const cur = tabs[dtab] ? dtab : Object.keys(tabs)[0], hot = l && bwUsed(l) >= NET_WARN * (bwCap(l) + cableSpare(l));

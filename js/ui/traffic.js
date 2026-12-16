@@ -1,4 +1,4 @@
-// Map drawer, Transit tab: your own 95th percentile, commit and term, peering, traffic mix and ping. Protect tab: anycast. Business tab: fair use.
+// Map drawer, Transit tab: your own 95th percentile, commit and term, peering, traffic mix and ping. Protect tab: anycast. Sales > Billing: fair use.
 const pingCls = ms => ms < 50 ? 'good' : ms > 150 ? 'bad' : '';
 const trafficPane = l => {
   const g = trPaidG(l), cm = commitOf(l), mix = trafficMix(l), tot = sum(mix, r => r[1]) || 1, ps = peerShare(l), t = l.tm || 0;

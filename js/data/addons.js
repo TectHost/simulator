@@ -1,4 +1,4 @@
-// Backup add-on: a flat monthly fee a new customer may add to any plan, sold while you run a backup service (Business > Services).
+// Backup add-on: a flat monthly fee a new customer may add to any plan, sold while you run a backup service (Sales > Products).
 // market: what other hosts charge ($/mo per server), take: share of new customers who buy at that price (price elasticity as for the IP add-on),
 // cost: storage and bandwidth per GB of the customer's RAM per month (an add-on that costs a fifth of what it sells for).
 const BK = { market: 1.5, take: .15, cost: .08, min: .5, max: 6, step: .25 };

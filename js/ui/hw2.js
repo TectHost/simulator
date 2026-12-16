@@ -10,6 +10,5 @@ function hwCard(l) {
   return `<div class="card"><h3>Switches, faults and storage</h3><table class="kv">
     <tr><td>Rack switches</td><td><div class="opts">${tiers}</div>${money(torMo(l))}/mo for ${l.racks} rack(s)${t.fail ? ` · ${pct(t.fail * 365)} a year a switch dies and the rack is offline for a day` : ' · a pair covers a failure'}</td></tr>${gen}
     <tr><td>This build</td><td>about ${pct(rate)} faults a year${cpu.ecc ? ` (non-ECC would be ${pct(rate * 2)}) · ECC RAM costs ${money(eccCost)} more` : ' · no ECC: twice the faults of an ECC build'}${cpu.ch === '2U4N' ? ' · blade node: 4 servers in 2U share the PSUs, 1.5x the faults and no spare PSU' : ''}</td></tr>
-    <tr><td>Storage tiers</td><td>${hot}</td></tr>
-    <tr><td>Backups on</td><td>${btn('cold', '', S.cold ? 'Cold HDD pool' : 'Hot storage', S.backups > 0, S.cold ? 'on' : '')} ${S.backups ? `cold costs ${pct(COLD.cost)} of the price, a restore costs ${COLD.rep} more reputation` : 'needs a backup service'}</td></tr></table></div>`;
+    <tr><td>Storage tiers</td><td>${hot}</td></tr></table></div>`;
 }

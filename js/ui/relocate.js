@@ -45,7 +45,7 @@ Object.assign(A, {
       log(`<span class="good">Moved ${c.name}</span> from ${from} to ${F.name}${how === 'live' ? ' with no downtime' : ''}.`);
       toast(`Moved <b>${c.name}</b> to ${F.name}`, 'build');
       if (how !== 'live' && custAt(l).length) {
-        hitRep(3 + Math.min(8, Math.round(bwUsed(l) * 4)), `${c.name}: planned downtime for the move.`); // same size as an outage
+        hitRep(3 + Math.min(8, Math.round(bwUsed(l) * 4)), `${c.name}: planned downtime for the move.`, l); // same size as an outage
         slaBreach(l); lostAt(l, OUTAGE_LOSS, `the move in ${c.name}`);
       }
     });

@@ -1,4 +1,4 @@
-// Plans tab: what four fictional competitors charge per GB (RIVALS), cheapest overall first, with your row on top.
+// Sales > Market: what four fictional competitors charge per GB (RIVALS), cheapest overall first, with your row on top.
 const rivalPrice = (r, k) => marketPrice(k) * r.mult[k];
 function rivalsCard() {
   const cats = Object.keys(CATS).filter(k => S.plans[k].on);

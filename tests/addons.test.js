@@ -49,6 +49,6 @@ test('a cheaper price sells to more customers, a dearer one to fewer', () => {
 });
 
 test('the Services card explains itself without backups and offers the switch with them', () => {
-  assert.match(withCustomer(0).g('bkCard()'), /Pick one in the Backups card/);
+  assert.match(withCustomer(0).g('bkCard()'), /Turn one on in Infrastructure, Backups/);
   assert.match(withCustomer(1).g('bkCard()'), /Start selling/);
 });

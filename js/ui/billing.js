@@ -1,4 +1,4 @@
-// Business > Services: promotion and annual billing; Finance: unpaid invoices.
+// Sales > Billing: promotion and annual billing; Finance: unpaid invoices.
 function billingCard() {
   const left = Math.max(0, (S.promo?.cool ?? 0) - day()), a = S.annual || 0;
   return `<div class="card"><h3>Promotions and billing</h3>Launch discount: ${pct(PROMO.off)} off a new customer's first month for ${PROMO.days} days, sign-ups +${Math.round((PROMO.boost - 1) * 100)}%, but they leave ${PROMO.churn}x as fast.<br>
@@ -15,7 +15,7 @@ function unpaidCard() {
     <p class="muted">Collections recovers ${pct(PAY.recover)} and keeps ${pct(PAY.fee)} as its fee.</p></div>`;
 }
 
-// Business > Marketing: tools that bring sign-ups, and the support tier
+// Sales > Marketing: tools that bring sign-ups, and the support tier
 function acqCard() {
   const rows = Object.entries(ACQ).map(([k, a]) => `<tr><td><b>${a.name}</b><br><span class="muted">${a.note}</span></td><td>${acqOn(k) ? `+${Math.round(a.boost() * 100)}%` : a.need?.() === false ? '<span class="muted">locked</span>' : ''}</td>
     <td>${btn('acq', k, S.acq?.[k] ? 'On · stop' : 'Start', a.need?.() !== false, S.acq?.[k] ? 'on' : '')}</td></tr>`).join('');

@@ -1,4 +1,4 @@
-// Business > Services: dedicated rentals, monitoring tools, SLA stance and regional hazards (logic: js/core/rentals.js, js/core/hazards.js).
+// Dedicated rentals (Products), monitoring tools and regional hazards (Operations), SLA stance (Billing) (logic: js/core/rentals.js, js/core/hazards.js).
 const needStage = n => `<span class="muted">Needs ${STAGES[n].name}</span>`;
 function dedCard() {
   if (S.stage < DED.stage) return `<div class="card"><h3>Dedicated rentals</h3>${needStage(DED.stage)}</div>`;
@@ -28,4 +28,3 @@ function hazardCard() {
   return `<div class="card"><h3>Regional hazards</h3>Floods, earthquakes and grid blackouts take a whole location offline for days. Redundant power absorbs blackouts; insurance pays ${pct(INSURANCE.cover)} of the equipment lost; offsite backups restore customers elsewhere.<br>
     ${rows ? `<table class="kv">${rows}</table>` : '<p class="muted">No locations yet.</p>'}${last ? `<span class="bad">${last}</span>` : ''}</div>`;
 }
-const opsCards = () => dedCard() + monCard() + slaCard() + hazardCard() + gpuCard() + netCards() + eventCards() + hz2Cards(); // js/ui/netsec.js, js/ui/events2.js

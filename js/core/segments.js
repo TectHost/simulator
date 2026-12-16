@@ -10,7 +10,7 @@ function segSign(c) {
 const tixOf = c => segOf(c)?.tix ?? TICKETS.perCust;
 const segChurn = c => segOf(c)?.churn ?? 1;
 // bandwidth of one customer in Gbps: 1 Mbps per GB on average, more where players are dense
-const bwOf = c => c.ram * GBPS_PER_GB * (c.players ? c.players / c.ram / MEAN_PPG : 1) * cdnK(); // cdnK: the website CDN, js/core/netsec.js
+const bwOf = c => c.ram * GBPS_PER_GB * (c.players ? c.players / c.ram / MEAN_PPG : 1) * cdnK(loc(c.loc)); // cdnK: the website CDN, js/core/netsec.js
 // modpack updates make Modded plans heavy for 60 days: customers ask for twice the RAM
 const modHeavy = () => (S.release ?? 0) > 0 && day() < RELEASE_FIRST + RELEASE_EVERY * (S.release - 1) + 60;
 const modRam = (cat, ram) => cat === 'mod' && modHeavy() ? ram * 2 : ram;

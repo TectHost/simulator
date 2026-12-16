@@ -44,7 +44,7 @@ ADVANCEMENTS.push(...[
   { id: 'packed', name: 'Packed tight', desc: 'Fill 95% of your RAM with at least 1,000 GB in total.', test: () => cap() >= 1000 && usedAll() / cap() >= .95 },
   { id: 'bidbay10', name: 'Bargain hunter', desc: 'Run 10 used BidBay servers at once.', test: () => S.servers.filter(s => s.worn).length >= 10 },
   { id: 'loc10', name: 'Ten cities', desc: 'Have 10 locations.', test: () => S.locs.length >= 10 },
-  { id: 'protect', name: 'Belt, braces and backups', desc: 'Offsite backups, a commercial panel, and Advanced mitigation at 3+ locations, all of them.', test: () => S.backups === 2 && S.panel === 2 && S.locs.length >= 3 && S.locs.every(l => l.ddos >= 2) },
+  { id: 'protect', name: 'Belt, braces and backups', desc: 'Offsite backups, a commercial panel, and Advanced mitigation at 3+ locations, all of them.', test: () => S.locs.every(l => bkOf(l) === 2) && S.panel === 2 && S.locs.length >= 3 && S.locs.every(l => l.ddos >= 2) },
   { id: 'premium', name: 'Price setter', desc: 'Price every plan you sell 20% above the market and host 500 customers.', test: () => S.customers.length >= 500 && Object.keys(CATS).filter(k => S.plans[k].on).every(k => S.plans[k].price >= marketPrice(k) * 1.2) },
   { id: 'lean', name: 'Lean machine', desc: 'Have a month with $50,000+ revenue at a 50% margin.', test: () => S.history.some(h => h.rev >= 5e4 && h.rev - h.cost >= h.rev / 2) },
   { id: 'marketing', name: 'Everywhere at once', desc: 'Run every marketing channel at the same time.', test: () => Object.keys(MKT).every(k => S.mkt[k]) },

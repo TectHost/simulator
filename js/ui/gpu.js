@@ -1,4 +1,4 @@
-// Business > Services: the GPU hosting card.
+// Sales > Products: the GPU hosting card.
 function gpuCard() {
   const head = '<h3>GPU hosting</h3>';
   if (S.stage < GPU.stage) return `<div class="card">${head}<span class="muted">Needs ${STAGES[GPU.stage].name}</span></div>`;

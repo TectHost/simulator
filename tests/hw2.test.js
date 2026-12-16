@@ -48,5 +48,5 @@ test('cold backups cost a third and old saves default to hot', () => {
   const { g } = setup('dal', { stage: 2 });
   assert.equal(g('bkTier()'), 1); assert.equal(g('coldRep()'), 0);
   g('A.cold()'); assert.equal(g('bkTier()'), .35); assert.equal(g('coldRep()'), 2);
-  assert.ok(g('hwCard(S.locs[0])').includes('Cold HDD pool'));
+  assert.ok(g('bkPanel(S.locs[0])').includes('Cold HDD pool'));
 });

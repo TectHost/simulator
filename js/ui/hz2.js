@@ -1,4 +1,4 @@
-// Business > Services: incidents (ransom, pandemic, bad releases, corrupted worlds) and the game mode, score and leaderboard. Logic: js/core/hz2.js, mode.js.
+// Incidents (Infrastructure > Operations) and the game mode, score and leaderboard (Company > Business). Logic: js/core/hz2.js, mode.js.
 function ransomBox() {
   const R = S.hz?.ran, l = R && ranTarget();
   if (!R) return '';
@@ -21,4 +21,3 @@ function modeCard() {
     <p class="muted">${m.text} The score is recorded every year and when you go bankrupt: profit over the last 12 months, customers and uptime. Start a New game to pick another difficulty, scenario or seed.</p>
     <h3>Leaderboard (this browser)</h3>${rows ? `<table class="kv">${rows}</table>` : '<p class="muted">No runs recorded yet. Your first yearly score appears after 12 months.</p>'}</div>`;
 }
-const hz2Cards = () => incidentCard() + modeCard();

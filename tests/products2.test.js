@@ -85,8 +85,8 @@ test('disasters are rare: under 10% a year in a risky city, and good power redun
 
 test('the Business tab shows the new cards', () => {
   const { g } = game();
-  const html = g('VIEWS.business()'); for (const t of ['Dedicated rentals', 'Monitoring tools', 'Contract SLAs', 'Regional hazards']) assert.ok(html.includes(t), t);
-  g('S.stage = 1'); assert.ok(g('VIEWS.business()').includes('Needs Colocation'));
+  const html = g('VIEWS.products() + VIEWS.ops() + VIEWS.terms()'); for (const t of ['Dedicated rentals', 'Monitoring tools', 'Contract SLAs', 'Regional hazards']) assert.ok(html.includes(t), t);
+  g('S.stage = 1'); assert.ok(g('VIEWS.ops()').includes('Needs Colocation'));
 });
 
 test('GPU hosting: needs Datacenter Operator, a node earns by the GPU-hour, pays power, loses rate with age and resells for less', () => {

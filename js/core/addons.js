@@ -1,13 +1,13 @@
 // Backup add-on (data: js/data/addons.js, card: js/ui/addons.js). A customer who buys it has c.bk = the monthly fee they pay.
-// It only exists while a backup service is running (S.backups >= 1): without backups the fee stops and so does its cost.
-const bkOn = () => S.backups >= 1 && !!S.bkAddon?.on;
+// It only exists while a backup service is running at the customer's location: without backups the fee stops and so does its cost.
+const bkOn = () => anyBk() && !!S.bkAddon?.on;
 const bkTake = () => BK.take * clamp((BK.market / S.bkAddon.price) ** 2, .1, 2);
-const bkBill = c => c.bk && S.backups >= 1 ? c.bk : 0;
+const bkBill = c => c.bk && bkOf(loc(c.loc)) ? c.bk : 0;
 const bkRev = () => sum(S.customers, bkBill);
 const bkRevAt = l => sum(custAt(l), bkBill);
 const bkCostAt = l => sum(custAt(l).filter(bkBill), c => c.ram * BK.cost);
 // called for every new customer
-function bkSign(c) { if (bkOn() && Math.random() < bkTake()) c.bk = S.bkAddon.price; }
+function bkSign(c) { if (bkOn() && bkOf(loc(c.loc)) && Math.random() < bkTake()) c.bk = S.bkAddon.price; }
 
 Object.assign(A, {
   // 'on' switches selling on or off; a number moves the price for new customers (existing ones keep what they signed)

@@ -35,11 +35,11 @@ function hwFault(s, k = pickFault()) {
   const msg = `${head}, offline for ${s.down.days} day(s).`;
   if (!s.used) return log(`<span class="bad">${msg}</span>`);
   // backups restore the customers onto other servers with room; without them they wait, or lose their data
-  const plan = S.backups ? migrationPlan(s) : null;
-  if (plan) { for (const [c, x, ram] of plan) moveCustomer(c, x, ram); return hitRep(1 + coldRep(), `${msg} Backups restored ${plan.length} customers on other servers.`); }
+  const plan = bkOf(l) ? migrationPlan(s) : null;
+  if (plan) { for (const [c, x, ram] of plan) moveCustomer(c, x, ram); return hitRep(1 + coldRep(l), `${msg} Backups restored ${plan.length} customers on other servers.`, l); }
   if (contractOn(s)) slaBreach(l);
-  if (f.data && !S.backups) { hitRep(8 * dataLossCut(), `${msg} Data lost: no backups!`); return lostAt(l, .6 * dataLossCut(), `data loss on ${s.name}`, s.id); }
-  hitRep(3, `${msg} Its customers wait offline.`);
+  if (f.data && !bkOf(l)) { hitRep(8 * dataLossCut(), `${msg} Data lost: no backups!`, l); return lostAt(l, .6 * dataLossCut(), `data loss on ${s.name}`, s.id); }
+  hitRep(3, `${msg} Its customers wait offline.`, l);
 }
 
 // ---- BidBay ----

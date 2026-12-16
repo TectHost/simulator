@@ -197,8 +197,6 @@ ${who}`);
     l.ddos = +i;
     log(`${city(l.city).name}: DDoS protection set to ${DDOS[i].name}.`);
   },
-  backups(i) { S.backups = +i; },
-  oversell(d) { S.oversell = clamp(Math.round((ovs() + +d) * 100) / 100, 1, OVERSELL.max); if (S.oversell === 1) delete S.oversell; },
   insure() { if (S.stage >= INSURANCE.stage) S.insured = !S.insured; },
   panel(i) {
     const p = PANELS[i];

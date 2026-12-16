@@ -49,5 +49,5 @@ test('the city drawer shows its region\'s tax with a $ tier', () => {
 });
 
 test('the Services tab has the card', () => {
-  assert.match(setup('dal').g('VIEWS.business()'), /Fraud and cyber cover/);
+  assert.match(setup('dal').g('VIEWS.legal()'), /Fraud and cyber cover/);
 });

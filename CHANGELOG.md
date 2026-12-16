@@ -8,6 +8,13 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 
 ## [Unreleased]
 
+### Added
+- **Backups per location** (Infrastructure > Backups, or the new Backups tab in the city drawer): each location picks None, Local snapshots or Offsite replicated and hot or cold storage, and pays only for the GB hosted there. A location without backups loses data when its drives die even if your other locations are covered; company-wide incidents are softened by the average over your customers. "Use everywhere" sets all of them at once, and existing games keep the setting they had.
+- **RAM oversell per location** (Infrastructure > Operations): sell 130% in your cheap location and keep 100% where your best customers are.
+
+### Changed
+- **The Business page is split up.** Sales gains Market (competitors, regional prices), Marketing (ads, sign-up tools, support tier), Products (game panel, add-ons, dedicated rentals, GPU hosting) and Billing (discounts, fair use, SLAs). Infrastructure gains Backups, Operations (oversell, monitoring, lead times, incidents, hazards) and Network (routing, abuse, maintenance windows). Fraud cover and equipment insurance moved to Risk and legal. Business keeps your brand, offers, score and profiles.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

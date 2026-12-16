@@ -1,4 +1,4 @@
-// Plans tab: one price factor per world region (S.reg), e.g. 80% for South America. Cheaper regions draw more of your sign-ups and keep them longer.
+// Sales > Market: one price factor per world region (S.reg), e.g. 80% for South America. Cheaper regions draw more of your sign-ups and keep them longer.
 Object.assign(A, {
   regPrice(arg) {
     const [r, d] = arg.split(','), v = clamp(Math.round((regMult(r) + +d) * 100) / 100, REGION_PRICE.min, REGION_PRICE.max);

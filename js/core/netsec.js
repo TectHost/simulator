@@ -32,9 +32,9 @@ function abuseNetDaily() {
 const v6Users = () => Math.min(V6_ADOPT.max, V6_ADOPT.start + V6_ADOPT.yr * (day() - 1) / 360);
 const v6Adopt = () => v6Users() / V6_ADOPT.start;
 // ---- website CDN: part of every customer's traffic never reaches your transit (bwOf in segments.js) ----
-function cdnK() {
+function cdnK(l) {
   if (!S.site?.feat?.cdn) return 1;
-  const mix = Object.fromEntries(TRAFFIC_MIX), tot = sum(TRAFFIC_MIX.filter(([n]) => n !== 'Backups' || S.backups > 0), r => r[1]);
+  const mix = Object.fromEntries(TRAFFIC_MIX), tot = sum(TRAFFIC_MIX.filter(([n]) => n !== 'Backups' || (l ? bkOf(l) > 0 : anyBk())), r => r[1]);
   return 1 - (mix['Web & panel'] * CDN.web + mix['Map & mod downloads'] * CDN.dl) / tot;
 }
 // ---- maintenance windows: planned downtime now instead of surprise outages later ----

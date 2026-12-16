@@ -24,6 +24,9 @@ function securityCard() {
     ${S.stage < 1 ? '<span class="muted">Needs Rented Dedicated</span>' : btn('twofa', '', rk().twofa ? `2FA at the panel · on (${money(SEC.twofa)}/mo) · stop` : `Add 2FA at the panel (${money(SEC.twofa)}/mo, halves incidents)`, true, rk().twofa ? 'on' : '')}<br>
     Cyber cover: ${S.cyber ? 'on' : 'off'}. See Finance.${last}</div>`;
 }
+const insureCard = () => `<div class="card"><h3>Equipment insurance</h3>${pct(INSURANCE.rate * 12)} of your servers' price a year (${money(monthlyIns())}/mo now). Pays ${pct(INSURANCE.cover)} of a repair above ${money(INSURANCE.deductible)}; no cover under warranty.<br><br>${S.stage >= INSURANCE.stage ? btn('insure', '', S.insured ? 'Insured · cancel' : 'Insure', true, S.insured ? 'on' : '') : `<span class="muted">Needs ${STAGES[INSURANCE.stage].name}</span>`}</div>`;
 VIEWS.legal = function () {
-  return `<h2>Risk and legal</h2><div class="grid">${lawyerCard()}${auditCard()}${securityCard()}${hoursCard()}${alertCard()}</div>`; // js/ui/owner.js
+  return `<h2>Law and security</h2><div class="grid">${lawyerCard()}${auditCard()}${securityCard()}</div>
+    <h2>Cover</h2><div class="grid">${riskCard()}${insureCard()}</div>
+    <h2>Running the company</h2><div class="grid">${hoursCard()}${alertCard()}</div>`; // js/ui/owner.js
 };

@@ -12,7 +12,7 @@ const GUARD_WHO = { red: l => REDUNDANCY[l.red ?? 0].name, core: () => 'dual cor
 // share of a location's customers that offsite backups bring back up at your other locations while it is down
 function failover(l) {
   const used = sum(srvAt(l), s => s.used);
-  if (S.backups < 2 || !used) return 0;
+  if (bkOf(l) < 2 || !used) return 0;
   return FAILOVER * Math.min(1, sum(S.servers.filter(s => s.loc !== l.id && online(s)), freeRam) / used); // shortcut: ignores which plan fits where
 }
 
@@ -20,7 +20,7 @@ function failover(l) {
 function offline(l, h, msg, why, big) {
   l.dh = (l.dh || 0) + h;
   const saved = failover(l), k = hurt(h) * (1 - saved);
-  hitRep(Math.max(1, Math.round(big * k)), msg);
+  hitRep(Math.max(1, Math.round(big * k)), msg, l);
   if (saved) log(`<span class="good">${city(l.city).name}: offsite backups restored ${pct(saved)} of its customers at your other locations.</span>`);
   slaBreach(l);
   lostAt(l, OUTAGE_LOSS * k, why);
@@ -44,7 +44,7 @@ function incidents(l) {
   const h = hoursOf(CARRIER_HOURS), capNow = bwCap(l, down) + cableSpare(l);
   if (capNow === 0) offline(l, h, `${c}: all transit down for ${hrs(h)} (${names})!`, `${c} went offline`, big);
   else if (use > capNow) {
-    hitRep(Math.max(1, Math.round(2 * hurt(h))), `${c}: ${names} down for ${hrs(h)}, the rest of your transit ran at ${pct(use / capNow)}.`);
+    hitRep(Math.max(1, Math.round(2 * hurt(h))), `${c}: ${names} down for ${hrs(h)}, the rest of your transit ran at ${pct(use / capNow)}.`, l);
     slaBreach(l);
     lostAt(l, LAG_LOSS * Math.min(3, use / capNow) * hurt(h), `lag in ${c}`); // the more overloaded, the more leave
   } else log(`${c}: ${names} down for ${hrs(h)}, traffic rerouted.`);

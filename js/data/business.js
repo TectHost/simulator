@@ -149,7 +149,7 @@ const TAX = { rate: { NA: .21, EU: .22, AS: .20, OC: .25, SA: .30, AF: .25 }, sm
 const TICKETS = { perCust: .15, own: 150, perAgent: 500, churn: .4 };
 // regional pricing: your plan price times a per-region factor (S.reg, default 100%), in steps of REGION_PRICE.step
 const REGION_PRICE = { min: .5, max: 1.5, step: .05 };
-// oversubscription (S.oversell, Business > Services): sell up to this multiple of a server's RAM. A server filled past 100% lags: its customers cancel
+// oversubscription (per location, Infrastructure > Operations): sell up to this multiple of a server's RAM. A server filled past 100% lags: its customers cancel
 // (1 + churn x overshoot) times as often, and the share of all RAM sold beyond what you own costs rep points.
 // a new customer may ask for their money back in the first `days` days: `daily` chance, more when reputation is low or the server is overloaded; the refund is the first month's fee
 const BANK_FEE = 30; // business account, $/mo

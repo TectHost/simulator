@@ -29,8 +29,8 @@ function outageTable(l) {
   const r = outageRisk(l), fo = failover(l);
   return `<div class="card"><h3>Outages</h3><table class="tight"><tr><th>Cause</th><th>Share</th><th>Lasts</th><th>Protection here</th></tr>${rows}</table>
     <b>Offline chance here: ${pct(r)}/day, about ${(r * 365).toFixed(1)} times a year</b><br>
-    <span class="muted">${S.backups >= 2 ? `Failover: offsite backups restore ${pct(fo)} of the customers here at your other locations while it is down.`
-      : 'Failover: with Offsite replicated backups (Business tab), customers of a downed location are restored on free room at your other locations.'}</span></div>`;
+    <span class="muted">${bkOf(l) >= 2 ? `Failover: offsite backups restore ${pct(fo)} of the customers here at your other locations while it is down.`
+      : 'Failover: with Offsite replicated backups here, customers of a downed location are restored on free room at your other locations.'}</span></div>`;
 }
 
 Object.assign(A, {

@@ -106,7 +106,7 @@ function locCosts(l) {
   const srv = srvAt(l), own = srv.filter(s => s.kind === 'own');
   return { 'Rented hardware': sum(srv, srvMo) - sum(own, srvMo), Power: powerBill(l), 'Space & racks': (FAC[l.fac].fee + l.racks * FAC[l.fac].rack) * rentMult(l) + l.racks * ampMo(l) + hwFixedMo(l),
     'IP transit': sum(Object.entries(l.tr), ([k, n]) => trMo(l, k) * n), 'IP addresses': ipMoAt(l), Cables: sum(cablesAt(l), cableMo) / 2,
-    'Carrier ops': tsCostMo(l), 'Cross-connects': FAC[l.fac].type === 'hotel' ? CROSSCONNECT * paidCarriers(l) : 0, Services: bkCostAt(l) + exCostAt(l) + DDOS[l.ddos].mo + redMo(l) + NETCORE[l.core ?? 0].mo + FIREDET[l.smoke ?? 0].mo + BACKUPS[S.backups].perGb * bkTier() * sum(srv, s => s.used) + PANELS[S.panel].perSrv * srv.length };
+    'Carrier ops': tsCostMo(l), 'Cross-connects': FAC[l.fac].type === 'hotel' ? CROSSCONNECT * paidCarriers(l) : 0, Services: bkCostAt(l) + exCostAt(l) + DDOS[l.ddos].mo + redMo(l) + NETCORE[l.core ?? 0].mo + FIREDET[l.smoke ?? 0].mo + BACKUPS[bkOf(l)].perGb * bkTier(l) * sum(srv, s => s.used) + PANELS[S.panel].perSrv * srv.length };
 }
 // costs not tied to a location
 // salaries rise WAGE_RISE every 360-day year (js/data/business.js), the listed STAFF price is the first year's
@@ -119,8 +119,7 @@ function costs() {
   return Object.assign(c, companyCosts());
 }
 const monthlyIns = () => INSURANCE.rate * sum(S.servers.filter(s => s.kind === 'own'), s => s.up); // what the premium would be now
-const ovs = () => S.oversell ?? 1; // RAM oversell factor
-const freeRam = s => Math.floor(s.ram * ovs() + 1e-9) - s.used; // whole GB you can still sell on a server (used is an exact integer counter)
+const freeRam = s => Math.floor(s.ram * ovs(loc(s.loc)) + 1e-9) - s.used; // whole GB you can still sell on a server (used is an exact integer counter)
 const overload = () => usedAll() > cap() ? sum(S.servers, s => Math.max(0, s.used - s.ram)) / cap() : 0; // share of all RAM sold beyond what exists
 const supportCap = () => crewAgents() * TICKETS.perAgent + TICKETS.own; // customers your team can look after
 const tickets = () => { const m = +sum(S.customers, tixOf).toFixed(6), n = S.customers.length; return { month: m, answered: n ? m * Math.min(1, supportCap() / n) : 0 }; }; // per month

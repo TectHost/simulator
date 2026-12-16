@@ -1,4 +1,4 @@
-// Business > Services: offers with a choice, regulation and supply-chain events, hardware lead times. Logic: js/core/events2.js.
+// Offers, regulation and supply-chain events (Company > Business) and hardware lead times (Infrastructure > Operations). Logic: js/core/events2.js.
 function offerCard() {
   const c = S.ev2?.cur, o = c && OFFERS[c.kind];
   return `<div class="card"><h3>Offers</h3>${c ? `<b>${o.name}</b> from <b translate="no">${esc(c.from)}</b>: ${money(c.v)}<br>${o.text(esc(c.from))}<br><span class="muted">Answer within ${c.until - day()} day(s), or it counts as declined.</span><br><br>
@@ -16,4 +16,3 @@ function leadCard() {
   return `<div class="card"><h3>Hardware lead times</h3>Servers you build or buy on BidBay ship before they come online: ${LEAD.local[0] + near} to ${LEAD.local[1] + near} days from a local supplier, ${LEAD.cross[0] + far} to ${LEAD.cross[1] + far} days when the hardware is imported or the seller is abroad.
     Your first server is instant, and so is anything you already hold in Inventory, so keep a few spares for growth.${ship ? `<table class="kv">${ship}</table>` : ''}</div>`;
 }
-const eventCards = () => S.stage < 1 ? '' : offerCard() + ruleCard() + leadCard();

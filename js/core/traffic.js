@@ -41,7 +41,7 @@ function trafficDaily() {
 }
 // where a location's traffic comes from, Gbps
 function trafficMix(l) {
-  const cust = sum(custAt(l), bwOf), rows = TRAFFIC_MIX.filter(([n]) => n !== 'Backups' || S.backups > 0), tot = sum(rows, r => r[1]);
+  const cust = sum(custAt(l), bwOf), rows = TRAFFIC_MIX.filter(([n]) => n !== 'Backups' || bkOf(l) > 0), tot = sum(rows, r => r[1]);
   return [...rows.map(([n, f]) => [n, cust * f / tot]), ['Contracts', sum(S.contracts.filter(k => k.loc === l.id), k => k.gbps)], ['Sold transit', tsUse(l)]].filter(r => r[1] > 0);
 }
 // leaving a term early: EXIT_FEE of the discounted bill left (a whole term, or one port)
