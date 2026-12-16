@@ -24,6 +24,7 @@ test('a small edge router cannot hold the full table of a BGP location and crash
   assert.equal(g('routerMo()'), 220); assert.equal(g("trafficCosts()['BGP routers']"), 220);
   g('S.hour = 24 * 360 * 4'); assert.ok(g('rtShort(S.locs[0])'), 'the table outgrew it');
   g(`A.router(S.locs[0].id + ',2')`); assert.ok(!g('rtShort(S.locs[0])'));
+  g('S.hour = 24 * 360 * 60'); assert.ok(!g('rtShort(S.locs[0])'), 'the best router always holds the table');
   g('S.locs[0].tr = {}'); g(`A.router(S.locs[0].id + ',0')`); assert.ok(!g('rtShort(S.locs[0])'), 'no BGP, no table');
 });
 

@@ -5,7 +5,7 @@ const rpkiOn = () => S.rpki != null && day() >= S.rpki;
 const rpkiCut = x => x === INCIDENTS.leak && rpkiOn() ? RPKI.cut : 0;
 // ---- BGP routers: a small one cannot hold the full table of a location that announces your prefixes ----
 const rtOf = l => ROUTERS[l.rt ?? 0];
-const tableSize = () => BGP_TABLE.start * (1 + BGP_TABLE.yr) ** ((day() - 1) / 360);
+const tableSize = () => Math.min(ROUTERS.at(-1).routes, BGP_TABLE.start * (1 + BGP_TABLE.yr) ** ((day() - 1) / 360));
 const rtShort = l => bgp(l) && rtOf(l).routes < tableSize();
 const routerMo = () => sum(S.locs, l => rtOf(l).mo);
 function routerDaily() {

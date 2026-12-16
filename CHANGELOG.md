@@ -16,6 +16,9 @@ then moves them here under `## [X.Y.Z]` and sets the game version (`.github/work
 ### Changed
 - **The Business page is split up.** Sales gains Market (competitors, regional prices), Marketing (ads, sign-up tools, support tier), Products (game panel, add-ons, dedicated rentals, GPU hosting) and Billing (discounts, fair use, SLAs). Infrastructure gains Backups, Operations (oversell, monitoring, lead times, incidents, hazards) and Network (routing, abuse, maintenance windows). Fraud cover and equipment insurance moved to Risk and legal. Business keeps your brand, offers, score and profiles.
 
+### Fixed
+- In very long games (about 23 years) the BGP table outgrew the Carrier router and crashed locations with nothing left to upgrade. The table now stops growing at 4M routes.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
