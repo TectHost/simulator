@@ -9,7 +9,7 @@ function staffLog(k, msg, stuck) {
   if (stuck) toast(msg, true);
 }
 
-// ---- NOC operator: keeps every location's network S.noc.free % free, buying transit by the player's rules (NOC_DEFAULT) ----
+// ---- NOC operator: keeps every location's network S.noc.free % free, buying and selling transit by the player's rules (NOC_DEFAULT) ----
 const NOC_PICKS = { cheap: 'Cheapest per Gbps', quality: 'Best route quality', spread: 'Spread over carriers (least used first)' };
 const nocFull = l => bwUsed(l) > (1 - S.noc.free / 100) * (bwCap(l) + cableSpare(l));
 const paidGbps = (l, k) => sum(Object.entries(l.tr).filter(([x]) => !k || x === k), ([x, n]) => CARRIERS[x].gbps * n);
@@ -23,6 +23,20 @@ function nocPick(l) {
   return ok.length ? cheapest(ok, by)[0] : cheapest(list, k => paidGbps(l, k))[0];
 }
 
+// port to cancel at l, or undefined: the room left must stay NOC_SLACK points over the target (no selling today and rebuying tomorrow).
+// Never a carrier's last port or a DDoS-filtered one, nothing during a term (early-exit fee), and no carrier may end up further over the max share
+function nocSpare(l) {
+  if (termOn(l)) return;
+  const n = S.noc, max = x => Math.max(...Object.keys(l.tr).map(k => paidGbps(l, k))) / x, cap = Math.max(n.share / 100, max(paidGbps(l)));
+  const ok = Object.keys(l.tr).filter(k => {
+    const C = CARRIERS[k];
+    if (l.tr[k] < 2 || k === 'subsea' || C.scrub || bwUsed(l) > (1 - (n.free + NOC_SLACK) / 100) * (bwCap(l) - C.gbps)) return false;
+    l.tr[k]--; const fits = max(paidGbps(l)) <= cap; l.tr[k]++;
+    return fits;
+  });
+  return cheapest(ok, n.pick === 'spread' ? k => -paidGbps(l, k) : k => -trMo(l, k) / CARRIERS[k].gbps)[0];
+}
+
 function nocDaily() {
   for (const l of S.locs) {
     const f = bwUsed(l) / (bwCap(l) + cableSpare(l)), got = [];
@@ -31,7 +45,12 @@ function nocDaily() {
       if (!k) break;
       l.tr[k] = (l.tr[k] || 0) + 1; got.push(CARRIERS[k].name);
     }
-    if (!got.length) continue;
+    if (!got.length) {
+      const sold = [];
+      for (let k; sold.length < 20 && (k = nocSpare(l));) { l.tr[k]--; sold.push(CARRIERS[k].name); }
+      if (sold.length) staffLog('noc', `NOC: ${city(l.city).name} network was at ${pct(f)}, cancelled ${sold.length} port(s): ${[...new Set(sold)].join(', ')}.`);
+      continue;
+    }
     staffLog('noc', `NOC: ${city(l.city).name} network was at ${pct(f)}, added ${got.length} port(s): ${[...new Set(got)].join(', ')}.`);
     netAlert(l);
   }
@@ -99,7 +118,7 @@ Object.assign(A, {
   nocCfg() {
     const n = S.noc, carriers = ALL_CARRIERS.filter(k => k !== 'subsea' && (CARRIERS[k].stage ?? 0) <= S.stage);
     modal({ title: 'NOC operator rules', ok: 'Save',
-      body: 'Every day, each location whose network has less free room than you set here gets more IP transit until it has enough again.',
+      body: 'Every day, each location whose network has less free room than you set here gets more IP transit until it has enough again. Ports you no longer need are cancelled, except the last one of each carrier.',
       fields: [
         { name: 'free', label: 'Keep this % of every network free (5-80)', value: String(n.free), max: 2 },
         { name: 'size', label: 'Port size', value: String(n.size), options: [['0', 'Any'], ['1', '1 Gbps only'], ['10', '10 Gbps only']] },

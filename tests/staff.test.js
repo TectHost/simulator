@@ -39,6 +39,19 @@ test('NOC operator follows port size, carrier and max share', () => {
   assert.ok(g('Object.keys(L.tr).every(k => paidGbps(L, k) <= .5 * paidGbps(L) + 1)'), 'no carrier far over 50%');
 });
 
+test('NOC operator cancels spare ports, but not the last of a carrier or during a term', () => {
+  const { g } = setup('dal');
+  busy(g, 5, '{ free: 20, share: 100 }');
+  g('L.tr = { t1: 30, cheap: 1 }; L.tm = 12; L.te = day() + 99; staffDaily()');
+  assert.equal(g('L.tr.t1'), 30, 'locked in a term');
+  g('L.tm = 0; staffDaily(); staffDaily()');
+  assert.ok(g('L.tr.t1') < 30, 'sold the spare ports');
+  assert.equal(g('L.tr.cheap'), 1, 'kept the last port of a carrier');
+  assert.ok(!g('nocFull(L)'), 'still has the free room');
+  const left = g('L.tr.t1'); g('staffDaily()');
+  assert.equal(g('L.tr.t1'), left, 'settles');
+});
+
 test('NOC rules dialog rejects bad values', () => {
   const { g } = setup('dal');
   g("S.stage = 2; A.nocCfg(); r = dlg.onOk({ free: '99', size: '0', pick: 'cheap', share: '100' })");

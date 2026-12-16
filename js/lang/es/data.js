@@ -17,13 +17,13 @@ addLang('es', 'Español', {
       'El último día de cada mes pone cada plan que vendes al precio de mercado, antes de emitir la factura.',
     'Repairs servers bought broken when the odds are 60% or better and you have the money. Long shots stay for you.':
       'Repara los servidores comprados averiados cuando las probabilidades son del 60% o más y tienes el dinero. Los casos difíciles se quedan para ti.',
-    'Watches the network day and night and buys IP transit wherever free room runs low, by the rules you set.':
+    'Watches the network day and night and buys IP transit where free room runs low and cancels what is spare, by the rules you set.':
       'Vigila la red día y noche y compra tránsito IP donde queda poco margen libre, según las reglas que fijes.',
     'NOC operator rules': 'Reglas del operador de NOC', 'Rules': 'Reglas', 'Port size': 'Tamaño de puerto', 'Buy from': 'Comprar a',
     'Any': 'Cualquiera', '1 Gbps only': 'Solo 1 Gbps', '10 Gbps only': 'Solo 10 Gbps', 'any port size': 'cualquier tamaño de puerto',
     'Cheapest per Gbps': 'El más barato por Gbps', 'Best route quality': 'Mejor calidad de ruta', 'Spread over carriers (least used first)': 'Repartir entre carriers (el menos usado primero)',
-    'Every day, each location whose network has less free room than you set here gets more IP transit until it has enough again.':
-      'Cada día, toda ubicación cuya red tenga menos margen libre del que fijes aquí recibe más tránsito IP hasta tener suficiente.',
+    'Every day, each location whose network has less free room than you set here gets more IP transit until it has enough again. Ports you no longer need are cancelled, except the last one of each carrier.':
+      'Cada día, toda ubicación cuya red tenga menos margen libre del que fijes aquí recibe más tránsito IP hasta tener suficiente. Los puertos que ya no necesitas se cancelan, salvo el último de cada operador.',
     'Keep this % of every network free (5-80)': 'Mantener libre este % de cada red (5-80)', 'Max share of one carrier at a location, % (10-100)': 'Cuota máxima de un carrier por ubicación, % (10-100)',
     'Free room must be between 5 and 80%.': 'El margen libre debe estar entre 5 y 80%.', 'Max share must be between 10 and 100%.': 'La cuota máxima debe estar entre 10 y 100%.',
     'Pick a carrier from the list.': 'Elige un carrier de la lista.',
@@ -107,6 +107,7 @@ addLang('es', 'Español', {
   },
   pat: {
     'Keeps {#}% free': 'Mantiene {0}% libre', '{#} Gbps ports': 'Puertos de {0} Gbps', 'max {#}% per carrier': 'máx. {0}% por carrier', '{} first, else cheapest': 'Primero {0}, si no el más barato',
+    'NOC: {} network was at {}, cancelled {#} port(s): {}.': 'NOC: la red de {0} estaba al {1}, cancelados {2} puerto(s): {3}.',
     'NOC: {} network was at {}, added {#} port(s): {}.': 'NOC: la red de {0} estaba al {1}, añadidos {2} puerto(s): {3}.',
     'Leases to: {}': 'Alquila a: {0}', 'Delisting costs {} per request and works {} of the time; refused requests are sent again.': 'Sacar un bloque de las listas cuesta {0} por solicitud y funciona el {1} de las veces; las rechazadas se vuelven a enviar.',
     'Abuse desk: caught {} sending spam from {} before any blocklist listed it, evicted them.': 'Equipo de abuso: pilló a {0} enviando spam desde {1} antes de que una lista negra lo incluyera; expulsado.',
